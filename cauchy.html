@@ -527,7 +527,7 @@ listen('export',backup);
 function lab(){
  if(!['1K1','1E3'].includes(cur.id))return;
  const el=$('labMount');
- el.innerHTML='<div class="lab"><h4>同一条数列，两条极限线</h4><p>每一轮先取一个奇数项，再把它减半得到偶数项。下一轮的奇数项等于刚才的偶数项加上常数。</p><div class="bar"><button data-cq="1">原题　加 1/2</button><button data-cq="-2">变式　减 1</button></div><label for="cqM">观察至第 <b id="cqN"></b> 轮</label><input id="cqM" type="range" min="1" max="12" value="5"><svg id="cqSVG" viewBox="0 0 330 182" width="100%" role="img" aria-label="横轴为项的下标，金色圆点代表奇数项，蓝色方块代表偶数项。虚线标记两个极限。"></svg><div id="cqOut" aria-live="polite" style="line-height:1.95"></div></div>';
+ el.innerHTML='<div class="lab"><h4>同一条数列，两条极限线</h4><p>每一轮先取一个奇数项，再把它减半得到偶数项。下一轮的奇数项等于刚才的偶数项加上常数。</p><div class="bar"><button data-cq="1">原题　加 1/2</button><button data-cq="-2">变式　减 1</button></div><label for="cqM">观察至第 <b id="cqN"></b> 轮</label><input id="cqM" type="range" min="1" max="12" value="5"><svg style="width:100%;height:auto;display:block" id="cqSVG" viewBox="0 0 330 182" width="100%" role="img" aria-label="横轴为项的下标，金色圆点代表奇数项，蓝色方块代表偶数项。虚线标记两个极限。"></svg><div id="cqOut" aria-live="polite" style="line-height:1.95"></div></div>';
  let limit=1;
  function render(){
   const m=Number($('cqM').value);$('cqN').textContent=m;

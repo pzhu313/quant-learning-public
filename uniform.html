@@ -529,7 +529,7 @@ function lab(){
  const el=$('labMount');
  el.innerHTML='<div class="lab"><h4>一把尺子，能用在整条抛物线上吗？</h4>'+
  '<small>对 f(t) = t²，绿线是每个中心允许的最大输入半径。金色虚线是你要通用的半径。先依次试三个中心，留意恰好压线时是否合格。</small>'+
- '<svg id="uniPlot" viewBox="0 0 352 229" role="img" style="display:block;width:100%;max-width:540px;margin:8px auto"></svg>'+
+ '<svg id="uniPlot" viewBox="0 0 352 229" role="img" style="height:auto;display:block;width:100%;max-width:540px;margin:8px auto"></svg>'+
  '<label for="uniX">中心 <b id="uniXLabel"></b></label><input id="uniX" type="range" min="0" max="800" step="5" value="75">'+
  '<label for="uniR">待检半径 <b id="uniRLabel"></b></label><input id="uniR" type="range" min="1" max="200" step="1" value="50">'+
  '<label for="uniE">输出容差 <b id="uniELabel"></b></label><input id="uniE" type="range" min="10" max="400" step="10" value="100">'+

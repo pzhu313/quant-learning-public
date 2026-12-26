@@ -276,6 +276,30 @@ function renderIndex() {
   "函数列与泰勒级数精读",
   "追踪极限和求导、积分交换的前提，区别泰勒级数的收敛和原函数的可恢复性。",
   "r0924 R0924 MIT 18.100B Analysis I function-series 一致收敛、逐项求导与光滑性 2010 · 作业十二 函数列与泰勒级数 一致收敛、逐项求导与光滑性"
+ ],
+ [
+  "./density.html",
+  "测度与积分",
+  "MIT · 第十六讲",
+  "积分空间的稠密逼近精读",
+  "逐步补全测度与积分讲义，比较有限次幂可积与一致逼近所需的条件。",
+  "r0969 R0969 density 积分空间的稠密逼近 MIT 18.125 · 2003 简单函数、Lusin 定理与连续函数逼近 MIT · 第十六讲 简单函数、Lusin 定理与连续函数逼近"
+ ],
+ [
+  "./cne.html",
+  "投资组合",
+  "CNE5 · 2013 年 9 月",
+  "中国股票因子风险模型精读",
+  "研读 MSCI 的历史产品说明。用虚构样本演示市场与行业分解，检查预测偏差和样本外误差，不重建商业模型。",
+  "r0300 R0300 cne 中国股票因子风险模型 MSCI · Barra China Equity Model 行业约束、风险分解与模型验证 CNE5 · 2013 年 9 月 行业约束、风险分解与模型验证"
+ ],
+ [
+  "./use.html",
+  "投资组合",
+  "USE4 · 2013 年 10 月",
+  "美国股票因子风险模型精读",
+  "解读 MSCI 的 USE4 产品说明，辨别文档陈述、通用模型和独立教学实验。",
+  "r0301 R0301 use 美国股票因子风险模型 MSCI · Barra US Equity Model 协方差校准、优化偏差与特异风险 USE4 · 2013 年 10 月 协方差校准、优化偏差与特异风险"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

@@ -529,7 +529,7 @@ function lab(){
  const el=$('labMount');
  el.innerHTML='<div class="lab"><h4>挖去中间一段，升高的总量去哪了？</h4>'+
  '<small>绿色实线是本层累计值，金色虚线是下一层。下方两排短条只标出各层保留的横坐标。先选 1/5，再换 1/4，逐层看同一输入的读数何时停住。</small>'+
- '<svg id="stairPlot" viewBox="0 0 352 248" role="img" style="display:block;width:100%;max-width:540px;margin:8px auto"></svg>'+
+ '<svg id="stairPlot" viewBox="0 0 352 248" role="img" style="height:auto;display:block;width:100%;max-width:540px;margin:8px auto"></svg>'+
  '<label for="stairN">层数 <b id="stairNL"></b></label><input id="stairN" type="range" min="0" max="7" step="1" value="2">'+
  '<label for="stairX">横坐标 <b id="stairXL"></b></label><input id="stairX" type="range" min="0" max="540" step="1" value="108">'+
  '<div class="bar"><button type="button" data-x="108">1/5</button><button type="button" data-x="135">1/4</button><button type="button" data-x="180">1/3</button><button type="button" data-x="270">1/2</button><button type="button" data-x="140">7/27</button></div>'+

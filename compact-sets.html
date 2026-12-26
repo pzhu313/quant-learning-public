@@ -527,7 +527,7 @@ listen('export',backup);
 function lab(){
  if(!['1K1','1E6'].includes(cur.id))return;
  const el=$('labMount');
- el.innerHTML='<div class="lab"><h4>给康托集一笔长度预算</h4><label>预算 ε　<select id="budget"><option value="2">1/2</option><option value="10" selected>1/10</option><option value="100">1/100</option><option value="1000">1/1000</option></select></label><br><label for="depth">构造层数　<b id="depthVal"></b></label><input id="depth" type="range" min="0" max="20" value="5"><svg id="covers" viewBox="0 0 340 162" style="width:100%;display:block" role="img" aria-label="康托集前五层和当前覆盖预算"></svg><div id="lengthResult" aria-live="polite"></div><button class="ghost" id="minN">找第一个达标层</button></div>';
+ el.innerHTML='<div class="lab"><h4>给康托集一笔长度预算</h4><label>预算 ε　<select id="budget"><option value="2">1/2</option><option value="10" selected>1/10</option><option value="100">1/100</option><option value="1000">1/1000</option></select></label><br><label for="depth">构造层数　<b id="depthVal"></b></label><input id="depth" type="range" min="0" max="20" value="5"><svg id="covers" viewBox="0 0 340 162" style="height:auto;width:100%;display:block" role="img" aria-label="康托集前五层和当前覆盖预算"></svg><div id="lengthResult" aria-live="polite"></div><button class="ghost" id="minN">找第一个达标层</button></div>';
  function min(k){let j=0;while((k+1)*2**j>=3**j)j++;return j}
  function draw(){
   const n=+$('depth').value,k=+$('budget').value,ok=(k+1)*2**n<3**n;

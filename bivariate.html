@@ -527,7 +527,7 @@ listen('export',backup);
 function lab(){
  const el=$('labMount');
  if(!['1K1','1K3','1E2','1K5','1K6','1E3','1K7','1K8'].includes(cur.id))return;
- el.innerHTML='<div class="lab"><h4>条件分布 · 让相关系数变号</h4><small>取均值 (10, 2)，标准差 (3, 2)，固定 X₂ = 4。金色为 X₁ 的边缘密度，深色为条件密度。</small><svg id="pdfCurves" viewBox="0 0 320 125" style="display:block;width:100%;max-width:530px" role="img" aria-label="边缘密度与条件密度比较"></svg><input type="range" aria-label="相关系数乘一百" id="rhoVar" min="-95" max="95" value="50"><div class="bar"><button>−0.5</button><button>0</button><button>0.5</button></div><output id="readout"></output></div>';
+ el.innerHTML='<div class="lab"><h4>条件分布 · 让相关系数变号</h4><small>取均值 (10, 2)，标准差 (3, 2)，固定 X₂ = 4。金色为 X₁ 的边缘密度，深色为条件密度。</small><svg id="pdfCurves" viewBox="0 0 320 125" style="height:auto;display:block;width:100%;max-width:530px" role="img" aria-label="边缘密度与条件密度比较"></svg><input type="range" aria-label="相关系数乘一百" id="rhoVar" min="-95" max="95" value="50"><div class="bar"><button>−0.5</button><button>0</button><button>0.5</button></div><output id="readout"></output></div>';
  function run(){
   const r=+$('rhoVar').value/100,m=10+3*r,v=9*(1-r*r);
   function trace(h,w,c){

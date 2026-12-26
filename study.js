@@ -477,6 +477,33 @@ const otherReaders=[
   "subtitle": "2010 · 作业十二",
   "meta": "一致收敛、逐项求导与光滑性",
   "tags": "R0924 MIT 18.100B Analysis I function-series 一致收敛、逐项求导与光滑性 2010 · 作业十二 函数列与泰勒级数"
+ },
+ {
+  "id": "R0969",
+  "url": "./density.html",
+  "kind": "测度与积分",
+  "title": "积分空间的稠密逼近",
+  "subtitle": "MIT · 第十六讲",
+  "meta": "简单函数、Lusin 定理与连续函数逼近",
+  "tags": "R0969 density 积分空间的稠密逼近 MIT 18.125 · 2003 简单函数、Lusin 定理与连续函数逼近 MIT · 第十六讲"
+ },
+ {
+  "id": "R0300",
+  "url": "./cne.html",
+  "kind": "投资组合",
+  "title": "中国股票因子风险模型",
+  "subtitle": "CNE5 · 2013 年 9 月",
+  "meta": "行业约束、风险分解与模型验证",
+  "tags": "R0300 cne 中国股票因子风险模型 MSCI · Barra China Equity Model 行业约束、风险分解与模型验证 CNE5 · 2013 年 9 月"
+ },
+ {
+  "id": "R0301",
+  "url": "./use.html",
+  "kind": "投资组合",
+  "title": "美国股票因子风险模型",
+  "subtitle": "USE4 · 2013 年 10 月",
+  "meta": "协方差校准、优化偏差与特异风险",
+  "tags": "R0301 use 美国股票因子风险模型 MSCI · Barra US Equity Model 协方差校准、优化偏差与特异风险 USE4 · 2013 年 10 月"
  }
 ];
 function volumeLink(b,compact=false){
