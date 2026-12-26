@@ -1,5 +1,5 @@
 // Only the practice app shell is cached here. Course downloads are opt-in.
-const shell = 'quant-study-shell-20261226-2';
+const shell = 'quant-study-shell-20261226-4';
 const files = [
   './app.html', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'

@@ -1,6 +1,1913 @@
 {
  "articles": [
   {
+   "slug": "thresholds-and-measurable-limits",
+   "title": "MIT 泛函分析第 9 讲｜把函数横着切，为什么只检查阈值就够了？",
+   "category": "泛函分析",
+   "sourceIds": [
+    "R1082",
+    "R1085"
+   ],
+   "date": "2026-12-26",
+   "scope": "2021 年 3 月 18 日第 9 讲，印刷页 41–46（PDF 第 1–6 页）与同讲 TeX 全文，从事实 83 到定理 96 及预告。第 7 页为课程署名。讲义没有单列作业，补齐定理 86 的对称推导、定理 91 的负系数分支及定理 92 的上下极限论证，另设四道变式。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "同一条高度线可能与曲线相交很多次，甚至正好贴着一整段平台。用阈值原像统一处理这些情形，再看为什么可测性经得住逐点极限、在零测集上改值，以及为什么可积性仍需另行检查。",
+   "sections": [
+    {
+     "heading": "第 41 页事实 83 · 水平切片最容易漏掉的端点问题",
+     "paragraphs": [
+      "看 f(x)＝x²，定义域取 [−2,2]。高度介于 1 和 4 之间的点散在左右两边。若约定 1≤f＜4，找出的原像是 (−2,−1]∪[1,2)，总长为 2。给这一层统一记高度 1，就得到面积下估计 2。计算所需的是所有符合条件的横坐标组成的集合，无须给每个高度求出唯一的反函数。",
+      "MIT OpenCourseWare 18.102 第 9 讲把这件事与黎曼和对照。沿横轴分段时，先选定哪些横坐标放在一起，再估计函数值。沿纵轴分层时，先指定允许的函数值范围，再通过原像找到落入该层的横坐标。第二种做法需要能量出这些原像的大小。",
+      "讲义的示意式写相邻闭区间，在严格递增连续函数的例子里，共享高度通常只对应一个点，重复计算不影响面积。推广时要防止一整段平台被两层同时收进。例如 f 在 [0,1] 上恒为 2，若把 [1,2] 和 [2,3] 都算进去，按各自下端点计面积会得到 1＋2＝3。改成 [1,2) 和 [2,3] 后只落进第二层，结果为 2。选半开层，必要时单独收纳最高端点，才得到真正的划分。",
+      "这仍是积分的动机。若要以极限作定义，还要解释换一列越来越细的划分会不会改变结果。后两讲先构造有限取值的简单函数，再以所有合适下估计的上确界定义非负积分。"
+     ]
+    },
+    {
+     "heading": "第 41 页事实 84、定义 85 · 允许无穷值后，先分清运算和极限",
+     "paragraphs": [
+      "扩充实数轴额外收进 −∞、＋∞。数列趋于 ＋∞ 的含义是给定任意 R＞0，从某项起每一项都大于 R。偶尔达到很大的数不够，例如奇数项为 0、偶数项为项号的数列无界，却不趋于 ＋∞。",
+      "积分中约定 0·(±∞)＝0，使零权重的部分没有贡献。有限正数乘无穷保留其符号，有限负数反转符号。∞−∞ 不作一般定义。这里的乘法约定不能套到极限上，n 乘 1/n、1/n²、1/√n 分别趋于 1、0、＋∞，可见仅凭一个因子趋零、另一个趋于无穷无法定值。",
+      "设 E 是勒贝格可测集，f 可以取扩充实数值。记 {f＞α}＝{x∈E，f(x)＞α}，它等于 f⁻¹((α,＋∞])。若每个实数 α 都使这个集合可测，就称 f 可测。右端点 ＋∞ 包含在内，所有取到正无穷的点都应通过任一有限阈值。取补时所用的全集是 E。"
+     ]
+    },
+    {
+     "heading": "第 42 页定理 86 · 严格和非严格不等号怎样互换",
+     "paragraphs": [
+      "先看 {f≥α}＝⋂ₙ≥₁{f＞α−1/n}。等于 α 的点通过右边每一次检查。若 f(x) 是小于 α 的有限数，选 n 使 1/n＜α−f(x)，该点就会被其中一项排除。负无穷从第一项就被排除，正无穷一直保留。",
+      "反过来，{f＞α}＝⋃ₙ≥₁{f≥α＋1/n}。只要严格超过 α，有限正差里总能放下某个 1/n，无穷大的值也能通过。正好等于 α 的点不属于任何一项。前一式要求每一次都通过，所以是交。后一式只要某一次通过，所以是并。",
+      "另两种写法可直接取相对补集。{f＜α}＝E∖{f≥α}，{f≤α}＝E∖{f＞α}。若从小于号出发，也有 {f≤α}＝⋂ₙ{f＜α＋1/n} 和 {f＜α}＝⋃ₙ{f≤α−1/n}。这四套检验只用可数并、可数交和补，正好落在 σ 代数允许的范围。",
+      "自编变式一。若只查每个有理数 q 的 {f＞q}，能否判断所有实阈值？对任意 α，有 {f＞α}＝⋃_{q∈ℚ, q＞α}{f＞q}。有限值严格大于 α 时，利用稠密性在两者之间找 q。正无穷值则任取一个大于 α 的有理数。反向包含由大小关系立即得到。ℚ 可数，故答案肯定。"
+     ]
+    },
+    {
+     "heading": "第 42 至 43 页定理 87、88 · 怎样从半直线推到 Borel 集",
+     "paragraphs": [
+      "先设 f 取有限实值。对开区间 (a,b)，原像是 {f＞a}∩{f＜b}。实轴的每个开集都能写成可数个开区间的并，所以所有开集的原像可测。下一步要避免逐个枚举更加复杂的集合。",
+      "收集所有原像可测的实数子集，记为 𝒟。实轴属于 𝒟，因为它的原像是 E。若 B∈𝒟，则 f⁻¹(Bᶜ)＝E∖f⁻¹(B) 可测。对任意可数族，先求并再取原像，等于先逐个取原像再求并。这就验证 𝒟 是包含开集的 σ 代数，故包含最小的那一个，即 Borel σ 代数。",
+      "定理 88 的陈述写了有限实值，此时两个无穷值的原像都为空。证明实际还处理了更有用的扩充实值情形。{f＝＋∞}＝⋂ₙ{f＞n}，{f＝−∞}＝⋂ₙ{f＜−n}。每个都是可测集。先限制到删去两者的可测定义域，应用有限实值结论，再按需要补回两个原像，就能处理额外含无穷端点的 Borel 集。",
+      "直接推论是若 f 取有限实值且可测，h 为实轴上的 Borel 可测函数，则 h∘f 可测。对每个 α，先求 B＝{h＞α}，它是 Borel 集，再取 f⁻¹(B) 即可。这个论证明确用到了外层函数原像的 Borel 性。"
+     ]
+    },
+    {
+     "heading": "第 43 页例 89、90 · 连续函数与指标函数分别怎样过关",
+     "paragraphs": [
+      "对连续实函数，{f＞α} 是开半直线的原像，因此开且可测。若定义域只是可测子集 E，连续性给出的相对开集形如 E∩U，其中 U 在实轴上开，仍然可测。连续函数在闭有界区间上黎曼可积，这个附加条件很重要。整条实轴上的常数 1 连续，却没有有限的全轴积分。",
+      "对于定义在 E 上的指标函数 1_F，α＜0 时全部点都通过。0≤α＜1 时恰好有 E∩F 通过。α≥1 时无人通过。三种集合若都可测，函数就可测。反向看，单取阈值 1/2 就恢复 E∩F。这解释了为何建立指标函数积分之前，要先把可测集定义清楚。"
+     ]
+    },
+    {
+     "heading": "第 43 至 44 页定理 91 · 乘负数、相加和相乘各有什么陷阱",
+     "paragraphs": [
+      "下面让 f、g 只取有限实值。c＝0 时 cf 为零函数。c＞0 时 {cf＞α}＝{f＞α/c}。讲义证明把非零系数合并处理，负数情形要补上反向不等号。若 c＜0，应为 {f＜α/c}，这正是定理 86 已验证的情形。取 c＝−2、α＝2、f(x)＝−3，原不等式 6＞2 为真，误写成 −3＞−1 就会把这个点漏掉。",
+      "判断 f(x)＋g(x)＞α 时，门槛 α−g(x) 会随 x 变化，无法直接代入固定阈值定义。但若不等式成立，必能找到有理数 r 使 α−g(x)＜r＜f(x)。反过来若找到这样的 r，把两个严格不等式相加即可。于是 {f＋g＞α} 是对所有有理数 r 的 {f＞r}∩{g＞α−r} 求并。r 可以因点而异，整个候选集合仍是可数的。",
+      "平方先按阈值分支。α＜0 时 {f²＞α}＝E。α≥0 时，它是 {f＞√α} 与 {f＜−√α} 的并。由此平方保持可测。将 (f＋g)² 和 (f−g)² 相减，展开后平方项消掉，只剩 4fg，故乘积也可测。若允许正负无穷随意相加，这个恒等式的中间步骤可能无定义。",
+      "自编变式二。令 h 在 g≠0 处等于 f/g，其余点取 0。定义 r(t) 在非零处为 1/t，零处为 0。它在两条开半轴上分别连续，任意开集的原像可由两侧相对开集和可能的单点 0 拼成，故 r 为 Borel 可测。由复合结论 r∘g 可测，再乘 f 即得 h。这个结论没有给出有界性，令 f＝1、g(x)＝x 就能在原点附近任意大。"
+     ]
+    },
+    {
+     "heading": "第 45 页定理 92 · 上确界用严格号，下确界为什么选非严格号",
+     "paragraphs": [
+      "设 fₙ 可测且允许无穷值。{supₙ fₙ＞α} 等于 ⋃ₙ{fₙ＞α}。若所有项都不超过 α，α 就是上界，所以严格超过必有某项作证。若把两个大于号都改为大于等于，就会出错。常数函数 fₙ＝1−1/n 的上确界为 1，却没有任何一项达到 1。",
+      "同理，{infₙ fₙ≥α}＝⋂ₙ{fₙ≥α}，因为 α 是下界恰好要求每项都至少为 α。此处若全部换成严格大于号，fₙ＝1/n 在阈值 0 处就会反驳它。定理 86 允许按问题选择最合适的一种阈值形式。",
+      "从第 N 项起取上确界 U_N，再随 N 取下确界，就是逐点上极限。删掉开头几项后，可选项变少，U_N 只会下降。类似地，尾部下确界 L_N 递增，其上确界就是下极限。这些操作只嵌套两层可数上、下确界，故都可测。",
+      "自编变式三。若函数族由不可数多个参数编号，逐点上确界还必然可测吗？取第 6 讲构造的不可测集 V⊆[0,1]，每个 t∈V 给一个函数 1_{t}，表示只在单点 t 取 1。每个单点零测，故这些函数均可测。但逐点上确界恰为 1_V，阈值 1/2 的原像是 V，不可测。"
+     ]
+    },
+    {
+     "heading": "第 45 页推论 93、例 94 · 逐点极限保住了什么",
+     "paragraphs": [
+      "若 fₙ(x) 对每个 x 都收敛到 f(x)，上、下极限一致，都等于 f，所以 f 可测。检验此结论时要分开问两个问题。极限函数的阈值原像是否可测？其绝对值的积分是否有限？定理 92 和推论 93 只回答了前者。",
+      "列出 [0,1] 内所有有理数 r₁,r₂,…，取前 n 个点的指标函数。固定 n 后，可把这有限个点分别关进总长任意小的邻域，于是黎曼上和可以任意小，下和恒为 0。固定一个有理数，则从其出现的编号起函数值一直为 1。无理点始终取 0。因此逐点极限是有理数集的指标函数。",
+      "每个正长度子区间都同时含有理点和无理点，极限函数的每个黎曼上和为 1、每个下和为 0，无法黎曼积分。但它是可测函数。另一个边界例子是在实轴上取 1_[0,n]，各项积分有限，逐点极限是 1_[0,∞)，其积分无穷。可测性通过了极限，有限积分没有。"
+     ]
+    },
+    {
+     "heading": "第 46 页定义 95、定理 96 · 零测集上任意改值的证明",
+     "paragraphs": [
+      "一个断言几乎处处成立，意为失败点组成零测集。若先得到外测度为零，也已足够，第 7 讲证明了零外测度必可测。令 N＝{f≠g}，假设 f 可测且 m(N)＝0。任取 α，把 {g＞α} 拆成 ({f＞α}∖N)∪{x∈N，g(x)＞α}。",
+      "第一项由可测集合的差得到。第二项虽然用到尚未证明可测的 g，但它只是 N 的一个子集，外测度至多为 0，所以也可测。关键是勒贝格测度下零测集的任意子集都可测，这一步也称为测度的完备性。",
+      "自编变式四。若仅知道 fₙ 几乎处处收敛到某个扩充实值函数 f，还能断定 f 可测吗？在全部定义域上先构造 h＝limsup fₙ，它由定理 92 可测。在收敛点 h＝f，剩余点包含在一个零测集内。于是定理 96 把 h 的可测性传给 f，即使 f 在例外点任意赋值也可以。"
+     ]
+    },
+    {
+     "heading": "核算实验与文献 · 导函数可能不连续，为什么仍然可测",
+     "paragraphs": [
+      "程序给五个模拟样本编号 0 至 4。对 f＝(−3,−1,0,2,4)，正确的 −2f＞2 只选中编号 0，忘记翻转符号则会误选 2、3、4。接着让 g＝(5,1,2,0,−4)，逐一核对 11 个整数阈值。因为本例数据和阈值均为整数，严格差只要为正就至少是 1，所以可取 r＝f(x)−1/2。这个有限枚举在本例充分，对任意实值函数则需回到有理数稠密性。",
+      "另取三个集合按固定周期反复出现。其指标函数的上极限在每周期至少出现一次的点为 1，下极限只在每周期每次都出现的点为 1。程序求得上极限支撑为 {0,1,2,3}，下极限支撑为 {0}。编号 0 和 4 分别收敛到 1 和 0，其余点持续振荡。只观察一段有限记录不足以推断周期，这里周期是事先指定的。",
+      "延伸阅读 Henri Lebesgue 1902 年《Intégrale, Longueur, Aire》第 263 页的差商思路。设 F 在整条实轴可导，则连续。每个 hₙ(x)＝n[F(x＋1/n)−F(x)] 都连续，逐点收敛到 F′。由推论 93，即使 F′ 不连续也可测。若还需控制某有限区间上的积分，导数有界等附加条件才开始起作用。下一讲将转向有限复值函数与简单函数。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT · 第 9 讲排印讲义",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/ede0e9d0812d4b602efafe3ca879b19f_MIT18_102s21_lec9.pdf"
+    },
+    {
+     "label": "MIT · 第 9 讲 TeX",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/resources/mit18_102s21_lec09/"
+    },
+    {
+     "label": "原始论文 · Lebesgue 的差商论证（第 263 页）",
+     "href": "https://zenodo.org/records/2313710"
+    },
+    {
+     "label": "上一讲 · 可数可加性与测度连续性",
+     "href": "#countable-unions-continuity"
+    },
+    {
+     "label": "下一讲 · 简单函数与二进制网格",
+     "href": "#simple-functions-dyadic-layers"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第 9 讲。把超水平集写成有限样本中的索引集合。\n数据均为整数，若 f+g 超过整数阈值，可在两个整数之间取半整数，\n因而下列有限枚举足以覆盖这个例子中的所有成功情形。\n最后一部分只在明确给定的周期模型中用一个周期求上、下极限。\n\n运行结果\nnegative=[0] wrong=[2, 3, 4]\nsum_gt_1=[0, 2, 3]\nlimsup=[0, 1, 2, 3] liminf=[0]\n\"\"\"\n\nfrom fractions import Fraction as Q\n\n\ndef select(seq, check):\n    return {i for i, x in enumerate(seq) if check(x)}\n\n\ndef verify():\n    f = (-3, -1, 0, 2, 4)\n    g = (5, 1, 2, 0, -4)\n    negative = select(f, lambda x: -2 * x > 2)\n    corrected = select(f, lambda x: x < -1)\n    wrong = select(f, lambda x: x > -1)\n    assert negative == corrected == {0}\n    assert wrong == {2, 3, 4}\n    print(f\"negative={sorted(negative)} wrong={sorted(wrong)}\")\n\n    for threshold in range(-5, 6):\n        direct = {i for i, (x, y) in enumerate(zip(f, g)) if x + y > threshold}\n        joined = set()\n        for level in set(f):\n            r = level - Q(1, 2)\n            joined |= (select(f, lambda x: x > r)\n                       & select(g, lambda y: y > threshold - r))\n        assert direct == joined\n        if threshold == 1:\n            print(f\"sum_gt_1={sorted(joined)}\")\n\n    cycle = [{0, 1, 2}, {0, 2, 3}, {0, 1}]\n    upper = set.union(*cycle)\n    lower = set.intersection(*cycle)\n    assert upper == {0, 1, 2, 3} and lower == {0}\n    assert set(range(5)) - (upper - lower) == {0, 4}\n    print(f\"limsup={sorted(upper)} liminf={sorted(lower)}\")\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "negative=[0] wrong=[2, 3, 4]\nsum_gt_1=[0, 2, 3]\nlimsup=[0, 1, 2, 3] liminf=[0]"
+  },
+  {
+   "slug": "simple-functions-dyadic-layers",
+   "title": "MIT 泛函分析第 10 讲｜函数值正好是 1，第一层近似为什么会是 0？",
+   "category": "泛函分析",
+   "sourceIds": [
+    "R1081",
+    "R1046"
+   ],
+   "date": "2026-12-26",
+   "scope": "2021 年 3 月 23 日第 10 讲，印刷页 47–52（PDF 第 1–6 页）与同讲 TeX 全文，定义 97 至定理 107 和结尾预告。第 7 页为课程署名。原题计明确留给读者的定理 104 与定理 107 第 4 项。开头笼统提到会布置其中部分结果，本文也完整证明定理 98、99 与命题 101，不另计入原题数。",
+   "exerciseCount": 2,
+   "variationCount": 4,
+   "summary": "用精确落在网格端点上的 1 和 2 检查简单函数构造。再从四个非负实函数拼回复函数，证明模长单调与一致误差界。最后以两套不同分段计算同一积分，解释共同细分为何必要。",
+   "sections": [
+    {
+     "heading": "第 47 页定义 97、定理 98 · 复数没有大小顺序，怎样谈可测",
+     "paragraphs": [
+      "实值函数可以问哪些点满足 f(x)＞1，复数没有与实数那样的自然顺序。MIT OpenCourseWare 18.102 第 10 讲从坐标入手。设 E 是勒贝格可测集，有限复值函数 f＝u＋iv 可测，指的是实值函数 u、v 都可测。这里的有限指每个值都是实际复数，并不要求所有点上的模有一个统一上界。",
+      "补齐复数运算的证明。若 g＝s＋it，α＝a＋ib，则 αf 的两坐标是 au−bv 和 av＋bu，f＋g 的两坐标是 u＋s 和 v＋t，fg 的两坐标是 us−vt 和 ut＋vs。它们都只经过有限实值可测函数的乘法、数乘和加减，故可测。共轭把虚部换成 −v，结论相同。",
+      "模长 |f|＝√(u²＋v²)。对 α＜0，{|f|＞α}＝E。对 α≥0，它等于 {u²＋v²＞α²}。右边由上讲得到可测性。这里先确认阈值非负再平方，否则把两个负数或一正一负的量直接平方会破坏原来的比较。"
+     ]
+    },
+    {
+     "heading": "第 47 页定理 99 · 复数收敛为什么可以分坐标判断",
+     "paragraphs": [
+      "记 fₙ＝uₙ＋ivₙ。固定 x 后，|uₙ−u| 与 |vₙ−v| 各自不超过 |fₙ−f|，反过来 |fₙ−f|≤|uₙ−u|＋|vₙ−v|。所以复函数逐点收敛等价于两个实坐标分别逐点收敛。上讲推论 93 使极限坐标可测，再由定义 97 得 f 可测。",
+      "自编变式一。只知道 |f| 可测，能否反推 f 可测？取 [0,1] 内的不可测集 V，令 f 在 V 上为 1，其余处为 −1。模长恒为 1，当然可测。但 {Re f＞0} 正好等于 V，因此实部不可测。模丢失了符号信息。类似地，fₙ＝(−1)ⁿ 的模恒为 1，函数本身也不会收敛。"
+     ]
+    },
+    {
+     "heading": "第 47 至 48 页定义 100、命题 101 · 简单函数需要同时满足两件事",
+     "paragraphs": [
+      "简单函数 φ 要可测，而且值域只含有限多个不同值。即使只有两个值，上一节的反例仍可能不满足第一条。反过来，连续函数 x↦x 在 [0,1] 上可测，却有无限多个值。定义中的 |φ(E)| 统计的是不同函数值的个数。",
+      "将所有不同值记作 a₁,…,aₘ。对每个 aⱼ 取 Aⱼ＝{φ＝aⱼ}。这个集合是实部等于 Re aⱼ、虚部等于 Im aⱼ 的两个可测集合之交。每个 x∈E 恰好落在一个 Aⱼ 中，于是 φ＝Σaⱼ1_{Aⱼ}。这叫按不同值分层的标准表示，若 φ 会取 0，零值层也属于定义域划分。",
+      "反向看，有限个可测集合的指标函数乘系数后相加，即使这些集合重叠，每个点也只对应一个由 0、1 组成的取值模式。m 个集合至多产生 2ᵐ 种模式，因此值域有限。定理 98 又保证可测。若两个简单函数分别有 p、q 个值，配对至多 pq 种，任何固定线性组合或乘积的值都由这对数决定。这就补齐了命题 101。"
+     ]
+    },
+    {
+     "heading": "第 48 页定理 102 · 两个旋钮分别控制截断和分辨率",
+     "paragraphs": [
+      "给一个可取正无穷的非负可测函数 f。我们希望每一步都只取有限个值，近似从下方逐点非减地接近 f，并在 f≤B 的区域上给出与点的位置无关的误差界。只缩小网格而不截断，无界函数可能需要无穷多层。只抬高截断值却不缩小网格，舍入误差又可能一直存在。",
+      "依照讲义正式分层，取步长 h＝2⁻ⁿ、上限 M＝2ⁿ。把 (0,M] 划为 (kh,(k＋1)h]，其中 k 从 0 到 2²ⁿ−1，共 M/h＝2²ⁿ 层。落入该层时 φₙ＝kh，f＞M 时 φₙ＝M，f＝0 时另取 φₙ＝0。每层都是阈值原像的交，可测。总共至多出现 2²ⁿ＋1 个不同数值。",
+      "端点值得单独核对。采用左开右闭时，n＝0 的第一层是 (0,1]，所以 f＝1 对应 φ₀＝0。讲义直观描述里写成达到 1 就取 1，与后面的正式区间相差一个端点。这里统一采用正式公式。n＝1 时，f 的五个取值 0、1、1.7、2、＋∞ 依次映到 0、1/2、3/2、3/2、2。零点不在任何正值层里，不能把它误归为超过上限的尾部。",
+      "在检查分层是否覆盖时，准确的并集是 {0＜f≤2ⁿ}。若要得到 {f≤2ⁿ}，还需并入 {f＝0}。例如 n＝2 时共有 16 个宽 1/4 的层，最后一层编号 15，终点为 4。按总层数倒推最后编号，可以避开讲义后段指数与减号位置的歧义。"
+     ]
+    },
+    {
+     "heading": "第 49 页定理 102 · 逐点非减要检查三类点",
+     "paragraphs": [
+      "第一类，f＝0 时所有近似都是 0。第二类，0＜f≤M 时，设它在旧层 (kh,(k＋1)h]。加细后，该层拆成 (kh,kh＋h/2] 与 (kh＋h/2,(k＋1)h]。新近似分别为 kh 或 kh＋h/2。两种都至少等于旧值，且不超过 f。正好位于中点的值归入前半层。",
+      "第三类，f＞M 时旧值为 M。若 f＞2M，新值为 2M。若 M＜f≤2M，新网格在 M 处恰有分界，所在层的左端点至少为 M，所以新值也不会下降。正无穷每次都落在截断以上，近似为 2ⁿ，逐步趋于正无穷。",
+      "对任意有限值 t＝f(x)，从某个 n 开始 2ⁿ≥t，此时 0≤t−φₙ(x)≤2⁻ⁿ。右边与 x 无关，故逐点收敛。要在 {f≤B} 上一致收敛，给定有限 B 和 ε＞0，一次取 N 使 2ᴺ≥B 且 2⁻ᴺ＜ε。往后对该区域里的所有点，误差都小于 ε。若 f 在 E 上无界且每点有限，每个固定的简单函数都有界，与 f 的全域误差上确界都为无穷。",
+      "自编变式二。改成左闭右开的层会破坏结论吗？取 t 有限时 Sₙ(t)＝min(2ⁿ,2⁻ⁿ⌊2ⁿt⌋)，对正无穷取 2ⁿ。因 ⌊2y⌋≥2⌊y⌋，未截断近似非减，截断上限也非减，两者取小仍非减。对 t≤2ⁿ 的误差小于 2⁻ⁿ，所以同样收敛。这次 S₀(1)＝1。两种约定都有效，不能把第一种的区间和第二种的端点值混用。"
+     ]
+    },
+    {
+     "heading": "第 49 至 50 页定义 103 · 为什么负部本身是非负数",
+     "paragraphs": [
+      "对扩充实值函数 u，取 u⁺＝max(u,0)，u⁻＝max(−u,0)。若 u＝−3，正部为 0，负部为 3。若 u＝＋∞，正部为 ＋∞，负部为 0。每一点至少有一项为零，所以 u＝u⁺−u⁻、|u|＝u⁺＋u⁻ 的逐点等式都不会出现 ∞−∞。",
+      "取相反数会把上侧阈值改成下侧阈值，取与 0 的最大值属于有限上确界，因此两部分均可测。若把两部分分别积分，情况就不同了。函数可能在两块互不相交的无限长度区域上分别取 1 和 −1，两部分积分同时无穷。因此逐点能相减不保证积分后也能相减。"
+     ]
+    },
+    {
+     "heading": "第 50 页原留题一 · 由四个非负近似拼回复数，并证明模长非减",
+     "paragraphs": [
+      "将定理 102 的非负近似记为 Tₙ。给 f＝u＋iv，令 Uₙ＝Tₙ(u⁺)−Tₙ(u⁻)，Vₙ＝Tₙ(v⁺)−Tₙ(v⁻)，最后取 Φₙ＝Uₙ＋iVₙ。由命题 101，有限个简单函数的线性组合仍简单。四个坐标分量逐点收敛，故 Φₙ 逐点收敛到 f。",
+      "证明模长单调时，不能笼统说两个递增数列的差也递增。若 u(x)≥0，该点的负部恒为 0，所有相应近似也为 0，于是 Uₙ(x)＝Tₙ(u(x))。若 u(x)＜0，Uₙ(x)＝−Tₙ(−u(x))。合起来有 |Uₙ(x)|＝Tₙ(|u(x)|)，它非减且不超过 |u(x)|。同理 |Vₙ| 非减且不超过 |v|。平方、相加、开方均在非负数上保序，所以 |Φₙ| 非减且至多为 |f|。",
+      "在 {|f|≤B} 上有 |u|、|v| 都不超过 B。取 2ⁿ≥B，两个坐标的绝对误差各至多为 2⁻ⁿ。于是 |Φₙ−f|²≤2·4⁻ⁿ，故一致误差至多 √2·2⁻ⁿ。这个界直接证明定理要求的第三项。",
+      "自编变式三。按正式的左开右闭网格近似 z＝1−1.7i。第 1 步得到 1/2−(3/2)i，模平方为 5/2。第 2 步得到 3/4−(3/2)i，模平方为 45/16。虚部没动，模长仍增大。若只关心模而把 z 换成 |z| 的实近似，虽可控制模长，却会丢掉虚部，无法保证复数本身收敛到 z。"
+     ]
+    },
+    {
+     "heading": "第 50 页定义 105、106 · 把面积定义在非负简单函数上",
+     "paragraphs": [
+      "记 L⁺(E) 为所有非负扩充实值可测函数。它允许无穷值，尚无积分有限的要求。先取其中一个只取有限多个有限值的简单函数 φ，按可测分块 Aⱼ 写成 Σaⱼ1_{Aⱼ}，其中各 aⱼ 非负，分块覆盖 E，且不同编号的块两两不交。原式里的不交条件应限于 i≠j，同一块和自身相交当然等于自己。",
+      "定义 ∫_E φ＝Σaⱼm(Aⱼ)，将每层高度乘以这一层对应的长度。若高度为 0、底部测度无穷，按前讲约定贡献为 0。若某层高度严格为正、底部测度无穷，则积分无穷。非负性确保不会出现正负无穷抵消。",
+      "同一 φ 可能被写成两套不同分块。若第一套是 Aⱼ，第二套是 Bₖ，就取所有交块 Aⱼ∩Bₖ。每个非空交块上两种表示给出的数值都等于 φ(x)，所以系数相同。用测度的有限可加性把两套和分别展开到这些小块，便得到同一个总数。这样定义的积分与是否合并同值块无关。"
+     ]
+    },
+    {
+     "heading": "第 51 页定理 107 前三项 · 不同分段怎样一起做运算",
+     "paragraphs": [
+      "定理沿用非负简单函数的语境。对 c≥0，把每层高度乘 c，有限和中提出 c，就得到 ∫cφ＝c∫φ。若 c＝0 且原积分无穷，左侧为零函数的积分，右侧按同一约定也是零。",
+      "若 φ 在 Aⱼ 上取 aⱼ，ψ 在 Bₖ 上取 bₖ，交块 Cⱼₖ＝Aⱼ∩Bₖ 上的和为 aⱼ＋bₖ。按交块求积，展开为 Σaⱼm(Cⱼₖ)＋Σbₖm(Cⱼₖ)。前一项先逐行合并恢复 ∫φ，后一项先逐列合并恢复 ∫ψ。若 φ≤ψ，每个非空交块上有 aⱼ≤bₖ，逐项乘以非负测度再相加，就得到积分的单调性。",
+      "实际算一遍。取 E＝(0,5]，φ 在 (0,2] 高 2，在 (2,5] 高 4，故积分 2×2＋4×3＝16。ψ 在 (0,4] 高 3，在 (4,5] 高 1，故积分为 13。合并分界点 0、2、4、5，和函数依次高 5、7、5，积分为 5×2＋7×2＋5×1＝29。两段高度为 5 的区域即使不相连也可以合并为同一层。"
+     ]
+    },
+    {
+     "heading": "第 51 至 52 页原留题二 · 子集积分与乘指标函数",
+     "paragraphs": [
+      "给可测 F⊆E。限制到 F 后，原来每一层 Aⱼ 只剩 Aⱼ∩F，故 ∫_F φ＝Σaⱼm(Aⱼ∩F)。把 1_F φ 放回 E 上，它在这些交块上取原高度，在 E∖F 上高度为零，所以 ∫_E 1_F φ 也是同一和。再由 0≤1_F φ≤φ 得到 ∫_F φ≤∫_E φ。",
+      "自编变式四。沿用前例，取 F＝(1,4]，则 ∫_F φ＝2×1＋4×2＝10。若去掉非负条件，不等式会怎样？取有符号阶梯函数 h，在 (0,1] 高 1，在 (1,2] 高 −3。按通常的有符号面积，前一段积分为 1，整个区间却为 −2。删去负区域反而使积分增大，这解释了非负前提在最后一步的作用。",
+      "结尾说到与黎曼积分的一致性，需分清按有限个区间分段的阶梯函数，与按任意可测集合分层的简单函数。前者的面积可由通常矩形求和得到。后者还包括有理数集的指标函数，不能因此断言每个简单函数都黎曼可积。"
+     ]
+    },
+    {
+     "heading": "核算实验与原始文献 · 换网格时如何比较误差",
+     "paragraphs": [
+      "配套程序在 0＜t≤2ⁿ 时用 (⌈2ⁿt⌉−1)/2ⁿ 实现左开右闭网格。向上取整再减一，使正好位于端点的值回到左边那层。对 0 和超过上限的值分开处理。程序检查网格端点、非整点及正无穷，核算复数的模平方与误差界，并得到两函数各自积分、和积分、限制积分依次为 16、13、29、10。有限样本用于发现边界错误，一般论证仍依赖上面的分情况证明。",
+      "延伸阅读 Henri Lebesgue 在 1902 年《Intégrale, Longueur, Aire》第 253–254 页对值域划分的讨论。把恰落在分界高度的点单列，其他各层分别按低端、高端计入。若定义域长度为 L，最大层宽为 δ，每层的两次估计之差至多为 δ 乘该层的测度，合计至多 Lδ。两种网格可再取共同细分，把两边夹到同一极限。这解释了第 9 讲提出的划分无关性在有界区间上如何得到控制。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT · 第 10 讲排印讲义",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/ebbbc59aa40252dff3d4ec766c057451_MIT18_102s21_lec10.pdf"
+    },
+    {
+     "label": "MIT · 第 10 讲 TeX",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/resources/mit18_102s21_lec10-1/"
+    },
+    {
+     "label": "原始论文 · Lebesgue 的高度分层法（第 253–254 页）",
+     "href": "https://zenodo.org/records/2313710"
+    },
+    {
+     "label": "上一讲 · 可测函数和逐点极限",
+     "href": "#thresholds-and-measurable-limits"
+    },
+    {
+     "label": "下一讲 · 单调收敛定理与 Fatou 引理",
+     "href": "#monotone-convergence-fatou"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第 10 讲。逐项检验讲义的左开右闭网格、复数逼近和共同细分。\n一切有限实值和端点用分数表示。正无穷只参加比较。\n复数写成实部、虚部的二元组，以模的平方作比较，避免浮点开方。\n\n运行结果\nn=1 layers=0,1/2,3/2,3/2,2\nn=1 complex=(1/2,-3/2) norm_squared=5/2\nn=2 complex=(3/4,-3/2) norm_squared=45/16\nphi,psi,sum,restricted=16,13,29,10\n\"\"\"\n\nfrom fractions import Fraction as Q\nfrom math import ceil, inf\n\n\ndef stage(t, n):\n    assert t >= 0 and n >= 0\n    scale = 2**n\n    if t == 0:\n        return Q(0)\n    if t > scale:\n        return Q(scale)\n    return Q(ceil(t * scale) - 1, scale)\n\n\ndef signed(t, n):\n    return stage(max(t, 0), n) - stage(max(-t, 0), n)\n\n\ndef verify():\n    values = [Q(0), Q(1), Q(17, 10), Q(2), inf]\n    level = [stage(t, 1) for t in values]\n    assert level == [0, Q(1, 2), Q(3, 2), Q(3, 2), 2]\n    print(\"n=1 layers=\" + \",\".join(map(str, level)))\n\n    for t in values + [Q(i, 16) for i in range(161)]:\n        for n in range(8):\n            assert 0 <= stage(t, n) <= stage(t, n + 1) <= t\n            if t <= 2**n:\n                assert t - stage(t, n) <= Q(1, 2**n)\n    z = (Q(1), Q(-17, 10))\n    previous = Q(0)\n    for n in range(1, 9):\n        w = tuple(signed(t, n) for t in z)\n        squared = sum(x*x for x in w)\n        assert previous <= squared <= sum(x*x for x in z)\n        assert sum((x-y)**2 for x, y in zip(z, w)) <= Q(2, 4**n)\n        previous = squared\n        if n <= 2:\n            print(f\"n={n} complex=({w[0]},{w[1]}) norm_squared={squared}\")\n\n    ends = [0, 1, 2, 4, 5]\n    totals = [0, 0, 0, 0]\n    for left, right in zip(ends, ends[1:]):\n        phi = 2 if right <= 2 else 4\n        psi = 3 if right <= 4 else 1\n        for i, height in enumerate((phi, psi, phi + psi, phi * (1 < right <= 4))):\n            totals[i] += height * (right - left)\n    assert totals == [16, 13, 29, 10] and totals[0] + totals[1] == totals[2]\n    print(\"phi,psi,sum,restricted=\" + \",\".join(map(str, totals)))\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "n=1 layers=0,1/2,3/2,3/2,2\nn=1 complex=(1/2,-3/2) norm_squared=5/2\nn=2 complex=(3/4,-3/2) norm_squared=45/16\nphi,psi,sum,restricted=16,13,29,10"
+  },
+  {
+   "slug": "monotone-convergence-fatou",
+   "title": "MIT 泛函分析第 11 讲｜每个尖峰的面积都是 1，极限的面积怎么成了 0？",
+   "category": "泛函分析",
+   "sourceIds": [
+    "R1048",
+    "R1063"
+   ],
+   "date": "2026-12-26",
+   "scope": "2021 年 3 月 30 日第 11 讲，印刷页 53–58（PDF 第 1–6 页）与同讲 TeX 全文，从定义 108 到定理 119 及结尾预告。第 7 页为课程署名。原题计命题 110 整组留证，命题 111 提及的无穷值比较细节另行补全。四道自编变式均给完整推导。",
+   "exerciseCount": 1,
+   "variationCount": 4,
+   "summary": "从非负积分的上确界定义出发，证明单调收敛定理为何要把下方的简单函数略微压低。再用收缩尖峰计算 Fatou 引理的严格不等式，辨别零测集、无穷值和可积性各自带来的限制。",
+   "sections": [
+    {
+     "heading": "第 53 页定义 108 · 同样是逐点极限，面积的去向可以不同",
+     "paragraphs": [
+      "在 (0,1] 上画第 n 个矩形，高 n，底是 (0,1/n]。每个矩形的面积都为 1。固定任意 x＞0，只要 n＞1/x，矩形便再也碰不到 x，所以逐点极限恒为 0。于是先积分再取极限得到 1，先取极限再积分却得到 0。逐点收敛只盯住每个位置最终怎样变化，允许面积集中到越来越窄的区域。",
+      "MIT OpenCourseWare 18.102 第 11 讲要说明何时能排除这种情况。先固定可测集 E，对非负可测函数 f，收集所有满足 0≤φ≤f 的非负简单函数，把它们的积分取上确界，记作 I_E(f)。其中有零函数，因此候选族非空。上确界可为正无穷，现阶段无需已知 f 可积。",
+      "上一讲构造了多种越来越贴近 f 的简单函数。如果直接指定其中一列，把该列积分的极限称为 f 的积分，仍需验证换一列会不会变。用所有下方简单函数的上确界作定义，随后再证明每一列非减且逐点趋于 f 的简单函数都能算出同一个数。"
+     ]
+    },
+    {
+     "heading": "第 53 页命题 109 · 一个点上取正无穷也没有面积",
+     "paragraphs": [
+      "设 m(E)＝0。对任意简单下估计 φ，将其按不同值写成 Σaⱼ1_{Aⱼ}。每个 Aⱼ 都包含在 E 中，故 m(Aⱼ)＝0。所有系数都是有限非负数，每项 aⱼm(Aⱼ) 都为零。候选积分全为零，上确界也为零。",
+      "例如只在一个点取 ＋∞，其他地方为零。任何被它控制的非负简单函数也只能在这个点取正值，面积恒为零。这样用定义直接解决了无穷高、零底宽的情形，不需要把它理解成一列窄矩形的极限。开头的矩形例子说明这两种操作有不同结果。"
+     ]
+    },
+    {
+     "heading": "第 53 页原留题 · 从上确界逐条证明命题 110",
+     "paragraphs": [
+      "第一项，核对两种积分定义在简单函数 s 上一致。用 J 表示上一讲已经定义的分块求和。任意简单函数 0≤φ≤s 都满足 J(φ)≤J(s)，所以 I_E(s)≤J(s)。反过来 s 自己也是候选，故 I_E(s)≥J(s)。即使 J(s) 无穷，这两步仍然成立。",
+      "第二项，给定有限 c＞0。每个 f 的简单下估计 φ 都产生 cf 的简单下估计 cφ。反过来若 0≤ψ≤cf，则 ψ/c 是 f 的简单下估计。这是一一对应，且 J(cφ)＝cJ(φ)。正数乘法保持上确界，所以 I_E(cf)＝cI_E(f)。当 c＝0 时，直接检查零函数，两边都为 0，沿用 0·∞＝0 的约定。",
+      "第三项，若 f≤g，任何 f 的简单下估计也满足 φ≤g。因此前一候选族包含在后一族中，对积分取上确界得到 I_E(f)≤I_E(g)。注意这一步不需要先找出实现上确界的函数。",
+      "第四项，F⊆E 时要补明 F 可测，才有这里所用的 I_F。把 F 上任意非负简单下估计在 E∖F 上延为零，分块求和不变，新函数仍不超过 f。由此 I_F(f)≤I_E(f)。进一步，E 上若 0≤ψ≤1_F f，则 ψ 在 E∖F 必为零，限制回 F 就还原为该处的下估计。所以 I_F(f)＝I_E(1_F f)。"
+     ]
+    },
+    {
+     "heading": "第 53 至 54 页命题 111 · 不作无穷减法，也能证明几乎处处比较",
+     "paragraphs": [
+      "假设 f≤g 几乎处处。讲义提到用 g−f 判断大小，但若某点两者同为正无穷，这个差没有定义。更稳妥的写法是 N＝{f＞g}＝⋃_{q∈ℚ}({f＞q}∩{g＜q})。当 f 为正无穷而 g 有限时照样能选到中间的有理数。两者都为正无穷时，右边没有一项包含该点。于是 N 可测，且由假设 m(N)＝0。",
+      "任取 0≤φ≤f 的简单函数，令 ψ 在 E∖N 上等于 φ，在 N 上等于 0。逐块去掉零测子集不会改变测度，所以 J(ψ)＝J(φ)。又因 ψ≤g 处处成立，J(φ)≤I_E(g)。对所有 φ 取上确界，便有 I_E(f)≤I_E(g)。若 f＝g 几乎处处，交换角色再做一次即可得等号。",
+      "此证明只使用简单函数的分块性质。若直接把一般积分拆成两块相加，需先证明这种分拆有效。用删去零测点的简单下估计可以避开这个尚未证明的步骤。"
+     ]
+    },
+    {
+     "heading": "第 54 页定理 112 · 先做容易的一半，再检查缺口",
+     "paragraphs": [
+      "设 0≤f₁≤f₂≤⋯，各项可测，而且 fₙ(x) 逐点趋于 f(x)，允许取正无穷。第 9 讲保证 f 可测。因为 I_E(fₙ) 非减，极限 L 在 [0,∞] 内存在。又因 fₙ≤f，立即有 L≤I_E(f)。",
+      "另一方向按定义只需证明，对任意非负简单函数 φ≤f，都有 J(φ)≤L。这里 L 已是一个数，不再对它积分。困难在于从逐点收敛并不能推出某个 fₙ 在全域上都超过 φ，甚至一个固定点上也未必能追平。",
+      "例如 E＝(0,1]，fₙ＝1−1/(n＋1)，φ＝f＝1。无论 n 多大，{fₙ≥φ} 仍为空。若把门槛改成 (1−ε)φ，任取 0＜ε＜1，当 n＋1≥1/ε 时便能通过。这个反例解释了证明中的系数为何不能一开始就设为 1。"
+     ]
+    },
+    {
+     "heading": "第 54 至 55 页定理 112 · 用逐渐扩大的达标区域恢复面积",
+     "paragraphs": [
+      "固定 φ＝Σaⱼ1_{Aⱼ} 和 0＜ε＜1，令 Dₙ＝{fₙ≥(1−ε)φ}。由命题 111 前的有理阈值比较或逐层检查，可知 Dₙ 可测。fₙ 非减意味着 Dₙ 递增。若 φ(x)＞0，因 φ 有限，(1−ε)φ(x)＜φ(x)≤f(x)，故该点终会达标。若 φ(x)＝0，所有 fₙ 非负，从第一项起就达标。后一种情形不能写成对所有点都有严格不等号。",
+      "于是 ⋃Dₙ＝E。虽然各点达标的时间不同，仍有 I_E(fₙ)≥I_{Dₙ}(fₙ)≥(1−ε)Σaⱼm(Aⱼ∩Dₙ)。对固定 j，Aⱼ∩Dₙ 递增到 Aⱼ，由第 8 讲测度从下连续，测度趋于 m(Aⱼ)。只有有限多层，零系数项始终贡献零，正系数项允许极限无穷，故 L≥(1−ε)J(φ)。",
+      "若 J(φ) 有限，让 ε 趋零得到 L≥J(φ)。若 J(φ) 无穷，任取 ε＝1/2 就已经迫使 L 无穷。最后再对所有 φ 取上确界，得到 L≥I_E(f)，两边合并完成单调收敛定理。先固定一层近似和 ε，再取 n 的极限，最后去掉 ε 并取上确界，次序不可含混。",
+      "自编变式一。令 fₙ＝(1−2⁻ⁿ)1_{(2⁻ⁿ,1]}，在 E＝(0,1] 上取 φ＝1，ε＝1/4。函数高度和支撑同时增加，极限为 1。第 1 项高度只有 1/2，D₁ 为空。n≥2 时 Dₙ＝(2⁻ⁿ,1]，没有任何有限一步覆盖全部 E。证明给出的下界为 3(1−2⁻ⁿ)/4，实际面积为 (1−2⁻ⁿ)²。固定 ε 时下界只趋于 3/4，最后让 ε 趋零才能恢复完整的 1。"
+     ]
+    },
+    {
+     "heading": "第 55 页推论 113、114 · 先证明近似无关，再证明加法",
+     "paragraphs": [
+      "若简单函数 φₙ 从下方逐点非减地趋于 f，将它们直接代入定理 112，得 I_E(f)＝lim J(φₙ)。因此第 10 讲两种网格端点约定即便在每一步不同，只要都满足这些条件，最后积分一定相同。",
+      "对 f、g 分别选 φₙ↑f、ψₙ↑g。逐项相加仍是非负简单函数，且 φₙ＋ψₙ↑f＋g。先对和使用定理 112，再用上讲简单函数的加法公式，得到 I_E(f＋g)＝lim[J(φₙ)＋J(ψₙ)]。两个数列都非负非减，若任一极限无穷，和也趋于无穷。若都有限则按普通极限相加。由此得到 I_E(f)＋I_E(g)。",
+      "现在才能直接对一般非负函数写出分域加法。取 f＝1_F f＋1_{E∖F} f，由命题 110 中已证的限制等式，I_E(f)＝I_F(f)＋I_{E∖F}(f)。这里每一项都非负，允许无穷值。"
+     ]
+    },
+    {
+     "heading": "第 55 至 56 页定理 115 · 无穷求和何时可以穿过积分",
+     "paragraphs": [
+      "给任意非负可测函数列 uₙ。有限部分和 S_N＝u₁＋⋯＋u_N 可由推论 114 反复使用，得 I_E(S_N)＝Σₙ₌₁ᴺI_E(uₙ)。每个增量非负，所以 S_N 逐点非减。再用定理 112，I_E(Σuₙ)＝ΣI_E(uₙ)。各项支撑可以重叠，这里加的是函数值。",
+      "若要对照有理数的例子，把 [0,1] 内的有理数无重复列为 r₁,r₂,…，取 uₙ 为单点 rₙ 的指标函数。前 N 项部分和才是前 N 个有理数的指标函数。若直接拿这个累计指标当第 n 项，每个有理点会从某项起被重复无穷多次。区分单项与部分和，才能得到预期的有理数集指标函数。它的勒贝格积分为零，黎曼积分却不存在。",
+      "自编变式二。在 (0,1] 上取 uₙ＝1_{(0,2⁻ⁿ]}，n 从 1 开始，求 Σuₙ 的积分。在 (2⁻⁽ᵏ⁺¹⁾,2⁻ᵏ] 上恰有 k 项取 1，k 从 0 开始。直接分层会得到 Σk/2ᵏ⁺¹。按定理 115 可先积各项，得到 Σ2⁻ⁿ＝1。两个求和结果相同，因为把 k 写成 k 个 1，逐层累计就得到同一几何级数。"
+     ]
+    },
+    {
+     "heading": "第 56 页定理 116、117 · 从积分为零推回函数值",
+     "paragraphs": [
+      "若 f＝0 几乎处处，命题 111 立刻推出积分为零。反过来，设 f 非负且 I_E(f)＝0。令 Fₙ＝{f＞1/n}，有 (1/n)1_{Fₙ}≤f。积分得 0≤m(Fₙ)/n≤0，所以每个 m(Fₙ)＝0。任何正值总超过某个 1/n，故 {f＞0}＝⋃Fₙ 也为零测。不能只测试一个固定高度，否则比该高度小的正值会全部漏掉。",
+      "非负条件阻止正负面积抵消。若允许有符号函数，在 (0,1] 取 1，在 (1,2] 取 −1，总面积为零，函数却处处非零。这说明不能把上述结论直接推广到有符号函数。",
+      "定理 117 放宽单调性和收敛性的例外。若第 n 对相邻函数的大小关系只在 Nₙ 上失败，且收敛在 N₀ 外成立，把 N₀、N₁、… 全部并起来。可数个零测集的并仍为零测集。删去这个共同例外集，在剩余区域上应用定理 112，再用命题 111 恢复原积分。若 f 只在例外点另行指定非负值，第 9 讲的零测修改定理保证它依然可测。直接说两函数几乎处处相等，也避开了使用 ∞−∞ 的风险。"
+     ]
+    },
+    {
+     "heading": "第 57 页定理 118 · Fatou 引理的方向从何而来",
+     "paragraphs": [
+      "对任意非负可测函数列 fₙ，不要求单调，也不要求收敛。令 h_N(x)＝inf_{k≥N} fₖ(x)。它是可数个可测函数的下确界，仍可测。N 增加时可选项变少，下确界只能增大，因此 h_N↑liminf fₙ。由定理 112 得 I_E(liminf fₙ)＝lim I_E(h_N)。",
+      "固定 N，对每一个 j≥N 都有 h_N≤fⱼ，所以 I_E(h_N)≤I_E(fⱼ)。左边是右边整条尾序列共同的下界，因此 I_E(h_N)≤inf_{j≥N}I_E(fⱼ)。再令 N 趋于无穷，便得到 I_E(liminf fₙ)≤liminf I_E(fₙ)。每个 x 可以由不同的 j 给出较低值，积分后只选一个 j 受到更多限制，故不能随意换成等号。",
+      "反过来，若 fₙ↑f，则 Fatou 引理给出 I_E(f)≤liminf I_E(fₙ)，而每个 fₙ≤f 给出另一方向。这也证明了讲义所说的两种收敛结果之间的联系。",
+      "自编变式三。回到开头的尖峰 fₙ＝n1_{(0,1/n]}。每项面积为 1，极限恒为 0，所以 Fatou 不等式严格成立。若想看清哪一步变松，暂时只取第 2 至 N 项。它们逐点最小值在 (0,1/N] 上为 2，其他地方为 0，积分是 2/N。但先求每项积分再取最小始终为 1。把尖峰改成负值，则相同方向会要求 0≤−1，说明不能随意删去非负条件。"
+     ]
+    },
+    {
+     "heading": "第 57 至 58 页定理 119 · 积分有限能排除多大的异常集合",
+     "paragraphs": [
+      "设 I_E(f)＝C＜∞。记 F＝{f＝＋∞}。对每个正整数 n，均有 n1_F≤f，因而 nm(F)≤C。若 m(F)＞0，左边可超过任意固定 C，矛盾，所以 m(F)＝0。更一般地，t＞0 时 t1_{f≥t}≤f，给出 m({f≥t})≤C/t。只要知道总积分，就能控制高值区域能有多大。",
+      "自编变式四。几乎处处有限，甚至处处有限，是否足以保证积分有限？取 (0,1] 上的 f(x)＝1/x。在每段 (2⁻⁽ᵏ⁺¹⁾,2⁻ᵏ] 上，f 至少为 2ᵏ，段长为 1/2ᵏ⁺¹，故每段至少贡献 1/2。前 N 个不交区间便给出 N/2 的面积下界。让 N 任意大，积分无穷。这个例子还说明，定义域长度有限也无法替代函数的可积性。"
+     ]
+    },
+    {
+     "heading": "精确核算与原始论文 · 两种证明如何控制下界",
+     "paragraphs": [
+      "配套程序以分数计算两列模拟函数。变式一的第 4 项面积是 225/256，松弛阈值给出的下界为 45/64。变式三按所有端点细分区间，逐段计算同一位置的最小高度。当 N＝64，最小函数的积分为 1/32，而各积分的最小值仍为 1。程序还核验给一个零测点赋不同有限高度不会改变面积。有限个 N 的输出只展示机制，无穷极限由前文证明。",
+      "原始文献可读 Pierre Fatou 的《Séries trigonométriques et séries de Taylor》第 375–376 页。该处考虑一列正的、有界可积的函数，假设逐点趋向某个允许无界的极限，且各积分有统一上界。作者先把注意力限制在极限函数不超过 L 的区域，再让 L 增大。今天的定理 118 用尾部下确界直接处理不收敛的序列，允许右边无穷。若回到原文的收敛和统一积分上界条件，立即得到极限积分有限。",
+      "本讲始终以非负函数为起点。进入一般实值和复值积分时，要先确认哪些正负部分可以合法合并。这也是下一步构造 Lᵖ 空间所需的条件。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT · 第 11 讲排印讲义",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/615c26170233747c081d6dab928f7d91_MIT18_102s21_lec11.pdf"
+    },
+    {
+     "label": "MIT · 第 11 讲 TeX",
+     "href": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/resources/mit18_102s21_lec11-1/"
+    },
+    {
+     "label": "原始论文 · Fatou 引理（第 375–376 页）",
+     "href": "https://archive.ymsc.tsinghua.edu.cn/pacm_download/117/5179-11511_2006_Article_BF02418579.pdf#page=1"
+    },
+    {
+     "label": "上一讲 · 简单函数与二进制网格",
+     "href": "#simple-functions-dyadic-layers"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第 11 讲。全部计算用精确分数，区间均为左开右闭。\n实验一检查单调收敛证明中松弛阈值所覆盖的面积下界。\n实验二将尖峰函数在有限索引区间 [2,N] 上逐点取下确界。\n最后验证简单函数把定义域扩到一个零测点时积分不变。\n\n运行结果\nn=1 area=1/4 relaxed_bound=0\nn=2 area=9/16 relaxed_bound=9/16\nn=4 area=225/256 relaxed_bound=45/64\nn=8 area=65025/65536 relaxed_bound=765/1024\nN=2 integral_of_min=1 min_of_integrals=1\nN=4 integral_of_min=1/2 min_of_integrals=1\nN=16 integral_of_min=1/8 min_of_integrals=1\nN=64 integral_of_min=1/32 min_of_integrals=1\n\"\"\"\n\nfrom fractions import Fraction as Q\n\n\ndef spike(n, x):\n    return n if 0 < x <= Q(1, n) else 0\n\n\ndef minimum_area(start, stop):\n    cuts = sorted({Q(0), Q(1)} | {Q(1, n) for n in range(start, stop + 1)})\n    return sum((b - a) * min(spike(n, b) for n in range(start, stop + 1))\n               for a, b in zip(cuts, cuts[1:]))\n\n\ndef verify():\n    target = Q(3, 4)\n    for n in (1, 2, 4, 8):\n        border = Q(1, 2**n)\n        height = 1 - border\n        area = height * (1 - border)\n        covered = (1 - border) if height >= target else Q(0)\n        lower = target * covered\n        assert lower <= area < 1 and height < 1\n        assert covered == (0 if n == 1 else 1 - border)\n        print(f\"n={n} area={area} relaxed_bound={lower}\")\n\n    for stop in (2, 4, 16, 64):\n        area = minimum_area(2, stop)\n        assert area == Q(2, stop)\n        assert all(n * Q(1, n) == 1 for n in range(2, stop + 1))\n        print(f\"N={stop} integral_of_min={area} min_of_integrals=1\")\n    for height in (0, 1, 10**9):\n        assert 2 * Q(1, 3) + height * Q(0) == Q(2, 3)\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "n=1 area=1/4 relaxed_bound=0\nn=2 area=9/16 relaxed_bound=9/16\nn=4 area=225/256 relaxed_bound=45/64\nn=8 area=65025/65536 relaxed_bound=765/1024\nN=2 integral_of_min=1 min_of_integrals=1\nN=4 integral_of_min=1/2 min_of_integrals=1\nN=16 integral_of_min=1/8 min_of_integrals=1\nN=64 integral_of_min=1/32 min_of_integrals=1"
+  },
+  {
+   "slug": "default-validation",
+   "title": "加入学生身份，违约预测究竟改对了几个人？",
+   "category": "统计学习",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0240"
+   ],
+   "scope": "《统计学习导论》Python 版第 5.4 节应用题 5（a）—（d），含（b）四步，书页 225—226，PDF 第 233—234 页。回读书页 143 的表 4.3 和 216—217 页验证集实验。实算 ISLP Default 原表，另附独立模拟。",
+   "exerciseCount": 1,
+   "variationCount": 2,
+   "summary": "两组预测的错误率都是 2.74%，却有八个人得到不同判定。用教材的 10,000 条模拟客户记录做四次成对验证，算清新增一列带来的收益与代价。",
+   "sections": [
+    {
+     "heading": "读题时先画两道线",
+     "paragraphs": [
+      "James 等人在《An Introduction to Statistical Learning, with Applications in Python》第 5 章第 5 题，先要求对全部样本拟合一个模型，随后要求评估它的训练方法。请先在纸上画一道线，把全样本拟合与留出验证分开。再画第二道线，把预测的违约概率与最后交出的二元标签分开。两个模型可能给出不同概率，却把同一个人都判成不违约。",
+      "本次计算采用作者公开的 ISLP Default.csv。每行是一位模拟客户，default 的 Yes 记为 1，No 记为 0。共 10,000 人，违约 333 人，学生 2,944 人。income 是年收入，balance 是每月付款后的平均剩余余额。数据是教材作者生成的模拟样本，以下实验只演示统计方法。"
+     ]
+    },
+    {
+     "heading": "第（a）问，从赔率写出全样本模型",
+     "paragraphs": [
+      "令 I 表示收入，C 表示余额。给定这两个数，违约概率记作 p。赔率为 p/(1−p)，其对数记作 η。设 η＝b₀+b₁I+b₂C，移项得到 p＝1/(1+exp(−η))。这样任何实数打分都映到 0 和 1 之间。",
+      "对一行标签 y，模型赋给实际结果的概率是 pʸ(1−p)¹⁻ʸ。独立客户的似然相乘，取对数后累加 yη−log(1+exp(η))。选择使总和最大的参数。脚本用牛顿迭代，每次解加权线性方程，下一篇第 6 题详细推导。截距保留，未对系数加惩罚。",
+      "用满 10,000 行，在原始金额单位下得到 η＝−11.54046845+0.00002080898I+0.005647103C。收入固定时，余额增加 100，赔率乘 exp(0.5647103)≈1.759。概率的变化还取决于起点。若初始概率为 0.01，新概率约为 0.0175。把同一倍数作用于起始概率 0.5，新概率约为 0.638。"
+     ]
+    },
+    {
+     "heading": "第（b）问前两步，先划分再估计",
+     "paragraphs": [
+      "参照第 216—217 页的对半留出方法。教材这道题没有指定唯一的切分比例和种子。本次按 CSV 原顺序从零编号，用 Python 标准库 Random(17).shuffle 打乱行号，前 5,000 行训练，后 5,000 行验证。两组编号没有交集，并集覆盖全部样本。不同软件即使都填 17，也可能给出不同划分。",
+      "仅用训练行重新估计，截距、收入系数、余额系数变为 −11.17211097、0.00001722826、0.005469502。全样本那组估计已见过后半部分标签，用它们给这半份表打分会破坏验证的独立性。脚本内部把收入除以 10,000、余额除以 1,000 来改善数值尺度，打印的斜率已换回原单位。"
+     ]
+    },
+    {
+     "heading": "第（b）问第三步，手算第一位验证客户",
+     "paragraphs": [
+      "种子 17 下第一位验证客户是原表第 8,727 行，从 1 开始计数。收入约 59,128.50，余额约 294.02。带入训练得到的系数，η≈−11.17211+1.01868+1.60814＝−8.54529。概率为 1/(1+exp(8.54529))≈0.00019442。题设只有概率严格大于 0.5 才判 Yes，这一行判 No，实际也为 No。",
+      "由于逻辑函数严格递增且在零点等于 0.5，可等价地检查 η 是否大于零。若有人年收入为 30,000，这组参数的临界余额约为 (11.17211−0.00001722826×30000)/0.005469502＝1,948.12。判断时保留未舍入的原始得分，精确相等按 No 处理。"
+     ]
+    },
+    {
+     "heading": "第（b）问第四步，逐格验算错误率",
+     "paragraphs": [
+      "先按实际标签分行，再按预测标签分列。实际未违约者中，正确判 No 有 4,810 人，误报 Yes 有 17 人。实际违约者中，漏报 No 有 120 人，正确判 Yes 有 53 人。四格之和为 5,000。错误率取两个错格之和，(17+120)/5000＝2.74%。",
+      "全部猜 No 会错 173 人，错误率 3.46%。当前规则抓到 53 位违约者，同时新增 17 次误报，净少错 36 人。再反过来问，被判 Yes 的人中有多少真的违约？答案是 53/(53+17)＝75.71%。真正违约的人中有多少被识别？答案是 53/173＝30.64%。两个问题的分子相同，分母一个是预测为正，一个是实际为正。"
+     ]
+    },
+    {
+     "heading": "第（c）问，另做三次对半划分",
+     "paragraphs": [
+      "每次从原始行号重新开始，分别指定种子 18、19、20。每次只用当轮训练集重新估参数。种子 18 的验证集有 171 人违约，19 次误报、113 次漏报，合计 132/5000＝2.64%。种子 19 有 166 人违约，32 次误报、110 次漏报，合计 142/5000＝2.84%。种子 20 有 177 人违约，18 次误报、123 次漏报，合计 141/5000＝2.82%。",
+      "连同初次验证，平均错误率为 2.76%，最高与最低相差 0.20 个百分点，等于每 5,000 次预测差 10 次。训练观测变了，分界线也变了。验证人群中违约者数量和难分样本的位置也在变。四次验证共享原表中的人，不能宣称有 20,000 个独立样本。"
+     ]
+    },
+    {
+     "heading": "第（d）问，同一个人分别判两次",
+     "paragraphs": [
+      "令学生指示量 S 为 1 或 0，新增 b₃S。保留与上一问完全相同的四次划分，在每组训练行上连同原来三个参数一起重估。第一组的学生系数约为 −0.60559。在收入和余额固定的条件下，学生的拟合赔率约乘 0.546。不能据此断言改变一个人的在读状态会导致违约概率下降。",
+      "以原来判错、现在改对的人数记作 A，原来判对、现在新增的错误数记作 B。其余人的对错都没变，所以错数增量必为 B−A。种子 17 时 A＝4、B＝4，错误仍为 137。种子 18 时 A＝2、B＝6，错误增至 136。种子 19 时 A＝7、B＝3，错误降至 138。种子 20 时 A＝1、B＝3，错误增至 143。",
+      "加入学生身份后，四次错误率依次为 2.74%、2.72%、2.76%、2.86%，平均 2.77%，比原来的 2.76% 高 0.01 个百分点。这四组划分没有显示稳定改善。第一次平手也值得细看。漏报从 120 降至 119，误报从 17 增至 18。八个人的判断改变，净错误数却不变。"
+     ]
+    },
+    {
+     "heading": "为什么第 4 章有显著系数，这里却没少犯错",
+     "paragraphs": [
+      "书页 143 的表 4.3 在全样本三变量模型中给出学生系数 −0.6468，常规检验 p＝0.0062。这里问的是加入一列后，留出样本中有多少人的概率跨过 0.5 且方向正确。即使许多人的概率从 0.08 调整到 0.04，二元标签仍完全相同。表 4.3 还把收入按千美元计，并且多放了学生变量，比较收入系数时要同时对齐单位与控制变量。",
+      "若还想评价概率本身，可用布里尔分数，即平均 (p−y)²。种子 17 的分数从 0.0215021 降至 0.0213355，尽管错误率保持不变。种子 18 的分数却从 0.0216365 升至 0.0216985。补充指标也要逐次核对，不能只挑好看的一轮。"
+     ]
+    },
+    {
+     "heading": "变式一，代价不同还会打平吗？",
+     "paragraphs": [
+      "纯教学设定中，漏报代价为 4，误报代价为 1，判对的代价为零。沿用种子 17 的现有判定，两模型各付出多少？若允许按校准概率重新定阈值，应是多少？",
+      "解。原模型代价为 4×120+17＝497，新增一列后为 4×119+18＝494。若概率为 p，判 No 的期望代价为 4p，判 Yes 为 1−p。比较 4p＞1−p 得到 p＞0.2。刚才的 497 与 494 仍来自原有 0.5 阈值。改为 0.2 后必须重算每一行，不能沿用旧混淆矩阵。"
+     ]
+    },
+    {
+     "heading": "变式二，能从两个错误总数反推改对人数吗？",
+     "paragraphs": [
+      "原来错 132 人，后来错 136 人。有人说一定有四个人从对变错，其他人都没变。再得知双方对八个人的判定有分歧，能确定改对人数吗？",
+      "解。只看总数知道 B−A＝4，既可能 A＝0、B＝4，也可能 A＝2、B＝6。二元分类中，模型判定不同意味着恰有一方正确，因此 A+B＝8。联立得 A＝2、B＝6。对应本题种子 18 的配对结果。"
+     ]
+    },
+    {
+     "heading": "复算与排查",
+     "paragraphs": [
+      "附件不带参数时运行另造的 600 行模拟练习，四轮基础模型平均错误率为 18.3333%。复核本文应使用作者的 Default.csv，保留原始顺序和列名，在 PowerShell 中运行 Get-Content -Encoding utf8 Default.csv | python default-validation.py --csv。输出首行会指明数据来源，再检查样本量 10,000、违约 333、学生 2,944。",
+      "若全表系数相同而验证错数不同，先核对种子 17 的第一位验证客户是否为第 8,727 行。如果连全表系数都相反，检查有没有把 No 编成 1。若差异是固定的千倍或万倍，优先检查金额单位。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "教材数据说明 · Default",
+     "href": "https://islp.readthedocs.io/en/latest/datasets/Default.html"
+    },
+    {
+     "label": "作者仓库 · Default.csv",
+     "href": "https://github.com/intro-stat-learning/ISLP/blob/main/ISLP/data/Default.csv"
+    },
+    {
+     "label": "第 6 题 · 斜率的标准误来自哪里",
+     "href": "#default-uncertainty"
+    },
+    {
+     "label": "三种验证方法的区别",
+     "href": "#folds-and-loocv"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"ISLP Chapter 5, Q5. Paired validation of two logistic regressions.\nStandard library only. Omit all arguments for an independent toy simulation.\nOriginal CSV mode (Windows cmd or POSIX shell):\n    python default-validation.py --csv < Default.csv\nNo files are downloaded. Preserve the row order of the ISLP data file.\n\"\"\"\nimport csv\nimport sys\nfrom math import exp, log, sqrt, isfinite, isclose\nfrom random import Random\nfrom statistics import mean, stdev\n\n\ndef supplied_csv():\n    if sys.argv[1:] not in ([], [\"--csv\"]):\n        raise SystemExit(\"Supply --csv and redirect an ISLP CSV to standard input, or omit all arguments.\")\n    return len(sys.argv) == 2\n\n\ndef records(columns):\n    reader = csv.DictReader(sys.stdin)\n    names = reader.fieldnames or []\n    if names:\n        names[0] = names[0].lstrip(\"\\ufeff\")\n    if not set(columns.split()) <= set(names) or len(names) != len(set(names)):\n        raise ValueError(\"Missing/duplicate CSV header. Expected \" + columns)\n    for row in reader:\n        if None in row:\n            raise ValueError(\"Too many columns in CSV row\")\n        yield row\n\n\ndef number(s):\n    value = float(s)\n    if not isfinite(value):\n        raise ValueError(\"Expected finite data\")\n    return value\n\n\ndef logistic(z):\n    a = exp(-abs(z))\n    return 1/(1+a) if z >= 0 else a/(1+a)\n\n\ndef solve(matrix, rhs):\n    \"\"\"Small positive definite system, with a check for singular designs.\"\"\"\n    n = len(rhs)\n    a = [row[:] + [r] for row, r in zip(matrix, rhs)]\n    for k in range(n):\n        pivot = max(range(k, n), key=lambda i: abs(a[i][k]))\n        a[pivot], a[k] = a[k], a[pivot]\n        factor = a[k][k]\n        if abs(factor) < 1e-11:\n            raise ArithmeticError(\"Singular information. Check rank or separation.\")\n        a[k] = [v/factor for v in a[k]]\n        for j in range(n):\n            if j != k:\n                t = a[j][k]\n                a[j] = [u-t*v for u, v in zip(a[j], a[k])]\n    return [line[-1] for line in a]\n\n\ndef fit(rows, student=False):\n    \"\"\"Newton iteration. Rows hold x1, x2, student indicator, y, frequency.\"\"\"\n    dimension = 4 if student else 3\n    total = sum(r[4] for r in rows)\n    yes = sum(r[3]*r[4] for r in rows)\n    if not 0 < yes < total:\n        raise ArithmeticError(\"Only one class. No finite intercept.\")\n    b = [log(yes / (total-yes))] + [0.0]*(dimension-1)\n    for step in range(60):\n        base, u, v = b[:3]\n        ds = b[3] if student else 0.0\n        r0 = r1 = r2 = r3 = 0.0\n        a = c = d = e = f = g = h = j = k = 0.0\n        for x, z, s, y, count in rows:\n            p = logistic(base + u*x + v*z + ds*s)\n            delta = count*(y-p)\n            w = count*p*(1-p)\n            r0 += delta\n            r1 += x*delta\n            r2 += z*delta\n            a += w\n            c += w*x\n            d += w*z\n            e += w*x*x\n            f += w*x*z\n            g += w*z*z\n            if student and s:\n                r3 += delta\n                h += w\n                j += w*x\n                k += w*z\n        info = [[a, c, d], [c, e, f], [d, f, g]]\n        grad = [r0, r1, r2]\n        if student:\n            grad.append(r3)\n            for row, term in zip(info, (h, j, k)):\n                row.append(term)\n            info.append([h, j, k, h])  # s is binary, so s*s == s\n        change = solve(info, grad)\n        if max(map(abs, change)) < 1e-9:\n            assert max(map(abs, grad)) < 1e-6 * total\n            return b, info\n        b = [old + new for old, new in zip(b, change)]\n    raise ArithmeticError(\"Nonconvergence. Inspect separation and scaling.\")\n\n\ndef predict(b, row):\n    return logistic(b[0] + sum(a*x for a, x in zip(b[1:], row[:3])))\n\n\ndef data(external):\n    if external:\n        flag = {\"Yes\": 1, \"No\": 0}\n        rows = [(number(r[\"income\"])/10000, number(r[\"balance\"])/1000,\n                 flag[r[\"student\"]], flag[r[\"default\"]], 1)\n                for r in records(\"default student balance income\")]\n        if len(rows) != 10000:\n            raise ValueError(\"Expected the 10,000-row ISLP Default file\")\n        print(\"INPUT: supplied CSV (ISLP Default expected; simulated by the authors)\")\n    else:\n        rng = Random(1703)\n        rows = []\n        for _ in range(600):\n            s = int(rng.random() < .35)\n            x = rng.uniform(2, 7) - s\n            z = rng.uniform(.2, 2)\n            y = int(rng.random() < logistic(-6 + .1*x + 3.2*z - .5*s))\n            rows.append((x, z, s, y, 1))\n        print(\"DEMO: independent synthetic credit data, NOT the ISLP file\")\n    print(\"n, Yes, students\", len(rows), sum(r[3] for r in rows), sum(r[2] for r in rows))\n    return rows\n\n\ndef original_scale(b):\n    return [b[0], b[1]/10000, b[2]/1000] + b[3:]\n\n\ndef evaluate(b, valid):\n    # Count by true and predicted labels in TN, FP, FN, TP order.\n    cells = [0]*4\n    wrong = set()\n    brier = 0.0\n    for i, row in enumerate(valid):\n        y = row[3]\n        p = predict(b, row)\n        label = int(p > 0.5)\n        cells[2*y + label] += 1\n        if label != y:\n            wrong.add(i)\n        brier += (p-y)**2\n    assert sum(cells) == len(valid) and len(wrong) == cells[1]+cells[2]\n    print(\"TN FP FN TP\", cells, \"error\", len(wrong)/len(valid), \"Brier\", brier/len(valid))\n    return wrong\n\n\ndef main():\n    rows = data(supplied_csv())\n    print(\"all rows [intercept, income, balance]\", original_scale(fit(rows)[0]))\n    errors = [[], []]\n    for seed in (17, 18, 19, 20):\n        order = list(range(len(rows)))\n        Random(seed).shuffle(order)\n        cut = len(rows)//2\n        train, valid = [rows[i] for i in order[:cut]], [rows[i] for i in order[cut:]]\n        assert set(order[:cut]).isdisjoint(order[cut:]) and len(set(order)) == len(rows)\n        print(\"seed\", seed, \"n train/test\", len(train), len(valid),\n              \"all-No error\", mean(r[3] for r in valid))\n        old, _ = fit(train)\n        new, _ = fit(train, student=True)\n        print(\"training coefficients\", original_scale(old), original_scale(new))\n        first = valid[0]\n        print(\"first validation row (one-based index, x/10000, z/1000, s, y, prob.)\",\n              order[cut]+1, *first[:4], predict(old, first))\n        missed = evaluate(old, valid)\n        now = evaluate(new, valid)\n        print(\"fixed, introduced\", len(missed-now), len(now-missed))\n        assert len(now)-len(missed) == len(now-missed)-len(missed-now)\n        for group, loss in zip(errors, (missed, now)):\n            group.append(len(loss)/len(valid))\n    print(\"mean error base, with student\", [mean(group) for group in errors])\n    assert predict([0, 0, 0], valid[0]) == 0.5\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "DEMO: independent synthetic credit data, NOT the ISLP file\nn, Yes, students 600 114 214\nall rows [intercept, income, balance] [-6.002173264570339, 1.773239447210872e-05, 0.002888513415753633]\nseed 17 n train/test 300 300 all-No error 0.19666666666666666\ntraining coefficients [-5.247752016812719, 1.6150228222404292e-05, 0.0023247755609419546] [-5.141844449826508, 1.4789570649949271e-05, 0.0023256056315210027, -0.14271547407222548]\nfirst validation row (one-based index, x/10000, z/1000, s, y, prob.) 463 5.119935638619467 1.3232672053191905 1 0 0.20675928768388263\nTN FP FN TP [240, 1, 50, 9] error 0.17 Brier 0.11860083975566163\nTN FP FN TP [241, 0, 49, 10] error 0.16333333333333333 Brier 0.11785882396064996\nfixed, introduced 3 1\nseed 18 n train/test 300 300 all-No error 0.18666666666666668\ntraining coefficients [-7.168729608356316, 2.8758306245378257e-05, 0.0033688090950813715] [-6.731306441940953, 2.2581892484802194e-05, 0.0034100121575310408, -0.6747856995690428]\nfirst validation row (one-based index, x/10000, z/1000, s, y, prob.) 211 1.6079447142657486 1.061841886464835 1 0 0.04191995595229369\nTN FP FN TP [220, 24, 42, 14] error 0.22 Brier 0.13454655703543936\nTN FP FN TP [219, 25, 40, 16] error 0.21666666666666667 Brier 0.13662801774319946\nfixed, introduced 4 3\nseed 19 n train/test 300 300 all-No error 0.15666666666666668\ntraining coefficients [-5.567302434012589, 1.1861524062673014e-05, 0.002868189006142667] [-5.463136820581532, 1.0788118167172501e-05, 0.002856514174129098, -0.1302547521424293]\nfirst validation row (one-based index, x/10000, z/1000, s, y, prob.) 449 5.608261748145992 0.5404238012068241 0 0 0.03382844117650606\nTN FP FN TP [238, 15, 34, 13] error 0.16333333333333333 Brier 0.11135080378408278\nTN FP FN TP [238, 15, 35, 12] error 0.16666666666666666 Brier 0.11075733568930204\nfixed, introduced 2 3\nseed 20 n train/test 300 300 all-No error 0.16666666666666666\ntraining coefficients [-5.931935616612059, 1.839426287490806e-05, 0.0028959210824687615] [-5.751916441358457, 1.6033766651724218e-05, 0.002893920906471816, -0.260004480439141]\nfirst validation row (one-based index, x/10000, z/1000, s, y, prob.) 517 4.997332183017341 0.253653289443652 0 0 0.013678551533272193\nTN FP FN TP [233, 17, 37, 13] error 0.18 Brier 0.11505063432742761\nTN FP FN TP [234, 16, 37, 13] error 0.17666666666666667 Brier 0.11444276500393305\nfixed, introduced 1 0\nmean error base, with student [0.18333333333333335, 0.18083333333333335]"
+  },
+  {
+   "slug": "default-uncertainty",
+   "title": "逻辑回归的标准误，能用一千份重抽样本验算吗？",
+   "category": "统计学习",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0240"
+   ],
+   "scope": "《统计学习导论》Python 版第 5.4 节应用题 6（a）—（d），书页 226，PDF 第 234 页。衔接书页 174—175 的二项 GLM 与书页 220—223 的重抽实验。按作者 Default 原表实算，标准库实现同一极大似然与信息矩阵，另列教材软件核对方法。",
+   "exerciseCount": 1,
+   "variationCount": 2,
+   "summary": "收入斜率的两种标准误只差约 0.29%。从一行伯努利似然推到信息矩阵，再让同一行在 10,000 次抽取中反复出现，检查差异到底有多大。",
+   "sections": [
+    {
+     "heading": "先把这道题与第 5 题分开",
+     "paragraphs": [
+      "James 等人的《统计学习导论》Python 版连续两道题都用 Default。第 5 题在意模型对新人的判断，第 6 题在意换一批同样规模的客户，拟合出来的收入和余额斜率会波动多少。第 6 题每次都用完整的 10,000 行规模，既不用对半划分，也不需要 0.5 的判定门槛。",
+      "本次直接计算作者的 Default.csv。它是一份模拟教学数据，10,000 行中 333 人标记为违约。输入只用收入 I、余额 C 和截距，不放 student。每个客户的标签 y 为 0 或 1，Yes 编成 1。将行向量转置写成列向量 xᵢ＝(1,Iᵢ,Cᵢ)ᵀ，令 ηᵢ＝xᵢᵀβ，pᵢ＝1/(1+exp(−ηᵢ))。"
+     ]
+    },
+    {
+     "heading": "第（a）问第一步，从一行似然求得分",
+     "paragraphs": [
+      "观察到 yᵢ 时，伯努利概率为 pᵢ^(yᵢ) × (1−pᵢ)^(1−yᵢ)。取对数并代入 pᵢ，得到 ℓᵢ＝yᵢηᵢ−log(1+exp(ηᵢ))。先对 ηᵢ 求导，第二项导数为 exp(ηᵢ)/(1+exp(ηᵢ))，恰好是 pᵢ。再乘 ηᵢ 对 β 的导数 xᵢ，得到得分向量 xᵢ(yᵢ−pᵢ)。",
+      "把各行得分相加，得到 U＝Xᵀ(y−p)。只要存在有限的内部最优解，它就满足 U＝0。第一列全为 1，所以 Σ(yᵢ−pᵢ)＝0。这给出一个便于排错的条件。全样本模型的预测概率之和应接近 333。只有把所有概率都阈值化后再相加，才会得到另一个通常不同的数。"
+     ]
+    },
+    {
+     "heading": "第（a）问第二步，从曲率到标准误",
+     "paragraphs": [
+      "再求一次导数。由 dpᵢ/dηᵢ＝pᵢ(1−pᵢ)，对数似然的负二阶导数矩阵为 H＝Σpᵢ(1−pᵢ)xᵢxᵢᵀ＝XᵀWX。W 是以 pᵢ(1−pᵢ) 为对角元的矩阵。给定 X，单个伯努利响应的方差正是这个权重。若各行条件独立且概率模型正确，得分的条件协方差也是 H。",
+      "对真参数附近的 U 做一阶展开，0＝U(β̂)≈U(β)−H(β)(β̂−β)，故 β̂−β≈H⁻¹U。给定 X 取协方差，H⁻¹HH⁻¹＝H⁻¹。将未知参数换成拟合值，取逆矩阵对应的两个对角元再开方，即得常规大样本标准误。只把 H 的对角元素逐个取倒数会漏掉截距与其他列的影响。",
+      "脚本从只有截距的经验对数赔率开始，每步解 HΔ＝U，更新 β←β+Δ。斜率用缩放过的收入和余额求解，最大系数改变量小于 10⁻⁹ 时停止并检查得分。最后分别解 Hx＝eⱼ，取 x 的第 j 项即可取得逆矩阵所需对角元。这里采用普通二项模型的单位离散度，无须再乘线性回归中的残差方差。"
+     ]
+    },
+    {
+     "heading": "第（a）问的数值与书中软件怎样对照",
+     "paragraphs": [
+      "换回收入和余额各增加 1 个原始金额单位的斜率。截距 −11.54046845。收入系数为 0.00002080898，标准误 0.00000498525，估计值除以标准误得 z≈4.1741。余额系数为 0.005647103，标准误 0.0002273814，z≈24.8354。若用千元收入作为单位，收入系数和标准误都乘 1,000，z 不变。",
+      "按书页 174—175 的实验接口复核时，在已载入 statsmodels.api 为 sm、ISLP.models 的 summarize 和数据表 D 的环境中，先取 y = (D[\"default\"]==\"Yes\").astype(int)，再构造 X = sm.add_constant(D[[\"income\",\"balance\"]])。运行 fit = sm.GLM(y,X,family=sm.families.Binomial()).fit()，检查 summarize(fit) 的标准误列及 fit.bse 的完整精度。",
+      "本文报告的数值由附件独立实现上述二项 GLM 公式所得。未在本次运行中调用 statsmodels 或 ISLP 的表格函数。对照时要显式添加截距、指定二项族、关闭惩罚并使用常规协方差。若换成稳健标准误，计算目标已有变化。"
+     ]
+    },
+    {
+     "heading": "第（b）问，boot_fn 的输入为什么要有一串下标",
+     "paragraphs": [
+      "把函数写成 boot_fn(dataset, idx)。第一项保存原表，第二项是一串有放回抽到的行号。第 j 个号码决定同时取哪位客户的收入、余额、是否违约。每次从头拟合，最后只返回收入与余额两个系数，且保持顺序和单位不变。",
+      "若一次抽到的行号依次是 2、2、0，第 2 行对对数似然的贡献就是 2ℓ₂，第 0 行贡献 ℓ₀。先统计每行出现的次数 cᵢ，再最大化 Σcᵢℓᵢ，与真的复制这些行完全等价。代码相应地给得分与信息矩阵各乘一次 cᵢ。删除重复记录或把权重平方都会改变目标。",
+      "有两道独立检查。先传入从零到 n−1 的完整顺序，应重现第（a）问的系数。再把第一次随机抽样逐行展开重拟合，检查与按出现次数拟合的两个斜率分别相同。两项断言都已通过。"
+     ]
+    },
+    {
+     "heading": "第（c）问，跟踪一千次重抽",
+     "paragraphs": [
+      "用 Python 标准库 Random(2026)，只在循环开始前初始化一次。每轮从 0 到 9,999 等概率独立抽 10,000 次，一共 1,000 轮。第一轮出现 6,351 个不同编号，收入斜率约 0.00001643237，余额斜率约 0.005586270。首次抽到的不同编号数接近前面第 2 题算出的 63.2% 规律。",
+      "把每轮的两个结果写成一行，得到 1,000 行两列。对每一列分别取样本标准差，即按第 214 页式（5.8）将离差平方和除以 999 再开方。书页 221 的示例函数用二阶矩减均值平方，等价于除以 1,000。若复用该函数，要乘 √(1000/999) 才能与这里的分母对齐。",
+      "取前 100 轮，两个标准误约为 0.00000449208、0.0002264213。扩到 500 轮为 0.00000492413、0.0002279604。全部 1,000 轮为 0.00000499952、0.0002257110。重抽系数的均值分别为 0.00002045770、0.005659875，均值与标准差分属两个统计量。"
+     ]
+    },
+    {
+     "heading": "第（d）问，两对数字究竟说明什么",
+     "paragraphs": [
+      "以常规标准误为分母计算相对差。收入为 (4.99952/4.98525−1)×100%≈+0.29%，余额为 (0.0002257110/0.0002273814−1)×100%≈−0.73%。本表两种算法给出接近的尺度。收入这一列只看最初 100 轮会低估不少，切勿把小数点后最后几位当成稳定差异。",
+      "给一个粗略的模拟精度检查。若各轮斜率近似正态，样本方差按卡方分布波动，再对开平方函数作一阶近似，样本标准差的相对模拟标准误约为 1/√[2(B−1)]。B＝1,000 时约 2.24%。本次不足 1% 的差距完全可能受模拟误差影响。该近似只检查有限轮数的波动，无法证明概率模型已正确设定。",
+      "常规公式使用二项条件方差与模型曲率，行重抽则让客户特征和响应一起变化。两者比较依赖独立、可代表目标人群的抽样单位和稳定可估的参数。若同一客户有多个月份记录，逐月抽会切断相关性，应先判断是否按客户整组抽。"
+     ]
+    },
+    {
+     "heading": "变式一，先取倒数会差多少？",
+     "paragraphs": [
+      "有两个参数，信息矩阵的两行为 (4,3) 和 (3,4)。求第一个参数的标准误。只用左上角元素会得到什么？",
+      "解。行列式为 4×4−3²＝7，逆矩阵的两行为 (4,−3)/7、(−3,4)/7。所求标准误为 √(4/7)≈0.756。只取 1/√4 会得 0.5。另一参数也要从同一批数据中估计，两列方向有重叠，忽略非对角元低估了本例的不确定性。"
+     ]
+    },
+    {
+     "heading": "变式二，三行里只有一个正例",
+     "paragraphs": [
+      "若原表只有三行，两个 No 和一个 Yes，重抽三次后出现单一类别的概率是多少？可以把这些轮次的收入斜率记为零吗？",
+      "解。全为 No 的概率是 (2/3)³，全为 Yes 的概率是 (1/3)³，合计 1/3。全为 No 时只要让截距趋向负无穷，似然就会越来越高，有限的普通极大似然解不存在。全部为 Yes 时方向相反。不能把失败当作零斜率。即使抽到两个类别，若数据可完全分开，也可能没有有限解。"
+     ]
+    },
+    {
+     "heading": "运行与失败处理",
+     "paragraphs": [
+      "在 PowerShell 执行 Get-Content -Encoding utf8 Default.csv | python default-uncertainty.py --csv 可重算原表。检查完整样本、首轮展开、重抽次数及失败记录。当检测到单一类别、信息矩阵退化或迭代不收敛，程序会停止并指出轮次，避免悄悄删掉失败结果。本次原表 1,000 轮均完成。最后另外构造一个全相同行号的输入，验证错误提示有效。",
+      "直接运行附件使用另造的 600 行示例和 100 次重抽，方便在无数据时检查方法。若改用惩罚估计来处理分离，需要把原始拟合和每次重抽都换成同一规则，并重新解释标准误，不能把两种估计量混在同一列。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "教材数据说明 · Default",
+     "href": "https://islp.readthedocs.io/en/latest/datasets/Default.html"
+    },
+    {
+     "label": "作者仓库 · Default.csv",
+     "href": "https://github.com/intro-stat-learning/ISLP/blob/main/ISLP/data/Default.csv"
+    },
+    {
+     "label": "statsmodels · GLM 的参数与截距约定",
+     "href": "https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.html"
+    },
+    {
+     "label": "第 2 题 · 一轮里有多少个不同编号",
+     "href": "#bootstrap-inclusion"
+    },
+    {
+     "label": "第 5 题 · 逻辑回归的留出验证",
+     "href": "#default-validation"
+    },
+    {
+     "label": "下篇 · 每周都猜上涨，为什么比留一预测少错六周？",
+     "href": "#weekly-omit"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"ISLP Chapter 5, Q6. Model-based and row-bootstrap logit standard errors.\nStandard library only. Omit all arguments for an independent toy simulation.\nOriginal CSV mode (Windows cmd or POSIX shell):\n    python default-uncertainty.py --csv < Default.csv\nNo files are downloaded. Preserve the row order of the ISLP data file.\n\"\"\"\nimport csv\nimport sys\nfrom math import exp, log, sqrt, isfinite, isclose\nfrom random import Random\nfrom statistics import mean, stdev\n\n\ndef supplied_csv():\n    if sys.argv[1:] not in ([], [\"--csv\"]):\n        raise SystemExit(\"Supply --csv and redirect an ISLP CSV to standard input, or omit all arguments.\")\n    return len(sys.argv) == 2\n\n\ndef records(columns):\n    reader = csv.DictReader(sys.stdin)\n    names = reader.fieldnames or []\n    if names:\n        names[0] = names[0].lstrip(\"\\ufeff\")\n    if not set(columns.split()) <= set(names) or len(names) != len(set(names)):\n        raise ValueError(\"Missing/duplicate CSV header. Expected \" + columns)\n    for row in reader:\n        if None in row:\n            raise ValueError(\"Too many columns in CSV row\")\n        yield row\n\n\ndef number(s):\n    value = float(s)\n    if not isfinite(value):\n        raise ValueError(\"Expected finite data\")\n    return value\n\n\ndef logistic(z):\n    a = exp(-abs(z))\n    return 1/(1+a) if z >= 0 else a/(1+a)\n\n\ndef solve(matrix, rhs):\n    \"\"\"Small positive definite system, with a check for singular designs.\"\"\"\n    n = len(rhs)\n    a = [row[:] + [r] for row, r in zip(matrix, rhs)]\n    for k in range(n):\n        pivot = max(range(k, n), key=lambda i: abs(a[i][k]))\n        a[pivot], a[k] = a[k], a[pivot]\n        factor = a[k][k]\n        if abs(factor) < 1e-11:\n            raise ArithmeticError(\"Singular information. Check rank or separation.\")\n        a[k] = [v/factor for v in a[k]]\n        for j in range(n):\n            if j != k:\n                t = a[j][k]\n                a[j] = [u-t*v for u, v in zip(a[j], a[k])]\n    return [line[-1] for line in a]\n\n\ndef fit(rows, student=False):\n    \"\"\"Newton iteration. Rows hold x1, x2, student indicator, y, frequency.\"\"\"\n    dimension = 4 if student else 3\n    total = sum(r[4] for r in rows)\n    yes = sum(r[3]*r[4] for r in rows)\n    if not 0 < yes < total:\n        raise ArithmeticError(\"Only one class. No finite intercept.\")\n    b = [log(yes / (total-yes))] + [0.0]*(dimension-1)\n    for step in range(60):\n        base, u, v = b[:3]\n        ds = b[3] if student else 0.0\n        r0 = r1 = r2 = r3 = 0.0\n        a = c = d = e = f = g = h = j = k = 0.0\n        for x, z, s, y, count in rows:\n            p = logistic(base + u*x + v*z + ds*s)\n            delta = count*(y-p)\n            w = count*p*(1-p)\n            r0 += delta\n            r1 += x*delta\n            r2 += z*delta\n            a += w\n            c += w*x\n            d += w*z\n            e += w*x*x\n            f += w*x*z\n            g += w*z*z\n            if student and s:\n                r3 += delta\n                h += w\n                j += w*x\n                k += w*z\n        info = [[a, c, d], [c, e, f], [d, f, g]]\n        grad = [r0, r1, r2]\n        if student:\n            grad.append(r3)\n            for row, term in zip(info, (h, j, k)):\n                row.append(term)\n            info.append([h, j, k, h])  # s is binary, so s*s == s\n        change = solve(info, grad)\n        if max(map(abs, change)) < 1e-9:\n            assert max(map(abs, grad)) < 1e-6 * total\n            return b, info\n        b = [old + new for old, new in zip(b, change)]\n    raise ArithmeticError(\"Nonconvergence. Inspect separation and scaling.\")\n\n\ndef predict(b, row):\n    return logistic(b[0] + sum(a*x for a, x in zip(b[1:], row[:3])))\n\n\ndef data(external):\n    if external:\n        flag = {\"Yes\": 1, \"No\": 0}\n        rows = [(number(r[\"income\"])/10000, number(r[\"balance\"])/1000,\n                 flag[r[\"student\"]], flag[r[\"default\"]], 1)\n                for r in records(\"default student balance income\")]\n        if len(rows) != 10000:\n            raise ValueError(\"Expected the 10,000-row ISLP Default file\")\n        print(\"INPUT: supplied CSV (ISLP Default expected; simulated by the authors)\")\n    else:\n        rng = Random(1703)\n        rows = []\n        for _ in range(600):\n            s = int(rng.random() < .35)\n            x = rng.uniform(2, 7) - s\n            z = rng.uniform(.2, 2)\n            y = int(rng.random() < logistic(-6 + .1*x + 3.2*z - .5*s))\n            rows.append((x, z, s, y, 1))\n        print(\"DEMO: independent synthetic credit data, NOT the ISLP file\")\n    print(\"n, Yes, students\", len(rows), sum(r[3] for r in rows), sum(r[2] for r in rows))\n    return rows\n\n\ndef original_scale(b):\n    return [b[0], b[1]/10000, b[2]/1000] + b[3:]\n\n\ndef boot_fn(dataset, idx):\n    \"\"\"Return income and balance slopes in the original units for indexed rows.\"\"\"\n    # Repeated draws of the same row have exactly the same score contribution.\n    counts = [0] * len(dataset)\n    for i in idx:\n        counts[i] += 1\n    sample = [(*dataset[i][:4], count) for i, count in enumerate(counts) if count]\n    b, _ = fit(sample)\n    return original_scale(b)[1:3]\n\n\ndef main():\n    external = supplied_csv()\n    rows = data(external)\n    b, info = fit(rows)\n    # Relevant diagonal entries of the inverse Fisher information.\n    se = [sqrt(solve(info, [int(i == j) for j in range(3)])[i]) / unit\n          for i, unit in [(1, 10000), (2, 1000)]]\n    print(\"estimate [intercept, income, balance]\", original_scale(b))\n    print(\"model SE [income, balance]\", se)\n    print(\"z\", [v/err for v, err in zip(original_scale(b)[1:], se)])\n    assert all(isclose(a, v) for a, v in zip(boot_fn(rows, range(len(rows))), original_scale(b)[1:]))\n    n = len(rows)\n    rng = Random(2026)\n    out = []\n    repeats = 1000 if external else 100\n    for i in range(repeats):\n        draws = [rng.randrange(n) for _ in range(n)]\n        try:\n            pair = boot_fn(rows, draws)\n        except ArithmeticError as exc:\n            raise ArithmeticError(f\"Bootstrap replicate {i+1} failed. No draws dropped.\") from exc\n        if i == 0:\n            # Independent check: expanding rows yields identical coefficients.\n            expanded = original_scale(fit([rows[j] for j in draws])[0])[1:3]\n            assert all(isclose(a, v, abs_tol=1e-10) for a, v in zip(expanded, pair))\n            print(\"first sample: unique rows, slopes\", len(set(draws)), pair)\n        out.append(pair)\n        if i+1 in (100, 500, 1000):\n            spread = [stdev(col) for col in zip(*out)]\n            print(\"B\", i+1, \"bootstrap SE\", spread)\n    print(\"mean coefficients\", [mean(col) for col in zip(*out)])\n    print(\"relative change in SE (%)\", [100*(s/t-1) for s, t in zip(spread, se)])\n    print(\"MC SE of bootstrap means\", [s/sqrt(repeats) for s in spread])\n    assert len(out) == repeats and all(isfinite(s) and s > 0 for s in spread)\n    try:\n        boot_fn(rows, [0]*n)\n    except ArithmeticError:\n        print(\"check: a one-class resample raises an explicit error\")\n    else:\n        raise AssertionError(\"Expected a one-class resample failure\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "DEMO: independent synthetic credit data, NOT the ISLP file\nn, Yes, students 600 114 214\nestimate [intercept, income, balance] [-6.002173264570339, 1.773239447210872e-05, 0.002888513415753633]\nmodel SE [income, balance] [7.4012607857305415e-06, 0.0003187812065268766]\nz [2.3958613249105296, 9.061115764081597]\nfirst sample: unique rows, slopes 378 [1.0830233971712648e-05, 0.00318313752964404]\nB 100 bootstrap SE [7.189956885267762e-06, 0.00029751944659726367]\nmean coefficients [1.8734016102951797e-05, 0.0029294727138559256]\nrelative change in SE (%) [-2.854971694419528, -6.669703073546895]\nMC SE of bootstrap means [7.189956885267762e-07, 2.9751944659726365e-05]\ncheck: a one-class resample raises an explicit error"
+  },
+  {
+   "slug": "weekly-omit",
+   "title": "每周都猜上涨，为什么比留一预测少错六周？",
+   "category": "统计学习",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0240"
+   ],
+   "scope": "《统计学习导论》Python 版第 5.4 节应用第 7 题（a）—（e），含（d）的四个步骤，书页 226—227，PDF 第 234—235 页。关联第 5.1.5 节式（5.4）和第 4.7.2 节二项回归。教材 Weekly 原表全量实算。最后 363 周的扩展窗口是额外对照。",
+   "exerciseCount": 1,
+   "variationCount": 2,
+   "summary": "从第 1 周的 0.571392 算到全部 1,089 轮，再把时间顺序加回去。删掉本周这一行，仍可能让本周的信息从下一周的特征进入训练。",
+   "sections": [
+    {
+     "heading": "先看一行里有哪几个时点",
+     "paragraphs": [
+      "James 等人的《统计学习导论》Python 版第 5 章第 7 题让读者用循环做留一交叉验证。作者提供的 Weekly 表记录 1990—2010 年标普 500 指数的 1,089 周数据。Direction 有 605 次 Up、484 次 Down。按题意，标签取 Up＝1、Down＝0。分类对象是当周方向。",
+      "设第 t 周收益的百分数为 Rₜ。该行 Lag1 存 Rₜ₋₁，Lag2 存 Rₜ₋₂，Today 存 Rₜ。预测时只取前两个值。把 Today 放进特征就等于提前看本周结果。数值 0.816 的单位已经是百分点，即收益 0.816%。若把它改成小数 0.00816，却沿用同一组回归系数，预测会变。",
+      "读入后先检查两件事。保留 CSV 原顺序，再逐行核对第 t 行 Lag1 是否等于第 t+1 行 Lag2。这是相邻两个窗口共享的同一周。脚本用容差核对全部 1,088 对。这个检查能发现许多错序情况，无法单独证明每个日期都完整。"
+     ]
+    },
+    {
+     "heading": "第（a）问，先用满全部周数",
+     "paragraphs": [
+      "模型为 log[pₜ/(1−pₜ)]＝b₀+b₁Lag1ₜ+b₂Lag2ₜ。条件概率 pₜ 指本周 Up。使用截距、两个原始滞后列和无惩罚的二项对数似然。全表估计依次为 0.22122405、−0.03872222、0.06024830。用给定模型解释，固定另一个滞后项，Lag1 多一个百分点，上涨赔率约乘 0.9620。Lag2 多一个百分点则约乘 1.0621。",
+      "这两个乘数作用在赔率上。若要转成概率，先把该行得分 η 算完，再用 1/(1+exp(−η))。系数符号体现这批数据里的条件关联，无法只看符号就判断未来预测优于简单规则。第（a）问还未留下任何独立观测。"
+     ]
+    },
+    {
+     "heading": "第（b）问，把第一行完整拿走",
+     "paragraphs": [
+      "第 1 行应从设计矩阵和响应中同步删除。余下 1,088 行保持配对，用第 2 行到第 1,089 行重新极大化对数似然。得到 b₀＝0.22324305、b₁＝−0.03843317、b₂＝0.06084763。若只删响应、特征却截掉最后一行，长度虽然一致，每个结果都配到了前一周的输入。",
+      "配套脚本每条记录打包两个滞后和真实标签，删行时一起移动。第一轮单独运行一次，再与循环第一个概率断言相等。不要沿用第（a）问的系数。普通最小二乘的 e/(1−h) 捷径依赖拟合值对响应的固定线性关系，逻辑回归的权重随预测概率改变，不能据此精确替代本题的逐轮重拟合。"
+     ]
+    },
+    {
+     "heading": "第（c）问，一条预测怎样记成一次错误",
+     "paragraphs": [
+      "原表第一行 Lag1＝0.816，Lag2＝1.572。用已移除它的模型，η＝0.22324305−0.03843317×0.816+0.06084763×1.572。两项变化约为 −0.03136147 与 +0.09565247，合计 η≈0.28753405。转换得 p≈0.57139232，严格超过 0.5，所以判 Up。",
+      "真实 Direction 为 Down，误分类指示量就是 1。这里不能填写 0.57139232 或 1−0.57139232。若另算概率平方损失，本周才会贡献 (0.57139232−0)²≈0.3265。第 5.1.5 节式（5.4）要求的是类别是否出错。"
+     ]
+    },
+    {
+     "heading": "第（d）问，四个动作每轮都要重做",
+     "paragraphs": [
+      "第一步，在第 i 轮只保留 i 前后两段数据，合计 1,088 行，按同一规则重新估计三个参数。代码用零起编号，rows[:i] 与 rows[i+1:] 拼接，恰好排除了目标行。最后一轮右侧切片为空，仍然可以使用同一写法。",
+      "第二步，只传第 i 行的两个滞后值计算 pᵢ。第三步，若 pᵢ＞0.5 记作 1，否则记 0。概率正好等于 0.5 时按题意判 Down，不能提前将 0.5001 显示成 0.50 再判断。第四步，比较判定与本周的真实标签，不同记 1，相同记 0。",
+      "对照教材的软件时，可用 X = sm.add_constant(Weekly[[\"Lag1\",\"Lag2\"]]) 和 y = (Weekly[\"Direction\"]==\"Up\").astype(int)。每轮用相同的位置索引 keep 取 X.iloc[keep]、y.iloc[keep]，指定 sm.GLM 的二项族，拟合后对 X.iloc[[i]] 调用 predict。双层方括号保留一行三列。附件直接用标准库求解同样的极大似然方程，未依赖外部回归包。"
+     ]
+    },
+    {
+     "heading": "第（e）问，拿四个格子检查分母",
+     "paragraphs": [
+      "在 484 个 Down 周中，正确判 Down 有 34 次，错判 Up 有 450 次。在 605 个 Up 周中，错判 Down 有 40 次，正确判 Up 有 565 次。四格总计 1,089。错数 450+40＝490，故留一错误率为 490/1089≈44.9954%，准确率为 599/1089≈55.0046%。",
+      "一直猜 Up 会错 484 次，错误率约 44.4444%。模型只在 34+40＝74 周改判为 Down。这 74 次改动中，有 34 次纠正了基准，另有 40 次把原先的正确答案改错。净差正是 6 周。对照基准比拿准确率是否超过 50% 作判断更有信息。",
+      "再把两类分别算。Down 的识别率只有 34/484≈7.02%，Up 的识别率为 565/605≈93.39%。若两类各给一半权重，平衡准确率约为 50.21%。模型很少报 Down，普通准确率会掩盖这一点。六周的差异是本表的描述，不能据此认定这两个方法在未来的风险有显著差异。"
+     ]
+    },
+    {
+     "heading": "一个看不见的未来信息入口",
+     "paragraphs": [
+      "第 1 周本身被删掉了，但第 2 周的 Lag1 和第 3 周的 Lag2 都会包含第 1 周实际收益。本表第 1 周 Today 为 −0.27，下一行便会把这个已实现的数字放入特征。留一法使用未来行来估计参数，删除一行没有把当时未知的后续记录排除干净。",
+      "还要分清两件事。未来训练行含这个值，并不等于算法一定能从中还原被删周的答案。它说明训练时拥有的信息超过历史时点可得的信息。对纯粹的教材留一计算，前面的 490 次是正确的统计结果。要检验逐周预测，必须另外设计符合时间先后的训练集。"
+     ]
+    },
+    {
+     "heading": "加做一遍，限制每周只能看过去",
+     "paragraphs": [
+      "另取前 726 周作为初始训练集，评估第 727 周到第 1,089 周，共 363 次。预测第 727 周时仅使用 1—726 周，待这一周结束才把它加入训练。预测第 728 周时使用 1—727 周。依此扩展，每一步只看目标周之前的输入和响应。切点是本次教学对照所选，原题只要求留一法。",
+      "为了让分母一致，把刚才的留一预测也只取最后 363 周。始终猜 Up 错 165 次，约 45.45%。同段留一预测错 164 次，约 45.18%。按时间扩展的预测错 163 次，约 44.90%。不能直接拿全表的 490 与这里的 163 做比较，测试周数不同。",
+      "这一次向前预测反而少错一周，说明提前使用未来行不保证数字一定变好。预测时点和训练量同时改变，该差值无法单独识别一种因素的作用。方向错误率也没有使用收益幅度、仓位、成本等信息，不代表已完成策略回测。"
+     ]
+    },
+    {
+     "heading": "变式一，在哪个上周收益处改判？",
+     "paragraphs": [
+      "沿用第（b）问模型，固定 Lag2＝1.572。假设 Lag1 逐渐增大，何时从 Up 改判 Down？",
+      "解。令 0.22324305+0.06084763×1.572−0.03843317×Lag1＝0，解得临界 Lag1≈8.2974 个百分点。因为斜率为负，小于临界值时打分为正，判 Up。达到或超过临界值时判 Down。这只是模型在该截面上的决策边界。"
+     ]
+    },
+    {
+     "heading": "变式二，预测期改成两周",
+     "paragraphs": [
+      "在第 100 周收盘后，想用第 t 周收盘时已有的特征预测随后两周合计收益的方向。训练表最后可用哪一行标签？第 99 行能否纳入？",
+      "解。第 t 行的标签要等第 t+2 周结束才完全可见。必须满足 t+2≤100，故最晚可用第 98 行。第 99 行还需要第 101 周结果，即使其特征全部已知也不能把它作为已标注训练样本。若行情发布还有额外滞后，可用范围还要继续往前移。"
+     ]
+    },
+    {
+     "heading": "实操核验",
+     "paragraphs": [
+      "保留作者的 Weekly.csv 原序，在 PowerShell 中执行 Get-Content -Encoding utf8 Weekly.csv | python weekly-omit.py --csv。依次查 1,089 行、605 个 Up、第一行概率 0.57139232、全表错误 490 次、最后 363 周扩展窗口错误 163 次。若第一笔概率接近 0.42861，检查是否把 Down 当成正类。若完整预测数不足 1,089，先找遗漏或提前终止的迭代。",
+      "不带参数时，附件生成另外 150 周的模拟序列并打印 DEMO，留一错误为 61 次，只用于演示循环。两个入口均执行逐行重拟合和行序检查，脚本不联网。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "教材数据说明 · Weekly",
+     "href": "https://islp.readthedocs.io/en/latest/datasets/Weekly.html"
+    },
+    {
+     "label": "作者仓库 · Weekly.csv",
+     "href": "https://github.com/intro-stat-learning/ISLP/blob/main/ISLP/data/Weekly.csv"
+    },
+    {
+     "label": "时间序列训练集和验证集的顺序",
+     "href": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html"
+    },
+    {
+     "label": "第 3 题 · 留一公式适用在哪类模型",
+     "href": "#folds-and-loocv"
+    },
+    {
+     "label": "第 6 题 · 二项似然与迭代",
+     "href": "#default-uncertainty"
+    },
+    {
+     "label": "下篇 · 四次项显著，为什么留一法选了二次？",
+     "href": "#quadratic-loocv"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"ISLP Chapter 5, Q7. Leave one week out and compare to expanding-window prediction.\nStandard library only. Omit all arguments for an independent toy simulation.\nOriginal CSV mode (Windows cmd or POSIX shell):\n    python weekly-omit.py --csv < Weekly.csv\nNo files are downloaded. Preserve the row order of the ISLP data file.\n\"\"\"\nimport csv\nimport sys\nfrom math import exp, log, sqrt, isfinite, isclose\nfrom random import Random\nfrom statistics import mean, stdev\n\n\ndef supplied_csv():\n    if sys.argv[1:] not in ([], [\"--csv\"]):\n        raise SystemExit(\"Supply --csv and redirect an ISLP CSV to standard input, or omit all arguments.\")\n    return len(sys.argv) == 2\n\n\ndef records(columns):\n    reader = csv.DictReader(sys.stdin)\n    names = reader.fieldnames or []\n    if names:\n        names[0] = names[0].lstrip(\"\\ufeff\")\n    if not set(columns.split()) <= set(names) or len(names) != len(set(names)):\n        raise ValueError(\"Missing/duplicate CSV header. Expected \" + columns)\n    for row in reader:\n        if None in row:\n            raise ValueError(\"Too many columns in CSV row\")\n        yield row\n\n\ndef number(s):\n    value = float(s)\n    if not isfinite(value):\n        raise ValueError(\"Expected finite data\")\n    return value\n\n\ndef logistic(z):\n    a = exp(-abs(z))\n    return 1/(1+a) if z >= 0 else a/(1+a)\n\n\ndef solve(matrix, rhs):\n    \"\"\"Small positive definite system, with a check for singular designs.\"\"\"\n    n = len(rhs)\n    a = [row[:] + [r] for row, r in zip(matrix, rhs)]\n    for k in range(n):\n        pivot = max(range(k, n), key=lambda i: abs(a[i][k]))\n        a[pivot], a[k] = a[k], a[pivot]\n        factor = a[k][k]\n        if abs(factor) < 1e-11:\n            raise ArithmeticError(\"Singular information. Check rank or separation.\")\n        a[k] = [v/factor for v in a[k]]\n        for j in range(n):\n            if j != k:\n                t = a[j][k]\n                a[j] = [u-t*v for u, v in zip(a[j], a[k])]\n    return [line[-1] for line in a]\n\n\ndef fit(rows, student=False):\n    \"\"\"Newton iteration. Rows hold x1, x2, student indicator, y, frequency.\"\"\"\n    dimension = 4 if student else 3\n    total = sum(r[4] for r in rows)\n    yes = sum(r[3]*r[4] for r in rows)\n    if not 0 < yes < total:\n        raise ArithmeticError(\"Only one class. No finite intercept.\")\n    b = [log(yes / (total-yes))] + [0.0]*(dimension-1)\n    for step in range(60):\n        base, u, v = b[:3]\n        ds = b[3] if student else 0.0\n        r0 = r1 = r2 = r3 = 0.0\n        a = c = d = e = f = g = h = j = k = 0.0\n        for x, z, s, y, count in rows:\n            p = logistic(base + u*x + v*z + ds*s)\n            delta = count*(y-p)\n            w = count*p*(1-p)\n            r0 += delta\n            r1 += x*delta\n            r2 += z*delta\n            a += w\n            c += w*x\n            d += w*z\n            e += w*x*x\n            f += w*x*z\n            g += w*z*z\n            if student and s:\n                r3 += delta\n                h += w\n                j += w*x\n                k += w*z\n        info = [[a, c, d], [c, e, f], [d, f, g]]\n        grad = [r0, r1, r2]\n        if student:\n            grad.append(r3)\n            for row, term in zip(info, (h, j, k)):\n                row.append(term)\n            info.append([h, j, k, h])  # s is binary, so s*s == s\n        change = solve(info, grad)\n        if max(map(abs, change)) < 1e-9:\n            assert max(map(abs, grad)) < 1e-6 * total\n            return b, info\n        b = [old + new for old, new in zip(b, change)]\n    raise ArithmeticError(\"Nonconvergence. Inspect separation and scaling.\")\n\n\ndef predict(b, row):\n    return logistic(b[0] + sum(a*x for a, x in zip(b[1:], row[:3])))\n\n\ndef data(external):\n    if external:\n        flag = {\"Up\": 1, \"Down\": 0}\n        rows = [(number(r[\"Lag1\"]), number(r[\"Lag2\"]), 0, flag[r[\"Direction\"]], 1)\n                for r in records(\"Direction Lag1 Lag2\")]\n        if len(rows) != 1089:\n            raise ValueError(\"Expected the original 1,089 rows of ISLP Weekly\")\n        print(\"INPUT: supplied CSV (ISLP Weekly expected)\")\n    else:\n        rng = Random(1089)\n        series = [0.2, -0.3]\n        rows = []\n        for _ in range(150):\n            now = .08 -.12*series[-1] + .18*series[-2] + rng.gauss(0, 1)\n            rows.append((series[-1], series[-2], 0, int(now > 0), 1))\n            series.append(now)\n        print(\"DEMO: independent synthetic series, NOT ISLP Weekly\")\n    print(\"n, Up\", len(rows), sum(row[3] for row in rows))\n    # A row-order diagnostic: this week's Lag1 is next week's Lag2.\n    assert all(isclose(a[0], b[1], abs_tol=1e-9) for a, b in zip(rows, rows[1:]))\n    return rows\n\n\ndef report(name, rows, probs):\n    assert len(rows) == len(probs)\n    errors = []\n    cells = [0] * 4\n    for row, p in zip(rows, probs):\n        assert 0 <= p <= 1\n        label = int(p > 0.5)\n        error = int(label != row[3])\n        errors.append(error)\n        cells[2*row[3]+label] += 1\n    assert sum(errors) == cells[1] + cells[2]\n    print(name, \"n\", len(rows), \"TN FP FN TP\", cells)\n    print(\"errors, rate\", sum(errors), mean(errors),\n          \"always Up errors\", sum(r[3] == 0 for r in rows))\n\n\ndef main():\n    rows = data(supplied_csv())\n    n = len(rows)\n    full, _ = fit(rows)\n    print(\"all [constant, Lag1, Lag2]\", full)\n    first, _ = fit(rows[1:])\n    prob = predict(first, rows[0])\n    print(\"without row 1\", first)\n    print(\"first Lag1 Lag2 truth probability classification error\",\n          *rows[0][:2], rows[0][3], prob, int(prob > .5), int((prob > .5) != rows[0][3]))\n    loo = []\n    for i in range(n):\n        b, _ = fit(rows[:i] + rows[i+1:])\n        loo.append(predict(b, rows[i]))\n    assert isclose(loo[0], prob)\n    report(\"LOOCV\", rows, loo)\n    # Extra comparison, not part of the book's requested LOOCV.\n    start = 2*n//3\n    forward = []\n    for i in range(start, n):\n        b, _ = fit(rows[:i])\n        forward.append(predict(b, rows[i]))\n    report(\"LOOCV, final third\", rows[start:], loo[start:])\n    report(\"Expanding, final third\", rows[start:], forward)\n    assert len(forward) == n-start and logistic(0) == .5\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "DEMO: independent synthetic series, NOT ISLP Weekly\nn, Up 150 74\nall [constant, Lag1, Lag2] [-0.0337004635874661, -0.4324073632835879, 0.2611223816757351]\nwithout row 1 [-0.018256529381748703, -0.43628459329128483, 0.2648398688568579]\nfirst Lag1 Lag2 truth probability classification error -0.3 0.2 0 0.5413048591597175 1 1\nLOOCV n 150 TN FP FN TP [45, 31, 30, 44]\nerrors, rate 61 0.4066666666666667 always Up errors 76\nLOOCV, final third n 50 TN FP FN TP [13, 10, 12, 15]\nerrors, rate 22 0.44 always Up errors 23\nExpanding, final third n 50 TN FP FN TP [13, 10, 14, 13]\nerrors, rate 24 0.48 always Up errors 23"
+  },
+  {
+   "slug": "boston-order-statistics",
+   "title": "506 个地区的房价中位数，怎么会有三种标准误？",
+   "category": "统计学习",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0240"
+   ],
+   "scope": "《统计学习导论》Python 版第 5.4 节第 9 题（a）—（h），书页 227—228，PDF 第 235—236 页。按 ISLP Boston 原表计算均值、中位数、第十百分位数，核对式（3.9）的两倍标准误规则及式（5.8）的重抽计算。",
+   "exerciseCount": 1,
+   "variationCount": 2,
+   "summary": "均值 22.53、中位数 21.2、第十百分位数 12.75，都来自一列地区统计量。把同一批行号重抽一万次，再用均值的精确公式检验模拟有没有跑偏。",
+   "sections": [
+    {
+     "heading": "算之前，先弄清每一行是谁",
+     "paragraphs": [
+      "James 等人《统计学习导论》Python 版第 5 章最后一题使用 Boston 表的 medv 列。ISLP 文档将其定义为地区内业主自住房屋价值的中位数，单位为千美元。表中有 506 个地区观测。把它们相加再平均，得到的是地区中位数的等权平均。",
+      "假想一个地区有 10 户，全是 10 千美元，另一个地区有 90 户，全是 30 千美元。两个地区中位数的等权平均是 20，所有房屋的平均是 28，中位数是 30。原表每行已经把许多房屋压缩成一个数字，仅靠这些中位数，一般无法重建所有房屋的分布。",
+      "本题把这 506 行当成可代表某个更大地区总体的样本。若只想描述表中这 506 行本身，均值可以直接算出。谈标准误时才需要说明若重新抽取同样规模的地区会怎样。地理相关性和抽样设计会影响这种解释，下面先按教材的独立同分布近似计算。"
+     ]
+    },
+    {
+     "heading": "第（a）问，先算均值",
+     "paragraphs": [
+      "用 xᵢ 表示第 i 个地区的 medv。先查非空行数和总和，n＝506，Σxᵢ＝11,401.6。于是 μ̂＝11,401.6/506＝22.5328063 千美元。换成美元约 22,533。本文所有计算保留原表单位和未舍入数值，最后一步再转换。",
+      "为什么要先打印总和？有的软件把保存时的行号也当成数据列，或把整张表的均值混进结果。选定列名 medv、核对 506 行和总和，能在任何重抽之前先把读表误差与统计误差分开。"
+     ]
+    },
+    {
+     "heading": "第（b）问，为什么要除以根号 506",
+     "paragraphs": [
+      "如果 X₁ 到 Xₙ 相互独立、方差均为 σ²，Var(ΣXᵢ)＝nσ²。均值把和除以 n，方差因此除以 n²，得到 Var(X̄)＝σ²/n。开方后标准误为 σ/√n。总体标准差未知，用 s²＝Σ(xᵢ−x̄)²/(n−1) 估计方差，再取 s/√n。",
+      "本表 s＝9.1971041，s/√506＝0.4088611 千美元，约 409 美元。9.197 描述不同地区的中位数相差多大，0.409 描述同规模样本均值的典型抽样波动。它们在同一单位下却回答不同的问题。",
+      "若地区间相关，Var(X̄) 的分子还要加 2Σ_{i<j} Cov(Xᵢ,Xⱼ)，整体再除以 n²。相邻地区可能共享就业、交通条件。若平均协方差为正，忽略它会低估抽样不确定性。原题的简化计算不能单独检验这种依赖是否存在。"
+     ]
+    },
+    {
+     "heading": "第（c）问，先算出模拟应靠近哪里",
+     "paragraphs": [
+      "给每个观测分配概率 1/n，独立有放回抽 n 次。一次抽取 X* 的条件均值为 x̄，条件方差为 Σ(xᵢ−x̄)²/n＝(n−1)s²/n。一份重抽样本的均值再把这个方差除以 n。因此固定原表时，重抽均值的精确标准差为 (s/√n)√[(n−1)/n]。",
+      "代入得到 0.4084569。它比第（b）问的 0.4088611 略小，差异来自经验分布的方差使用分母 n，而样本方差用 n−1。这里还没有产生一次随机数，这个计算可以作为检查程序的独立基准。",
+      "再用 Python 标准库 Random(2026) 连续生成 10,000 份大小各为 506 的重抽样本。每轮同时计算均值、中位数和第十百分位，保留三列结果。每列的重抽标准误均取该列样本标准差，分母是 B−1。不要在此基础上再除以 √506。",
+      "用前 100、1,000、2,000、10,000 轮估计均值标准误，依次为 0.456227、0.397483、0.407529、0.409682。最后一个比精确重抽值高约 0.30%。抽样次数有限，估计可以在精确值两侧摆动。即便理论上的重抽标准差略小于第（b）问的数，模拟报告略大也完全可能。"
+     ]
+    },
+    {
+     "heading": "第（d）问，两条区间用的是同一中心",
+     "paragraphs": [
+      "按题目指定的近似规则，中心取原表均值 22.5328063，半宽取两倍标准误。以第（c）问的重抽标准误 0.4096821 计算，半宽约 0.8193643，区间为 [21.713442，23.352171] 千美元。以第（b）问公式值 0.4088611 计算，半宽约 0.8177223，区间为 [21.715084，23.350529]。",
+      "两个下端点相差约 0.00164 千美元，即约 1.64 美元。若直接用地区标准差 9.1971041 乘 2，半宽会扩大约 √506 倍。若把 10,000 轮模拟的均值标准差再除以 100，又会把区间缩得过窄，得到的量对应模拟均值的精度。",
+      "这里使用估计量分布近似正态时的两倍标准误规则。它与直接取重抽均值的第 2.5 和第 97.5 百分位是两种构造方法。约 95% 指在抽样模型成立时，反复构造的区间长期覆盖总体均值的比例。不能理解成 95% 的地区落在其中。"
+     ]
+    },
+    {
+     "heading": "第（e）与（f）问，重新排序为什么必要",
+     "paragraphs": [
+      "把 506 个数升序排列，偶数样本要平均第 253 和第 254 个值。两者都是 21.2，故样本中位数为 21.2。第（f）问每轮先抽出 506 个值再排序，再取这两个位置。若一开始锁定原表中第 253、254 行来重抽，会把中间位置和固定行号混为一谈。",
+      "10,000 个重抽中位数的样本标准差为 0.3814535 千美元，约为估计值的 1.80%。它比均值的重抽标准误略小。这一比较与原表分布、并列值和样本量有关。不能由此推出中位数对一切分布都比均值精确。"
+     ]
+    },
+    {
+     "heading": "第（g）问，第十百分位卡在哪两行？",
+     "paragraphs": [
+      "按 NumPy 默认的线性插值规则，把排序位置从零开始计，位置为 (n−1)q，其中 q＝0.1。本表为 505×0.1＝50.5，换成日常从一开始计数就是第 51 和第 52 个数之间。两个值分别为 12.7 与 12.8，权重各半，得到 12.75。",
+      "若用 np.percentile，第二个参数传 10。若用分位比例函数，传 0.1。两种接口的计量尺度相差 100 倍。另有取最近观测值的定义可能直接给 12.7 或 12.8，核对结果时要把插值规则也记录下来。"
+     ]
+    },
+    {
+     "heading": "第（h）问，较低的位置为什么反而更不稳",
+     "paragraphs": [
+      "每轮执行同样的线性插值。10,000 个第十百分位估计的标准差为 0.5032313 千美元，约为点估计的 3.95%。其中 343 轮恰好也得到 12.75。原表中的重复和舍入使重抽分布出现许多重复值，不能把一次原表中相邻两点的差距直接当作标准误。",
+      "提供一个局部近似来理解这个差别。若总体分布连续且真分位点 ξ 附近密度 f(ξ) 为正，落在 ξ 以下的样本比例近似有方差 q(1−q)/n。将分布函数在 ξ 处展开，概率偏差约为密度乘横坐标偏差。于是样本分位点的标准误近似为 √[q(1−q)/n]/f(ξ)。密度低时，同样的概率变化会对应更大的数值移动。",
+      "本表数值经过离散记录，这条连续近似有前提，本文报告的 0.5032313 完全来自实际重抽。地区间若存在依赖，逐行有放回抽取同样会破坏这种联系。需要另行取得可靠的邻域或抽样分组信息，才能设计按区域重抽的对照。"
+     ]
+    },
+    {
+     "heading": "变式一，把一个最大值再增加 100",
+     "paragraphs": [
+      "原表最大值是 50，共有 16 行达到这个数。假想只将其中一行从 50 改为 150，三种点估计各变多少？",
+      "解。总和增加 100，均值增加 100/506≈0.1976285 千美元，约为 22.730435。第 51、52、253、254 位都没动，中位数和第十百分位保持原值。附件也做了这项断言。这里只检验点估计，重抽时该行可能被抽中多次，标准误是否改变仍须另算。"
+     ]
+    },
+    {
+     "heading": "变式二，两个地区合成一对",
+     "paragraphs": [
+      "设有 253 个相互独立的地区对，每个地区的方差为 σ²，同一对里的相关系数为 0.6。若仍等权平均 506 个地区，真实标准误与独立近似的比值是多少？",
+      "解。一对之和的方差为 2σ²+2×0.6σ²＝3.2σ²。独立情形对应 2σ²。总和方差乘了 1.6，取平均的分母不变，标准误便乘 √1.6≈1.265。若用 0.408861 作尺度示例，会变为约 0.517173。0.6 是自拟假设，不能据此修正 Boston 的实际区间。"
+     ]
+    },
+    {
+     "heading": "原表入口与最短排错顺序",
+     "paragraphs": [
+      "在 PowerShell 中运行 Get-Content -Encoding utf8 Boston.csv | python boston-order-statistics.py --csv。先查 506 与 11,401.6，再查两对排序位置，随后核对 0.4084569 这个不依赖随机种子的精确值。最后才比较 10,000 次重抽的三列标准差。若原始行序改变，点估计不变，但相同随机下标会取到不同数值，模拟末位可能不同。",
+      "不带参数时脚本用 100 个独立生成的地区示例做 2,000 次重抽，输出首行标注 DEMO。报告里的 Boston 数字均来自作者原表，示例只用来演示计算与断言。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "教材数据说明 · Boston",
+     "href": "https://islp.readthedocs.io/en/latest/datasets/Boston.html"
+    },
+    {
+     "label": "作者仓库 · Boston.csv",
+     "href": "https://github.com/intro-stat-learning/ISLP/blob/main/ISLP/data/Boston.csv"
+    },
+    {
+     "label": "NumPy · 百分位的线性插值",
+     "href": "https://numpy.org/doc/stable/reference/generated/numpy.percentile.html"
+    },
+    {
+     "label": "第 2 题 · 有放回抽样与重复观测",
+     "href": "#bootstrap-inclusion"
+    },
+    {
+     "label": "第 4 题 · 预测的不确定性",
+     "href": "#bootstrap-weights-and-prediction"
+    },
+    {
+     "label": "前篇 · 四次项显著，为什么留一法选了二次？",
+     "href": "#quadratic-loocv"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"ISLP Chapter 5, Q9. Sampling error of a mean, median and lower quantile.\nStandard library only. Omit all arguments for an independent toy simulation.\nOriginal CSV mode (Windows cmd or POSIX shell):\n    python boston-order-statistics.py --csv < Boston.csv\nNo files are downloaded. Preserve the row order of the ISLP data file.\n\"\"\"\nimport csv\nimport sys\nfrom math import exp, log, sqrt, isfinite, isclose\nfrom random import Random\nfrom statistics import mean, stdev\n\n\ndef supplied_csv():\n    if sys.argv[1:] not in ([], [\"--csv\"]):\n        raise SystemExit(\"Supply --csv and redirect an ISLP CSV to standard input, or omit all arguments.\")\n    return len(sys.argv) == 2\n\n\ndef records(columns):\n    reader = csv.DictReader(sys.stdin)\n    names = reader.fieldnames or []\n    if names:\n        names[0] = names[0].lstrip(\"\\ufeff\")\n    if not set(columns.split()) <= set(names) or len(names) != len(set(names)):\n        raise ValueError(\"Missing/duplicate CSV header. Expected \" + columns)\n    for row in reader:\n        if None in row:\n            raise ValueError(\"Too many columns in CSV row\")\n        yield row\n\n\ndef number(s):\n    value = float(s)\n    if not isfinite(value):\n        raise ValueError(\"Expected finite data\")\n    return value\n\n\ndef quantile(sorted_x, q):\n    \"\"\"Linear interpolation at (n-1)*q on a zero-based sorted array.\"\"\"\n    assert 0 <= q <= 1 and sorted_x\n    index = (len(sorted_x)-1)*q\n    j = int(index)\n    frac = index-j\n    return (1-frac)*sorted_x[j] + frac*sorted_x[min(j+1, len(sorted_x)-1)]\n\n\ndef measures(values):\n    x = sorted(values)\n    return (sum(x)/len(x), quantile(x, .5), quantile(x, .1))\n\n\ndef interval(center, se):\n    return (center-2*se, center+2*se)\n\n\ndef main():\n    external = supplied_csv()\n    if external:\n        values = [number(r[\"medv\"]) for r in records(\"medv\")]\n        if len(values) != 506:\n            raise ValueError(\"Expected the original 506 rows of ISLP Boston\")\n        repeats = 10000\n        print(\"INPUT: supplied CSV (ISLP Boston expected)\")\n    else:\n        rng = Random(506)\n        values = [round(rng.lognormvariate(3, .4), 1) for _ in range(100)]\n        repeats = 2000\n        print(\"DEMO: independent synthetic neighborhood values, NOT ISLP Boston\")\n    n = len(values)\n    points = measures(values)\n    sd = stdev(values)\n    se = sd / sqrt(n)\n    exact = se * sqrt((n-1)/n)\n    assert isclose(points[0], mean(values))\n    assert isclose(quantile([1, 4, 9, 12], .1), 1.9)\n    print(\"n, sum, SD\", n, sum(values), sd)\n    print(\"estimate [mean, median, tenth percentile]\", points)\n    print(\"max, ties at max\", max(values), values.count(max(values)))\n    order = sorted(values)\n    for p in (.5, .1):\n        j = int((n-1)*p)\n        print(\"p, one-based ranks and adjacent values\", p, j+1, j+2, order[j:j+2])\n    print(\"mean formula SE, interval\", se, interval(points[0], se))\n    print(\"exact empirical bootstrap SE of mean\", exact)\n    rng = Random(2026)\n    bag = []\n    for b in range(repeats):\n        draw = [values[rng.randrange(n)] for _ in range(n)]\n        bag.append(measures(draw))\n        if b+1 in (100, 1000, 2000, 10000):\n            spread = [stdev(col) for col in zip(*bag)]\n            print(\"B, bootstrap SE [mean, median, tenth percentile]\", b+1, spread)\n    print(\"bootstrap mean interval (+/- 2SE)\", interval(points[0], spread[0]))\n    print(\"fraction of resampled tenth percentiles matching sample\",\n          sum(isclose(x[2], points[2]) for x in bag)/repeats)\n    assert abs(spread[0]/exact - 1) < .08 and all(s > 0 for s in spread)\n    # Replace one observed maximum. Only the mean should move.\n    enlarged = sorted(values)\n    enlarged[-1] += 100\n    changed = measures(enlarged)\n    assert changed[1:] == points[1:] and isclose(changed[0] - points[0], 100/n)\n    print(\"mean increment from adding 100 to one maximum\", changed[0]-points[0])\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "DEMO: independent synthetic neighborhood values, NOT ISLP Boston\nn, sum, SD 100 2094.2 7.62372930296246\nestimate [mean, median, tenth percentile] (20.941999999999997, 20.25, 12.290000000000001)\nmax, ties at max 50.3 1\np, one-based ranks and adjacent values 0.5 50 51 [20.1, 20.4]\np, one-based ranks and adjacent values 0.1 10 11 [12.2, 12.3]\nmean formula SE, interval 0.7623729302962461 (19.417254139407504, 22.46674586059249)\nexact empirical bootstrap SE of mean 0.7585514880349257\nB, bootstrap SE [mean, median, tenth percentile] 100 [0.8000966661294838, 1.0590132628579734, 0.7270442374658665]\nB, bootstrap SE [mean, median, tenth percentile] 1000 [0.7979389601869207, 0.9751872474902796, 0.7424599857436295]\nB, bootstrap SE [mean, median, tenth percentile] 2000 [0.7767811398029543, 0.9425386939509686, 0.723718871162856]\nbootstrap mean interval (+/- 2SE) (19.388437720394087, 22.495562279605906)\nfraction of resampled tenth percentiles matching sample 0.053\nmean increment from adding 100 to one maximum 1.0"
+  },
+  {
+   "slug": "receivable-bridge",
+   "title": "账面赚了 37，为什么经营现金反而少了 60？",
+   "category": "财报与现金流",
+   "sourceIds": [
+    "R0001"
+   ],
+   "scope": "《财报与现金流》手册第 1 周，「三表手算」整张工作表。按第一期逐笔入账、第二期结转、回款改为 80 三个任务讲解。单位任意，沿用工作表的简化假设，全部为教学账本。",
+   "exerciseCount": 3,
+   "variationCount": 4,
+   "summary": "每一笔采购、销售、折旧、借款和还本都跟到三张表。用两种方法核对经营现金流，再把回款从 100 改为 80。最后只用一个变量写出 101 种情景的答案。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "先别算数　分清一段时间与一个时点",
+     "paragraphs": [
+      "利润表记录这一期赚了多少，现金流量表记录这一期现金因何增减，资产负债表记录期末还拥有什么、欠了什么。前两张看流量，第三张看存量。任何余额的期末数都要从期初数出发，再加本期变化。少写期初数，第一期也许碰巧对，第二期很容易出错。",
+      "从期初现金 100、股东权益 100 开始，其余余额为零。公司当期全部赊销，采购立刻付款，不考虑税、利息、坏账、汇率变化、资产处置和存货跌价。先固定这些假设，是为了让账上每一个差额都能追到一件事。"
+     ]
+    },
+    {
+     "heading": "第一题　采购花了 60，为什么当时不一定有费用",
+     "paragraphs": [
+      "采购时现金减少 60，存货增加 60。公司只是把一种资产换成另一种，合计仍为 100。采购是经营现金流出，但尚未卖掉的存货还在公司手里。此时如果直接把采购额全写成费用，稍后再结转销货成本，就会重复扣减。",
+      "本题商品恰好全部售出，采购与销货成本才同为 60。要看清二者不同，可以先把采购改成 75、销货成本仍为 60。多出来的 15 留在期末存货，稍后的变式会用到它。"
+     ]
+    },
+    {
+     "heading": "第一题　同一笔赊销为什么要记两件事",
+     "paragraphs": [
+      "按题设确认收入 100 时，顾客尚未付款。借方增加应收 100，贷方确认收入 100。没有钱进入账户，所以直接法经营现金流中看不到这 100。另一方面，卖掉的货不再属于公司，存货减少 60，销货成本增加 60。两件事合在一起产生毛利 40。",
+      "核查到此为止的资产。现金 40、应收 100、存货 0，合计 140。没有借款，权益等于原有 100 加毛利 40。资产增加来自一张等待收款的债权，银行账户却比开头少了 60。"
+     ]
+    },
+    {
+     "heading": "第一题　购置设备和计提折旧为什么要分开",
+     "paragraphs": [
+      "设备付现 30，现金从 40 降至 10，固定资产增加 30，投资现金流为 −30。按题设本期计提折旧 3，固定资产净额变成 27，并在利润里列费用 3。折旧这一步没有再转出现金。",
+      "因此净利润＝100−60−3＝37。若把设备 30 和折旧 3 同时从本期利润里扣，既破坏了设备按期消耗的设定，也会让后面的权益少计 30。"
+     ]
+    },
+    {
+     "heading": "第一题　借入的 20 去了哪里",
+     "paragraphs": [
+      "借款带来现金 20，也带来等额偿还义务。它增加筹资现金流和债务，不产生收入。期末现金为 100−60−30＋20＝30。三类现金流分别是 −60、−30、＋20，合计 −70，与现金从 100 到 30 的变动相同。",
+      "此时资产端为 30 现金＋100 应收＋0 存货＋27 固定资产净额＝157。资金来源端为 20 债务＋137 权益＝157。净利润增加权益 37，借款只增加债务。"
+     ]
+    },
+    {
+     "heading": "独立验算　把净利润变回经营现金",
+     "paragraphs": [
+      "从净利润 37 出发。折旧 3 扣过利润却没付现金，所以加回。应收增长 100 意味着已入账收入中有 100 尚未回款，所以减去。存货净变化为零，无须再调。结果 37＋3−100−0＝−60，与直接法 0−60 相同。",
+      "这里可以从余额等式推导符号。应收增加＝赊销−收款，故收款＝赊销−应收增加。存货增加＝采购−销货成本，故采购＝销货成本＋存货增加。将两式代入收款减采购，正好得到净利润＋折旧−应收增加−存货增加。若引入赊购，还要再追踪应付变化，不能照搬四项式。"
+     ]
+    },
+    {
+     "heading": "第二题　第二期收到 100，为什么反而亏了 3",
+     "paragraphs": [
+      "期初承接第一期全部期末余额。客户把欠的 100 付清，应收从 100 降至 0，现金由 30 升至 130。收入已经在第一期确认，这次只是在两种资产间交换。没有新销售、没有新成本，仍计折旧 3，净利润就是 −3，设备净额降至 24。",
+      "还本金 20 使现金与债务同时减少。付股利 10 使现金与权益同时减少。按手册两者都列筹资活动，筹资流为 −30。这两笔都不减少本期净利润。经营现金流为 100，投资现金流为 0，故期末现金＝30＋100−30＝100。",
+      "再查两边。资产为现金 100＋设备 24＝124。债务归零，权益＝137−3−10＝124。间接法经营现金流＝−3＋3−(0−100)＝100。应收减少在这个公式中表现为减去负数。"
+     ]
+    },
+    {
+     "heading": "第三题　先预测四个会动的数字",
+     "paragraphs": [
+      "把第二期收到的钱改为 80，并假设剩下 20 仍然可收。发生变化的是本期回款、经营现金流、期末现金、期末应收。前三项各减 20，最后一项增加 20。若另列现金净变动，它也从 70 降到 50。",
+      "净利润仍为 −3，设备仍为 24，债务仍为 0，权益仍为 124。资产合计变成 80＋20＋24＝124。间接法为 −3＋3−(20−100)＝80。少收到 20 与确认坏账损失 20 是不同假设，题目只改动了前者。"
+     ]
+    },
+    {
+     "heading": "变式一　多采购 15，卖得一样多",
+     "paragraphs": [
+      "第一期采购增至 75，仍结转成本 60。存货期末为 15，净利润依旧 37，经营现金流为 −75。由间接法得到 37＋3−100−15＝−75。期末现金降为 15，但存货多出 15，资产总额仍为 157。利润没变，资金占用改变了。"
+     ]
+    },
+    {
+     "heading": "变式二　回款只有 80，同时少还本金 10",
+     "paragraphs": [
+      "第二期筹资流改为 −10−10＝−20，现金变成 30＋80−20＝90，应收仍为 20，固定资产为 24，合计 134。债务剩 10，权益 124，两侧相等。经营流仍是 80。改善期末现金的这 10 来自少还债，不能算成客户回款改善。"
+     ]
+    },
+    {
+     "heading": "变式三　能把任意回款 r 一次算完吗",
+     "paragraphs": [
+      "令 0≤r≤100，沿用原还本与股利。期末现金＝30＋r−20−10＝r，期末应收＝100−r，两项相加恒为 100。两期净利润合计 34，两期经营流合计 r−60，差为 94−r，恰等于期末应收减两期折旧 6。",
+      "令 r＝94，两期累计净利润和经营流都等于 34。仍有 6 的应收没有收回。两个总数碰巧相等并不能证明全部货款已经落袋。"
+     ]
+    },
+    {
+     "heading": "变式四　若客户付来 101",
+     "paragraphs": [
+      "在原模型里最多只有 100 的应收。直接代入会得到应收 −1，虽然代数上资产负债仍然平衡，经济含义已经变了。多出的 1 可能是预收款，也可能是错付，必须另设科目和事实依据。程序选择拒绝该输入。可见平衡只是必要检查，不能代替业务约束。"
+     ]
+    },
+    {
+     "heading": "项目复核　哪些值值得手动改",
+     "paragraphs": [
+      "先运行基准，核对第一期利润、三类现金流与两期期末余额。然后改第一期的 purchase，只改采购。再单独改第二期的 repay，观察同样的现金变化为什么出现在不同区域。程序会对 0 至 100 的每个整数回款核对资产负债平衡、现金滚存和两种经营流，另行拦截超额回款。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "接着做 · 单季流量与余额",
+     "href": "#quarterly-flow-identity"
+    },
+    {
+     "label": "应用 · 按月检查资金缺口",
+     "href": "#liquidity-ladder"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"R0001 两期闭合账本。金额使用同一种单位。所有现金用途按正数输入。\"\"\"\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Balance:\n    cash: int = 100\n    ar: int = 0\n    inventory: int = 0\n    fixed: int = 0\n    debt: int = 0\n    equity: int = 100\n\n    def gap(self):\n        return self.cash+self.ar+self.inventory+self.fixed-self.debt-self.equity\n\ndef close(b, *, sale=0, purchase=0, cost=0, receipt=0, capex=0, dep=0,\n          draw=0, repay=0, dividend=0):\n    assert b.gap() == 0\n    assert min(sale,purchase,cost,receipt,capex,dep,draw,repay,dividend) >= 0\n    if receipt>b.ar+sale or cost>b.inventory+purchase:\n        raise ValueError('限定无预收款且库存不得为负')\n    if dep>b.fixed+capex or repay>b.debt+draw:\n        raise ValueError('折旧或还款超出余额')\n    profit = sale-cost-dep\n    operating = receipt-purchase\n    investing = -capex\n    financing = draw-repay-dividend\n    end = Balance(b.cash+operating+investing+financing,b.ar+sale-receipt,\n                  b.inventory+purchase-cost,b.fixed+capex-dep,\n                  b.debt+draw-repay,b.equity+profit-dividend)\n    indirect = profit+dep-(end.ar-b.ar)-(end.inventory-b.inventory)\n    assert operating == indirect\n    assert end.gap()==0\n    assert end.cash-b.cash==operating+investing+financing\n    return end,(profit,operating,investing,financing)\n\nfirst = dict(sale=100,purchase=60,cost=60,capex=30,dep=3,draw=20)\nsecond = dict(dep=3,repay=20,dividend=10)\nb1,f1 = close(Balance(),**first)\nassert b1==Balance(30,100,0,27,20,137) and f1==(37,-60,-30,20)\nprint('第一期 利润/经营/投资/筹资',f1,'期末',b1)\nfor paid in range(101):\n    b2,f2=close(b1,receipt=paid,**second)\n    assert f2==(-3,paid,0,-30)\n    assert b2==Balance(paid,100-paid,0,24,0,124)\n    assert f1[0]+f2[0]-(f1[1]+f2[1]) == b2.ar-6\n    if paid in (0,80,100):\n        print('第二期回款',paid,'利润/经营/投资/筹资',f2,'期末',b2)\nstock,flows=close(Balance(),**{**first,'purchase':75})\nassert (stock.cash,stock.inventory,flows[0],flows[1])==(15,15,37,-75)\ndelay,flows=close(b1,receipt=80,dep=3,repay=10,dividend=10)\nassert (delay.cash,delay.debt,delay.equity,flows[1])==(90,10,124,80)\ntry:\n    close(b1,receipt=101,**second)\nexcept ValueError:\n    print('101 超出应收，已拒绝。0 至 100 的 101 种回款均完成三项核对。')\nelse:\n    raise AssertionError('应拒绝预收款场景')\n",
+   "result": "第一期 利润/经营/投资/筹资 (37, -60, -30, 20) 期末 Balance(cash=30, ar=100, inventory=0, fixed=27, debt=20, equity=137)\n第二期回款 0 利润/经营/投资/筹资 (-3, 0, 0, -30) 期末 Balance(cash=0, ar=100, inventory=0, fixed=24, debt=0, equity=124)\n第二期回款 80 利润/经营/投资/筹资 (-3, 80, 0, -30) 期末 Balance(cash=80, ar=20, inventory=0, fixed=24, debt=0, equity=124)\n第二期回款 100 利润/经营/投资/筹资 (-3, 100, 0, -30) 期末 Balance(cash=100, ar=0, inventory=0, fixed=24, debt=0, equity=124)\n101 超出应收，已拒绝。0 至 100 的 101 种回款均完成三项核对。"
+  },
+  {
+   "slug": "quarterly-flow-identity",
+   "title": "半年报减一季报，哪些数字能得到第二季度？",
+   "category": "财报与现金流",
+   "sourceIds": [
+    "R0001"
+   ],
+   "scope": "手册第 4 周「时点验收」P01、P02、P03、P04、P11 五组构造样本。财年、计量单位与可比性逐项检查。只使用教学数据，未接入真实申报系统。",
+   "exerciseCount": 5,
+   "variationCount": 5,
+   "summary": "用同一套收入数字推导单季收入、单季毛利率，再给每股收益构造反例。保留期间和两份来源，检验一笔看似正确的减法能否进入历史研究。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "先确定减法的对象",
+     "paragraphs": [
+      "设 F(s,t) 是从 s 日到 t 日的某一可加总量。若两个期间不重叠且无缝连接，那么完整期间的总量等于前后两段之和。把前段移到等式左侧就能得到后段。账表差分之所以可行，依据就是这条加法关系。",
+      "做减法前，先检查主体、合并范围、指标定义、报告起点、币种、单位以及编制基础。同一个列名无法确保这些条件。即使数学上可以相减，还要另问两份报告何时都已可见。下一篇为这一步单独建模。"
+     ]
+    },
+    {
+     "heading": "P01　单季收入的日期怎样从两段累计期推出",
+     "paragraphs": [
+      "教学公司 X 的收入，1 月 1 日至 3 月 31 日为 100，1 月 1 日至 6 月 30 日为 250。共同起点使前段刚好包含于长段，后一段起点应是 3 月 31 日的下一日。于是 4 月 1 日至 6 月 30 日收入＝250−100＝150。",
+      "把结果再拼回去，100＋150＝250。派生记录还要能指向短期报告 A 与长期报告 B。若只保存 150，后来某份报告更正时，无法辨别哪些结果依赖旧值。",
+      "变式　若第一份覆盖 2 月到 3 月，第二份仍从 1 月开始，两者之差还混入了 1 月。假设 1 月为 30，其余数字不变，真正第二季度是 250−100−30＝120。缺少 1 月信息时应保留缺失。"
+     ]
+    },
+    {
+     "heading": "P02　余额之差为什么不等于当期经营现金流",
+     "paragraphs": [
+      "3 月末现金 40，6 月末现金 55，第二季度末余额就是 55。差 15 表示整个期间现金净增加。若经营、投资、筹资分别为 30、−20、5，合计增加 15。换成 −5、0、20，也增加 15。一个相同观察值容许两套相反的经营现金流。",
+      "两套分解同时满足题面已经足以证明经营现金流不可识别。除非补入投资、筹资和其他调节项，不能从这两个余额单独求出经营现金流。"
+     ]
+    },
+    {
+     "heading": "P02　毛利率需要先还原分子",
+     "paragraphs": [
+      "把 P01 的收入作为额外已知量。第一季度毛利率 20%，所以毛利＝100×20%＝20。半年毛利率 24%，半年毛利＝250×24%＝60。第二季度毛利＝40，收入＝150，因此毛利率＝40/150＝4/15，约 26.67%。",
+      "回代时必须按收入加权。100×20%＋150×(4/15)＝60，再除以 250 才回到 24%。24%−20% 得到的 4 个百分点只是累计率相对一季度率的变化。假如没有收入权重，单靠这两个百分数也没有唯一解。"
+     ]
+    },
+    {
+     "heading": "P02　每股收益的分母还会随时间变化",
+     "paragraphs": [
+      "构造两段等长的简化情景。第一段归属普通股的利润为 100，平均股数 100，每股 1。若股数不变，半年每股 1.80 对应利润 180，第二段就是 80/100＝0.80。",
+      "另让第二段期初增发，新股数为 200，半年加权平均股数按两段等长取 150。半年每股 1.80 对应利润 270，第二段利润为 170，每股为 170/200＝0.85。题面给定的每股数完全相同，答案却改变。实际报告要查该期分子和加权平均股数及调整口径。",
+      "变式　收入权重改成第一季度 200、半年 250，仍给 20% 与 24%。单季毛利为 60−40＝20，收入只有 50，毛利率变成 40%。这一对答案直接说明权重不能省略。"
+     ]
+    },
+    {
+     "heading": "P03　同一个截止日可能同时属于两张流量表",
+     "paragraphs": [
+      "一条记录覆盖 4 月 1 日到 6 月 30 日，经营流为 60。另一条从 1 月 1 日起到同一个截止日，经营流为 105。第一季度为 45。查询第二季度时，用起止日直接定位 60，另算 105−45＝60 作核对。",
+      "若只按截止日去重，程序可能保留最后读到的 105。文件行顺序一变，模型就变。可以把行序全部打乱再跑一次，结果必须不变。",
+      "变式　若直接值为 59、差分为 60，残差为 −1。先记录两个数和各自单位、精度及版本，检查舍入能否解释，再对合并范围与更正日期。没有证据时标为待核对，不把两者平均成 59.5。"
+     ]
+    },
+    {
+     "heading": "P04　全年减半年能得到下半年，无法凭空多出两个季度",
+     "paragraphs": [
+      "半年累计 250、全年 570，故后半年合计 320。第三季度 100、第四季度 220 是一组解，第三季度 200、第四季度 120 也是一组。只有一个和式，却有两个未知量。第一、第二季度也面临同样问题。此时全年数据可以保留，各个单季仍为空。",
+      "同理，若两个连续报告年度分别有 52 与 53 周，仅拿年份和季度编号匹配会忽略多出来的一周。程序需要使用真实起止日，检查期间是否相邻、是否重叠。所谓连续四季，不能靠数四行来判断。",
+      "变式　若再得到同口径前三季度累计 410，第三季度＝410−250＝160，第四季度＝570−410＝160。仍无法分开前两季。新增信息只解决了它真正约束的未知量。"
+     ]
+    },
+    {
+     "heading": "P11　先统一量纲，再决定是否能比较",
+     "paragraphs": [
+      "若第一季度为 1000000 元，半年为 250 万元，先将后者换为 2500000 元，再减得 1500000 元。单位换算保持经济对象不变，故可以由明确倍率解决。",
+      "母公司与合并报表之间的差异却不能乘一个倍率消掉。币种不同、编制基础冲突也不能直接减。若同一报告主体在季度内发生收购，要查合并开始时间和历史重列。即便期间流量可以按披露规则相减，同比解释仍可能混入并购影响。",
+      "变式　若第一季度少了币种标签，数字虽然恰好为 1000000，也不能靠大小推断是元还是外币。先回原披露核实，在此之前让派生记录保持空值。缺少单位与单位倍率已知是两种不同的数据状态。"
+     ]
+    },
+    {
+     "heading": "项目复核　如何读程序",
+     "paragraphs": [
+      "Flow 把主体、指标、期间、口径和来源绑在一起。segment 只接受可加流量，使用示例日历确认紧接的下一天，返回金额及来源。示例日历只覆盖练习的两个季末。真实环境中还要接入完整财历并核验期间完整性。",
+      "输入相同会得到可预测的金额。更重要的是，把主体换掉、币种改掉、把金额标成余额或比率，程序都必须拒绝。若一种错误输入能不声不响地穿过，正确样例全部通过也说明不了这条规则足够可靠。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前置 · 三表的流量与余额",
+     "href": "#receivable-bridge"
+    },
+    {
+     "label": "继续 · 两次更正后的版本重放",
+     "href": "#asof-vintages"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"只允许同一财年起点、同一口径的可加流量做累计差分。\n日期均用真实日历顺序的整数标签。实际应用应接入报告日历。\n\"\"\"\nfrom dataclasses import dataclass, replace\nfrom fractions import Fraction as F\n\n@dataclass(frozen=True)\nclass Flow:\n    doc: str\n    end: int\n    value: int\n    metric: str = 'revenue'\n    kind: str = 'additive'\n    start: int = 20250101\n    entity: str = 'X'\n    scope: str = 'consolidated'\n    currency: str = 'CNY'\n    scale: int = 1\n    basis: str = 'original'\n\ndef segment(short,long_,calendar):\n    if short.kind!='additive' or long_.kind!='additive':\n        raise ValueError('只接受可相加的期间量')\n    for field in ('entity','scope','currency','basis','metric','start'):\n        if getattr(short,field)!=getattr(long_,field):\n            raise ValueError('口径冲突 '+field)\n    if min(short.scale,long_.scale)<=0 or short.start>short.end or short.end>=long_.end:\n        raise ValueError('单位或时间异常')\n    start=calendar.get(short.end)\n    if start is None or not (short.end < start <= long_.end):\n        raise ValueError('未核准的期间边界')\n    return dict(start=start,end=long_.end,metric=short.metric,\n                amount=long_.value*long_.scale-short.value*short.scale,\n                currency=short.currency,basis=short.basis,entity=short.entity,\n                scope=short.scope,inputs=(short.doc,long_.doc))\n\n# 所有允许的截止日及紧接的下一天，由示例财历给出。\ndates={20250331:20250401,20250630:20250701}\nq1=Flow('A.v1',20250331,100)\nh1=Flow('B.v1',20250630,250)\nout=segment(q1,h1,dates)\nassert out['amount']==150 and out['start']==20250401\nassert out['inputs']==('A.v1','B.v1')\nprint('P01',out)\nq2_margin=(F(24,100)*250-F(20,100)*100)/150\nassert q2_margin==F(4,15)\nprint('P02 用分子分母重建的毛利率',q2_margin)\nfirst=replace(q1,doc='C',metric='CFO',value=45)\nhalf=replace(h1,doc='D',metric='CFO',value=105)\ndirect=replace(half,doc='E',start=20250401,value=60)\nbridge=segment(first,half,dates)\nassert (bridge['start'],bridge['end'],bridge['amount'])==(direct.start,direct.end,direct.value)\nprint('P03 单季与累计差分',direct.value,bridge['amount'])\nannual=replace(h1,end=20251231,doc='F',value=570)\nsecond_half=segment(h1,annual,dates)\nassert second_half['amount']==320 and second_half['start']==20250701\nprint('P04 后半年合计',second_half['amount'],'单季仍未知')\nscaled=segment(replace(q1,value=1000000),replace(h1,scale=10000),dates)\nassert scaled['amount']==1500000\nprint('P11 换算后单季金额（元）',scaled['amount'])\nchecks=[dict(kind='ratio'),dict(kind='instant'),dict(currency='USD'),\n        dict(scope='parent'),dict(metric='net_income'),dict(basis='revised'),\n        dict(start=20250201),dict(scale=0),dict(entity='Y')]\nfor change in checks:\n    try:\n        segment(replace(q1,**change),h1,dates)\n    except ValueError:\n        continue\n    raise AssertionError(change)\nprint('已拦截',len(checks),'种不合法差分')\n",
+   "result": "P01 {'start': 20250401, 'end': 20250630, 'metric': 'revenue', 'amount': 150, 'currency': 'CNY', 'basis': 'original', 'entity': 'X', 'scope': 'consolidated', 'inputs': ('A.v1', 'B.v1')}\nP02 用分子分母重建的毛利率 4/15\nP03 单季与累计差分 60 60\nP04 后半年合计 320 单季仍未知\nP11 换算后单季金额（元） 1500000\n已拦截 9 种不合法差分"
+  },
+  {
+   "slug": "asof-vintages",
+   "title": "第二季度到底是 150、140 还是 155？按历史时点重放更正",
+   "category": "财报与现金流",
+   "sourceIds": [
+    "R0001"
+   ],
+   "scope": "手册第 4 周「版本小账本」全部五个事件，配合「时点验收」P05 与 P12。按版本重放、采集延迟两组任务计。时间、公司、交易会话均为模拟，程序只演示同一时区的一条数据链。",
+   "exerciseCount": 2,
+   "variationCount": 4,
+   "summary": "同一家公司先后重列一季报、半年报。跟着研究员在五个历史时点重新查账，识别不该出现的 140。再区分公告公布、真正收到和字段修复三个时钟。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "第一题　先问是哪一天作出的判断",
+     "paragraphs": [
+      "研究员在 8 月 18 日收盘用了某个数字，8 月 26 日想重放那次决定。回放的查询参数仍应是 8 月 18 日收盘。若把今天数据库里最新的数字拿回去使用，就会让过去的研究员拥有未来的信息。这里将收盘设为教学用的 15:00，所有时间属于同一个时区。",
+      "每份输入都要分开记报告期间、来源编号、公开时刻、采集时刻、字段就绪时刻和版本。报告期末只回答数字覆盖哪段业务，无法说明研究员当时是否已见过这个数。还要保存计量单位、口径与主体，才能知道哪两个数字有资格相减。"
+     ]
+    },
+    {
+     "heading": "事件 A　4 月 29 日 18:00",
+     "paragraphs": [
+      "首份一季度收入为 100。17:59 时它还不在信息集中。18:00 时按本题零采集延迟的假定才允许读入。即使知道 100，也只有第一段累计数据，半年累计仍缺，不能倒推出第二季度。这里返回缺失，不能填 0。",
+      "为什么缺失不能写成 0？0 是对真实经营结果的断言，能影响均值、排名和样本数。缺失则说明没有充分信息，后续模型可以按事先约定选择等待或单独处理。"
+     ]
+    },
+    {
+     "heading": "事件 B　8 月 15 日 18:00",
+     "paragraphs": [
+      "半年累计 250 到达，与 A 的 100 使用同一旧基础。差分得第二季度 150，来源为 A 与 B。这个派生量最早可用时间取两份输入可用时刻中更晚的一个。只要其中任何一份还没准备好，差分就尚不存在。",
+      "所以在 8 月 15 日 17:59，第二季度仍然未知。到 8 月 18 日收盘，完整旧口径已可见，可以把 150 连同来源冻结。这里讨论的是信息可用时刻，能否交易还取决于交易会话及延迟，程序不假定能在公告时刻成交。"
+     ]
+    },
+    {
+     "heading": "事件 C　8 月 20 日 18:00",
+     "paragraphs": [
+      "新的一季度累计数为 110。此时最新的一季度用新基础，最新的半年累计仍为旧基础。直接对每个报告期分别取最新版，再做 250−110＝140，运算本身没错，却把两个不同基础的数字拼成了不存在的一季。",
+      "本题的默认查询要求最新两份输入相互兼容，所以此时返回待核验。若明确请求“继续按旧基础查看”，仍可用 A、B 得到 150，但必须保留旧口径标识。两个查询回答的是不同问题。若未来能证明两次披露并未改变该指标的基础，则可以另行放宽条件，不能只凭版本号码判断。"
+     ]
+    },
+    {
+     "heading": "事件 D　8 月 25 日 18:00",
+     "paragraphs": [
+      "新基础半年累计为 265，与 C 的 110 匹配。第二季度变为 155，新来源为 C、D。旧值 150 还在，因为它描述的是旧版本的判断。变化可由独立恒等式检查。半年累计增加 15，一季度增加 10，故第二季度变化为 15−10＝5，恰好是 155−150。",
+      "新一季数据不是 140 到 155 的反弹。140 从没通过兼容性检查，不该进时间序列，更不应触发一次交易。"
+     ]
+    },
+    {
+     "heading": "回放　8 月 26 日打开旧决定",
+     "paragraphs": [
+      "先把所有可用时刻晚于 8 月 18 日收盘的记录排除，再在剩余事实中按每个期间选当时最新版本，最后检查口径。剩下 A、B，结果是 150。程序还把完整四份事实倒序输入，要求答案完全一致，证明它没有依赖行顺序。",
+      "如果先取今天的最新行再过滤时间，旧行已经消失，历史查询会误报缺失。若今天只能拿到覆盖后的数据库，这个查询无法凭两行新值重建旧值。需要从首次披露与更正文件中重新恢复版本。"
+     ]
+    },
+    {
+     "heading": "第二题　16:00 公开，16:20 管道完成，字段何时能用",
+     "paragraphs": [
+      "设文件 16:00 公开，16:15 抓取，16:20 普通字段整理完毕。其中一个字段却一直缺失，到 18:00 才修复。模拟当时真实可运行的研究，最早可用时刻应取该字段的公开、采集与就绪三者的最大值，为 18:00。",
+      "若执行前还需等待五分钟，最早安排是 18:05，且仍须检查是否在允许的交易时段。若另做理想化的“所有公开信息立刻可见”实验，可以把时钟设在 16:00，但必须单列实验假设，两个结果的差距可能完全来自处理能力。"
+     ]
+    },
+    {
+     "heading": "变式一　顺序颠倒，先更正半年累计",
+     "paragraphs": [
+      "若 D 在 8 月 20 日先到而 C 在 25 日才到，错误做法会得到 265−100＝165。正确处理仍然是默认查询暂缓，明确查旧基础时为 150。等 C 到达，新基础为 155。原则对任一端先发生变化都相同。"
+     ]
+    },
+    {
+     "heading": "变式二　同一文件两个字段的可用时间不同",
+     "paragraphs": [
+      "收入在 16:20 就绪，应收在 18:00 才修复。17:00 的研究若只用收入，可以按题设读取。若构造应收除以收入的比率，分子缺失，整个比率必须等到 18:00。给整张表统一贴上 16:20 或 18:00 都会错，前者提前使用信息，后者推迟本可使用的收入。"
+     ]
+    },
+    {
+     "heading": "变式三　精确到日期，是否能放到开盘前",
+     "paragraphs": [
+      "假设只知 8 月 15 日这一天发布，没有时分秒。若直接写成当天 00:00，就把一个可能盘后的信息提前到了盘前。一条保守的研究约定是等当天完整结束，再选择下一次允许交易的会话，并把原始精度记录为“日”。若恰逢休市，不能机械加一天。这个约定不能还原真实分钟级发布时间。"
+     ]
+    },
+    {
+     "heading": "变式四　两份输入版本号相同，是否一定能减",
+     "paragraphs": [
+      "若 A 和 B 都标成 v1，但 A 是母公司、B 是集团合并口径，仍然无法直接差分。相反，两份文件版本号不同，若确有证据表明目标字段的会计基础未变，则版本号本身也不能否决它们。程序分开保存 version 和 basis，并额外核对主体、单位、期间与指标。"
+     ]
+    },
+    {
+     "heading": "项目复核　先人为制造一次错误",
+     "paragraphs": [
+      "把查询时点依次移到 8 月 20 日 17:59 与 18:00，正常输出应从 150 变为待核验。再明确给出旧基础，才能读回 150。最后把第二份输入的币种或合并范围改掉，默认差分必须失败。即使所有数字都写对，选错了版本仍会让历史研究失效。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "先判断哪些量能相减",
+     "href": "#quarterly-flow-identity"
+    },
+    {
+     "label": "关联 · 数据版本与缓存",
+     "href": "#qlib-cache-and-data-vintages"
+    },
+    {
+     "label": "下篇 · 利润同为 9%，现金和应计的比例为什么会改变预测？",
+     "href": "#accruals-bridge"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"冻结账本的历史查询。所有时间均用同一时区、固定 YYYY-MM-DD HH:MM 表示。\n模拟同一公司、币种、合并范围、财年和可加收入，basis 表示会计编制基础。\n\"\"\"\nfrom dataclasses import dataclass,replace\n\n@dataclass(frozen=True)\nclass Fact:\n    period: str\n    end: str\n    value: int\n    basis: str\n    source_id: str\n    public: str\n    observed: str\n    ready: str\n    version: int\n    entity: str = 'X'\n    metric: str = 'revenue'\n    unit: str = 'CNY'\n    scope: str = 'consolidated'\n    start: str = '2025-01-01'\n    @property\n    def usable(self):\n        return max(self.public,self.observed,self.ready)\n\ndef sample(period,amount,version,source,date):\n    t='2025-'+date+' 18:00'\n    return Fact(period,'2025-03-31' if period=='Q1' else '2025-06-30',\n                amount,'old' if version==1 else 'new',source,t,t,t,version)\n\nfacts=(sample('Q1',100,1,'A','04-29'),sample('H1',250,1,'B','08-15'),\n       sample('Q1',110,2,'C','08-20'),sample('H1',265,2,'D','08-25'))\n\ndef replay(rows,at,basis=None):\n    chosen={}\n    for r in rows:\n        if r.usable>at or (basis and r.basis!=basis):\n            continue\n        old=chosen.get(r.period)\n        if old is not None and r.version==old.version and r!=old:\n            raise ValueError('版本冲突')\n        if old is None or r.version>old.version:\n            chosen[r.period]=r\n    if not {'H1','Q1'}<=chosen.keys():\n        return None\n    a,b=chosen['Q1'],chosen['H1']\n    if any(getattr(a,k)!=getattr(b,k) for k in\n           ('entity','metric','start','unit','scope','basis')):\n        return None\n    if (a.start,a.end,b.end)!=('2025-01-01','2025-03-31','2025-06-30'):\n        return None\n    return (b.value-a.value,a.source_id+b.source_id,max(a.usable,b.usable))\n\ncases=[('04-29 17:59',None),('08-15 17:59',None),('08-18 15:00',150),\n       ('08-20 17:59',150),('08-20 18:00',None),('08-25 18:00',155)]\nfor time,expected in cases:\n    t='2025-'+time\n    got=replay(facts,t)\n    assert (got[0] if got else None)==expected\n    assert got==replay(facts[::-1],t)\n    print(t,got if got else '不派生')\nassert replay(facts,'2025-08-22 15:00','old')[0]==150\nassert replay(facts,'2025-08-18 15:00')==replay(facts[:2],'2025-08-18 15:00')\n# 字段的公开、采集、修复完成时刻不同\nday='2025-08-15 '\nslow=replace(facts[1],public=day+'16:00',observed=day+'16:15',ready=day+'18:00')\nassert replay((facts[0],slow),day+'16:20') is None\nassert replay((facts[0],slow),day+'18:00')==(150,'AB',day+'18:00')\nfor other in [replace(facts[1],unit='USD'),replace(facts[1],scope='parent')]:\n    assert replay((facts[0],other),day+'18:05') is None\nprint('时点、版本、字段延迟和口径测试通过')\n",
+   "result": "2025-04-29 17:59 不派生\n2025-08-15 17:59 不派生\n2025-08-18 15:00 (150, 'AB', '2025-08-15 18:00')\n2025-08-20 17:59 (150, 'AB', '2025-08-15 18:00')\n2025-08-20 18:00 不派生\n2025-08-25 18:00 (155, 'CD', '2025-08-25 18:00')\n时点、版本、字段延迟和口径测试通过"
+  },
+  {
+   "slug": "liquidity-ladder",
+   "title": "年末还剩 2，为什么九月就有可能付不出钱？",
+   "category": "财报与现金流",
+   "sourceIds": [
+    "R0001"
+   ],
+   "scope": "手册第 6 周「行业与偿债」的七类业务问题与底部信用练习。按年度重算、逐月压力表、备忘录及银行对照三项任务计。年度输入沿用教学表，逐月时点为自行设定的情景，未对任何真实发行人作判断。",
+   "exerciseCount": 3,
+   "variationCount": 4,
+   "summary": "先在一年尺度算出 2 和 −13，再把同一组收付款排进十二个月。分别测试回款延迟、额度冻结、受限现金与最低现金要求，找出缺口最早出现的月份。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "读表前　先给“我能用的钱”划边界",
+     "paragraphs": [
+      "一张合并资产负债表上看到的现金，不一定由本次偿债的主体控制。先问哪家公司欠债、哪家公司持有钱、什么时间能转过来。教学表已经把不可动用现金剔除，留下 60。再给一个未提款的承诺额度 15，且假定所有提款条件满足。",
+      "这里计算的是资金余量。若经营现金和期初余额已经足够，未提款额度仍然是备用能力。把 15 一开始作为可用能力计入后，就不能再把实际提款 15 加一次。程序保留两列，一列是忽略额外融资的累计现金，一列加上尚未重复计算的整段备用能力。"
+     ]
+    },
+    {
+     "heading": "第一题　把每个符号都说清楚",
+     "paragraphs": [
+      "教学基准的经营净流入为 10，已缴税，尚未扣现金利息和资本开支。维持运营要付 25，到期本金 50，利息 8。表里这些用途都以正数输入，在总式里统一减去。故全年余量＝60＋15＋10−25−50−8＝2。",
+      "拆一次再核对。全年用途合计 83，现金与经营净流入合计 70，若没有新额度会短 13。承诺额度 15 恰好填平这 13，余 2。因此“还有 2”不等于完全不依赖融资。若只按需要提款 13，理论上尚有未使用额度 2，现金恰好为 0。"
+     ]
+    },
+    {
+     "heading": "第一题　把回款推过年末",
+     "paragraphs": [
+      "原先预计收到的一笔 15 被推到考察期外，当年经营净流入由 10 降至 −5。新余量为 60＋15−5−25−50−8＝−13。与基准比较恰好少 15，是最直接的交叉检查。若两种结果相差 30，要检查是否在经营现金和独立回款行同时扣了一遍。",
+      "同样的 −13 也可由基准回款如期发生、额度全部冻结得到。此时计算式是 60＋10−83。结果相同，经济原因不同。前者要查客户付款证据，后者要查额度是否可提款，不能凭一个总数判定原因。"
+     ]
+    },
+    {
+     "heading": "第二题　从年度表走到十二个月",
+     "paragraphs": [
+      "手册没有给出月度到期日，所以以下是新增的教学假设。2 月收到 15，4 月经营净支出 5，全年经营净额恰为 10。3 月和 9 月分别付维护开支 10、15。6 月还本金 50。6 月与 12 月各付利息 4。未列月份没有新增流量。",
+      "把各项按月再加总一次。经营 15−5＝10，维护 10＋15＝25，本金 50，利息 4＋4＝8。只有先与年度表对齐，才知道新增的差异究竟来自时间还是来自金额。"
+     ]
+    },
+    {
+     "heading": "第二题　逐月核对基准",
+     "paragraphs": [
+      "期初现金与可用额度合计 75。1 月没有变化仍为 75。2 月到账后为 90。3 月付 10 降到 80。4 月付 5 降到 75，5 月仍为 75。6 月本金和利息合计 54，余额降到 21，7、8 月均为 21。",
+      "9 月再付 15，余额为 6，10、11 月均为 6。12 月最后一笔利息付完，余量为 2。逐月最低也为 2。这个结果只保证给定月末假设下没有负数。如果同一月先付款再回款，日内或月中可能另有低点。"
+     ]
+    },
+    {
+     "heading": "第二题　回款推到次年和推到十二月，分别会怎样",
+     "paragraphs": [
+      "若 15 推到次年，2 月起各月余量都比基准少 15。6 月还剩 6，9 月变成 −9，首次出现缺口，12 月扩大到 −13。负数是需要额外补足的金额，程序仍继续累计后续计划流量，不能理解为公司已经自动取得透支。",
+      "若同一笔回款在当年 12 月才到账，9 到 11 月仍有 9 的缺口，12 月同时收到 15 并付出 4，年末便回到正的 2。这时全年总数与基准一致。若只查 12 月，恰好把最需要资金的三个月漏掉。",
+      "如果回款跨年且额度同时冻结，年初可用能力从 75 降到 60。6 月之前还剩 45，扣 54 后已短 9。年末短 28。首次缺口由 9 月提前到 6 月。两个压力因素叠加时要重新排时间，不能只从年末余额推出发生月份。"
+     ]
+    },
+    {
+     "heading": "第三题　把结论写成可以被证据推翻的备忘录",
+     "paragraphs": [
+      "对象为教学发行人 X，本期由借款主体直接持有可动用现金 60。基准依赖可提款额度 15 与 2 月到账 15，全年最低月末余量为 2。若回款延至 12 月，9 月先出现 9 的缺口。若跨年且额度冻结，6 月先短 9，12 月累计短 28。",
+      "需要补核的是回款合同与银行入账记录、承诺额度剩余额度及提款前提、债务到期日和现金实际归属。若银行确认额度不可用，立即放弃原基准。若收款主体无法向还款主体划转，则把该笔钱从可动用余额剔除，重新运行逐月表。这里没有假设续借、违约后追加利息或债务加速到期。"
+     ]
+    },
+    {
+     "heading": "同一张表换到不同行业　先改哪一个问题",
+     "paragraphs": [
+      "制造企业要追应收、存货与应付。应付增加带来暂时现金改善，但可能只是采购增长或付款节奏改变，应查采购量、账期和相关附注。平台企业则要先确认资本开支、内容付款、租赁付款分别出现在哪里，避免在自由现金流里漏扣或重复扣减。",
+      "消费科技企业还要区分回购、股利和股份支付。股份支付可以不形成当期现金支出，但判断每股结果仍要观察股数变化。地产项目则要把签约、回款、交付分开，先排除项目受限款，再问能否用于集团偿债。",
+      "公司债与可转债要把到期、回售和转股分别排入情景，不能无条件假设一定转股。交易对手给出某一时点的储备记录时，仍需另查资产归属、负债范围和提款约束。单个时点的资产数字无法直接生成全年收付款表。"
+     ]
+    },
+    {
+     "heading": "银行对照　为什么换掉一排科目",
+     "paragraphs": [
+      "银行的存款和贷款分别牵涉核心资金来源与资产投放。若把存款增加一概解释为普通制造商新增借款，把贷款投放一概解释成购置设备，经营意义就会错位。手册要求另看净息差、信用减值、风险加权资产与核心资本。",
+      "做一个无监管阈值含义的算术例子。起初核心资本 12，风险加权资产 100，比率为 12%。当期留存增加 1，若风险加权资产增长到 120，新比率为 13/120≈10.83%。利润有正留存仍可能伴随比率下降。若希望保持原 12%，分子须为 14.4，差额 1.4。这回答的是资本比例的变化，与月度可动用现金是两个问题。"
+     ]
+    },
+    {
+     "heading": "变式一　最低安全余额为 5",
+     "paragraphs": [
+      "把原余量全部减去 5。基准 9 月为 6，扣完仍为 1。12 月为 2，扣完为 −3。所以首次低于内部保留要求发生在 12 月。此处不能说已经缺钱支付全部账单，负数相对的是另设的最低保留额。"
+     ]
+    },
+    {
+     "heading": "变式二　只有 40 属于偿债主体",
+     "paragraphs": [
+      "把基准每月余量减去 20。6 月降到 1，9 月降到 −14，12 月为 −18。最早出现缺口是 9 月。若程序报 6 月，就应重新核查 21−20 的符号，正 1 虽薄，尚未为负。"
+     ]
+    },
+    {
+     "heading": "变式三　利息已经在经营流中扣过",
+     "paragraphs": [
+      "原经营流为扣息前 10。若换成扣息后 2，总式就不再另减 8。此时 60＋15＋2−25−50＝2，回到同一个结果。若照旧再减 8，就会制造一个不存在的 6 的缺口。"
+     ]
+    },
+    {
+     "heading": "变式四　要把回款延至十二月的情景补平",
+     "paragraphs": [
+      "9 月最低为 −9，若新增备用资金从 9 月前起始终可用且期间无额外成本，补 9 足以把最低值推到 0。若还要求保留 5，则需 14。若新增能力直到 12 月才能提款，即使金额有 100，也无法解决 9 月的缺口。金额和可使用日期必须同时验收。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "基础 · 现金、债务与权益",
+     "href": "#receivable-bridge"
+    },
+    {
+     "label": "数据时点 · 两次更正后的版本重放",
+     "href": "#asof-vintages"
+    },
+    {
+     "label": "前篇 · 利润同为 9%，现金和应计的比例为什么会改变预测？",
+     "href": "#accruals-bridge"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"教学资金表。按月末计，额度仅计一次，负数为未解决缺口，未计补足成本。\n原表只给年度金额。月份是为了展示时序风险而增加的假设。\n\"\"\"\ndef schedule(collection_month=2, line=15, available=60, reserve=0):\n    assert 1<=collection_month<=13 and min(available,line,reserve)>=0\n    cash=available\n    rows=[]\n    for m in range(1,13):\n        operations=15*(m==collection_month)-5*(m==4)\n        upkeep=10*(m==3)+15*(m==9)\n        principal=50*(m==6)\n        interest=4*(m in (6,12))\n        change=operations-upkeep-principal-interest\n        cash+=change\n        headroom=cash+line-reserve\n        rows.append((m,operations,upkeep,principal,interest,cash,headroom))\n    assert rows[-1][-1]==available+line+(10 if collection_month<=12 else -5)-25-50-8-reserve\n    return rows\n\ndef report(rows):\n    first=next((r[0] for r in rows if r[-1]<0),None)\n    return first,min(r[-1] for r in rows),rows[-1][-1]\n\nbase=schedule()\nstress=schedule(13)\nprint('月份   基准余量  跨年延迟余量')\nfor a,b in zip(base,stress):\n    print(f'{a[0]:02d}       {a[-1]:3d}        {b[-1]:3d}')\ncases=[('基准',base,(None,2,2)),\n       ('跨年延迟',stress,(9,-13,-13)),\n       ('基准且额度冻结',schedule(2,0),(9,-13,-13)),\n       ('跨年延迟且冻结',schedule(13,0),(6,-28,-28)),\n       ('12 月才回款',schedule(12),(9,-9,2)),\n       ('最低现金保留 5',schedule(reserve=5),(12,-3,-3)),\n       ('仅 40 可动用',schedule(available=40),(9,-18,-18))]\nfor label,rows,expected in cases:\n    got=report(rows)\n    assert got==expected,(label,got,expected)\n    print(label,'首次缺口月 / 最小余量 / 期末余量',got)\nassert [row[-1] for row in base]==[75,90,80,75,75,21,21,21,6,6,6,2]\n",
+   "result": "月份   基准余量  跨年延迟余量\n01        75         75\n02        90         75\n03        80         65\n04        75         60\n05        75         60\n06        21          6\n07        21          6\n08        21          6\n09         6         -9\n10         6         -9\n11         6         -9\n12         2        -13\n基准 首次缺口月 / 最小余量 / 期末余量 (None, 2, 2)\n跨年延迟 首次缺口月 / 最小余量 / 期末余量 (9, -13, -13)\n基准且额度冻结 首次缺口月 / 最小余量 / 期末余量 (9, -13, -13)\n跨年延迟且冻结 首次缺口月 / 最小余量 / 期末余量 (6, -28, -28)\n12 月才回款 首次缺口月 / 最小余量 / 期末余量 (9, -9, 2)\n最低现金保留 5 首次缺口月 / 最小余量 / 期末余量 (12, -3, -3)\n仅 40 可动用 首次缺口月 / 最小余量 / 期末余量 (9, -18, -18)"
+  },
+  {
+   "slug": "accruals-bridge",
+   "title": "利润同为 9%，现金和应计的比例为什么会改变预测？",
+   "category": "财报与现金流",
+   "sourceIds": [
+    "R0001",
+    "R0202"
+   ],
+   "scope": "手册第 5 周「论文复现」应计与盈利质量、应计的计量误差两项实验。Sloan（1996）刊页 293–294 的变量构造、298 页的 H1 讨论及第 300 页表 3，详算 A 面板。延伸阅读 Hribar 与 Collins（2002）摘要。原文实作按两项计。仅复算公式与已发表系数，并另做 48 行人工面板实验，未重估历史市场样本。",
+   "exerciseCount": 2,
+   "variationCount": 4,
+   "summary": "用一笔假设并入的应收款，制造利润不变、现金成分变负的现象。再读 Sloan 表 3 的两条斜率，区分财报测量错误、盈利预测和股票回报这三个问题。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "刊页 293　样本中的一个观察是什么",
+     "paragraphs": [
+      "一家公司在某一财年的一组记录是一个公司年度。同一家公司出现十年可以贡献十行。论文的 40679 个观察来自 1962 至 1991 年，不能据此写成四万多家独立公司。原文的筛选还需财报字段和证券收益可用。无法按同样方式构造经营应计的行业也会受到影响。",
+      "这个起点直接决定了复核表格的写法。记录每一轮剩下多少公司年度、多少不同公司和多少年份。若数据不含已经退市的公司，先报告样本缺口。不能在一个今天仍存续的公司列表上就宣称重建了论文样本。"
+     ]
+    },
+    {
+     "heading": "刊页 293　第一项实作，先固定盈利口径",
+     "paragraphs": [
+      "本处按方法段采用扣除折旧后的营业利润，记为 I。作者要比较能够被拆成现金与应计两部分的盈利。若把指标改成净利润，利息、税和特殊项目的处理也跟着变。上一例的简化净利润有教学用途，却不能无条件代替本篇论文变量。",
+      "现金成分在这里按剩余量构造。先估计应计，再从 I 中扣除。它和公司披露的经营现金流有联系，但不保证逐项相同。不同研究若用了不一样的盈利分子，即使都把某一列命名为 cash，也要先重做口径对照。"
+     ]
+    },
+    {
+     "heading": "刊页 293　公式一为什么有这么多负号",
+     "paragraphs": [
+      "令 Δ 表示期末减期初。先算非现金流动资产增加额 ΔCA−ΔCash。应收与存货增加可能在尚未产生相应收款时进入账面，因此从这边起算。再算经营性流动负债增加额 ΔCL−Δ短期债务−Δ应付所得税。短期债务在这里属于融资，税款处理则要匹配所选盈利口径。",
+      "从前者减掉后者，再减折旧与摊销 D，得到资产负债表法应计额。展开括号后，短期债务变化和应付所得税变化是加号。它们在全部流动负债里已经被减过一次，现在只是从被减的部分中剔除。D 是当期费用额，不能再对费用做一次期末减期初。"
+     ]
+    },
+    {
+     "heading": "刊页 294　从金额变成可以比较的比率",
+     "paragraphs": [
+      "示例中 ΔCA＝26，ΔCash＝6，ΔCL＝14，短债增加 4，应付所得税增加 2，D＝3。则非现金流动资产增加 20，经营性流动负债增加 8，应计额＝20−8−3＝9。设 I＝18，现金成分为 18−9＝9。",
+      "期初总资产 180、期末 220，平均为 200。用同一分母得到盈利率 E＝9%，应计率 A＝4.5%，现金成分 C＝4.5%。检查 E＝A＋C。若分子分别正确，分母却混用平均资产、期末资产，等式也会被人为破坏。"
+     ]
+    },
+    {
+     "heading": "刊页 298　把“持续性不同”翻译成可以检查的限制",
+     "paragraphs": [
+      "先写一条简单预测式，下一期 E 等于截距加 b 乘本期 E，再加误差。代入 E＝A＋C，便得到 bA＋bC。原来那个只看总盈利的模型，对两部分强加了完全相同的斜率。",
+      "放松限制，分别给 A、C 一个系数。此时要检验的是二者之差是否为零。如果两条斜率各自都显著偏离 0，仍不能据此判定它们彼此不同。差的方差包含两项方差以及负的两倍协方差，忽视最后一项会错算检验尺度。"
+     ]
+    },
+    {
+     "heading": "刊页 300　表 3 怎么读，怎样避免把两个面板混起来",
+     "paragraphs": [
+      "原始比率回归的合并样本估计约为 0.011＋0.765A＋0.855C。差值 0.765−0.855＝−0.090。若总盈利固定，将 1 个百分点从现金成分移到应计成分，下一期拟合盈利率改变 −0.090×0.01＝−0.0009，也就是下降 0.09 个百分点。",
+      "表中 614.01 是原论文对等系数限制报告的 F 统计量。从两条四舍五入后的斜率无法恢复它。行业回归另看各行业内的估计，排名面板则换成了逐年排序的等级。等级斜率表达的是等级变化，不能直接代入上面的百分比算式。"
+     ]
+    },
+    {
+     "heading": "第二项实作　制造一笔看起来很像应计增长的误差",
+     "paragraphs": [
+      "假设把已经存在的 12 单位应收并入余额，同时有其他资产构成变化，使例子中的平均资产和营业利润保持不变。这里是隔离计量误差的构造。把 ΔCA 从 26 改为 38，其余公式输入不动。资产负债表法给出应计 21，现金成分 18−21＝−3。除以 200 得到 A＝10.5%、C＝−1.5%。",
+      "若另有同口径经营现金证据表明现金成分依旧是 9，那么直接法应计仍为 18−9＝9。两法相差 12，恰好是并入的非当期经营变化。要验证这个解释，须查并购附注、并表日期、取得的营运资产明细及现金流量表调节。单凭这 12 的残差不能断定存在操纵。",
+      "扩展阅读中的 Hribar 与 Collins 讨论了此类识别问题。尤其当分组标准本身与并购或终止经营有关时，计量误差可能系统性地集中在一组。此时即使两组真实经营行为相同，也可能观察到表面差别。这里依据其论文摘要讨论研究设计，没有把模拟当成他们的实测结果。"
+     ]
+    },
+    {
+     "heading": "两次代入　为什么总盈利不变却预测变差",
+     "paragraphs": [
+      "原构成为 0.011＋0.765×0.045＋0.855×0.045＝0.0839。受污染后为 0.011＋0.765×0.105−0.855×0.015＝0.0785。两次差 −0.0054，即 −0.54 个百分点。还可用 −0.09×(12/200) 直接核对。",
+      "这个下降全部来自衡量方法。例子主动保持真实经营过程不变，故不能把预测的变化解释成未来真的恶化。要评估判断是否有价值，还需独立取得未来实现值。要评估股票回报，则还需买入价格、持有期、退市处理和成本，只有盈利回归不够。"
+     ]
+    },
+    {
+     "heading": "项目　把两条斜率从零算出来",
+     "paragraphs": [
+      "程序另造 2 个行业、2 档规模、每组 4 种应计与现金搭配、共 3 期的平衡面板，总计 48 行。前两期 32 行估计，最后一期 16 行只做检验。应计项取正负 2%，现金项取 4% 或 8%，各组都出现全部四种组合。教学设定的真实斜率分别是 0.5 与 0.8，有意不取论文数值。",
+      "先在训练集内分行业与规模组合，把每列减去各自组均值，去掉固定的组间水平差。令去均值后的两列为 a、c，目标为 y。最小化误差平方和，对两条斜率求导，得到 (a·a)b₁＋(a·c)b₂＝a·y 及 (a·c)b₁＋(c·c)b₂＝c·y。",
+      "消元的分母为 (a·a)(c·c)−(a·c)²。若它为零，两个解释变量无法分别识别。本例四种组合都出现，程序能恢复 1/2 与 4/5。只用训练组均值还原各组截距，再预测留出期，平均绝对误差为 0.0015。这个误差来自人为设置的时期平移。",
+      "最后只留当期 E＝6% 的同组记录。低应计组为 −2%＋8%，高应计组为 2%＋4%。两组的下期平均盈利率是 7.5% 与 6.3%。相差 1.2 个百分点，恰好等于 (0.8−0.5)×4%。这个精确吻合检验的是程序有没有按定义工作，不能据此声称有交易收益。"
+     ]
+    },
+    {
+     "heading": "变式一　若把折旧符号写反",
+     "paragraphs": [
+      "原本应计额 20−8−3＝9，错成 20−8＋3＝15，多了 6。总盈利仍为 18，现金成分被动少了 6。预测误差为 −0.09×6/200＝−0.0027。只查 E＝A＋C 仍会通过，因此必须独立检查折旧方向。"
+     ]
+    },
+    {
+     "heading": "变式二　为什么不能把 E、A、C 全塞进回归",
+     "paragraphs": [
+      "因为 E−A−C 恒为 0。对任一组系数，把 E 的系数加 t，同时从 A、C 的系数各减 t，拟合值丝毫不变。解不唯一。可只留 A 与 C，或改用 E 与 A，此时 A 的系数直接代表相同总盈利下的替代效应。"
+     ]
+    },
+    {
+     "heading": "变式三　两家公司总盈利相同，应计率相差 3 个百分点",
+     "paragraphs": [
+      "设甲比乙应计率高 0.03，则现金成分必少 0.03。用原论文系数计算甲减乙为 (0.765−0.855)×0.03＝−0.0027，即负 0.27 个百分点。若两家公司总盈利也不同，就必须另外加 0.855 乘总盈利率差，不能直接套用前一个结果。"
+     ]
+    },
+    {
+     "heading": "变式四　两法在非事件组也不一致",
+     "paragraphs": [
+      "若并购组平均残差为 12，非事件组平均残差为 5，差是 7。把 12 全归因于并购会忽略共同的口径偏移。还需检查行业、规模、现金定义和数据缺失。即使扣除 5 得到差 7，也只是条件尚未充分控制的组间差异，不能直接读成因果效应。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "Sloan 1996 · 原论文",
+     "href": "https://www.jstor.org/stable/248290"
+    },
+    {
+     "label": "Hribar 与 Collins 2002 · 应计估计误差",
+     "href": "https://onlinelibrary.wiley.com/doi/abs/10.1111/1475-679X.00041"
+    },
+    {
+     "label": "前置 · 应收和利润",
+     "href": "#receivable-bridge"
+    },
+    {
+     "label": "实验 · 不能忽略的退市样本",
+     "href": "#delisting-return"
+    },
+    {
+     "label": "前篇 · 第二季度到底是 150、140 还是 155？按历史时点重放更正",
+     "href": "#asof-vintages"
+    },
+    {
+     "label": "下篇 · 年末还剩 2，为什么九月就有可能付不出钱？",
+     "href": "#liquidity-ladder"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"论文系数代入 + 人工构造的 48 行计量实验，不含原论文历史样本。\"\"\"\nfrom fractions import Fraction as F\nfrom itertools import product\nfrom statistics import mean\n\ndef bridge(delta_ca,delta_cash,delta_cl,delta_sd,delta_tax,dep,income,t0,t1):\n    if min(t0,t1)<=0:\n        raise ValueError('示例要求正资产')\n    assets=F(t0+t1,2)\n    accr=(delta_ca-delta_cash)-(delta_cl-delta_sd-delta_tax)-dep\n    A=accr/assets\n    C=(income-accr)/assets\n    assert A+C==income/assets\n    return A,C\n\nbase=bridge(26,6,14,4,2,3,18,180,220)\nevent=bridge(38,6,14,4,2,3,18,180,220)\nassert base==(F(9,200),F(9,200)) and event==(F(21,200),F(-3,200))\nprint('正常和额外并入 12 应收后的应计与现金成分',base,event)\ndef fitted(a,c):\n    return F(11,1000)+F(765,1000)*a+F(855,1000)*c\nassert fitted(*event)-fitted(*base)==-F(54,10000)\nprint('表 3 系数代入，正常、误分时',float(fitted(*base)),float(fitted(*event)))\n\n# 组内交叉设计。A、C 的高低独立变化，两个行业、两档规模。\n# 前两期用于拟合，第三期预留。收益率没有进入本实验。\ndef sample(period):\n    for industry,size,sign_a,sign_c in product([0,1],[0,1],[-1,1],[-1,1]):\n        a=F(2*sign_a,100)\n        c=F(6+2*sign_c,100)\n        group=industry,size\n        offset=F(1+industry+size,100)\n        y=offset+F(1,2)*a+F(4,5)*c+F(period-1,1000)\n        yield group,a,c,y\n\ndef centered(data):\n    for group in sorted(set(row[0] for row in data)):\n        rows=[r[1:] for r in data if r[0]==group]\n        mu=list(map(mean,zip(*rows)))\n        for row in rows:\n            yield tuple(z-m for z,m in zip(row,mu))\ndef dot(x,y):\n    return sum(i*j for i,j in zip(x,y))\ntrain=list(sample(0))+list(sample(1))\nhold=list(sample(2))\na,c,y=zip(*centered(train))\naa,ac,cc=dot(a,a),dot(a,c),dot(c,c)\nay,cy=dot(a,y),dot(c,y)\ndet=aa*cc-ac*ac\nassert det>0\nba,bc=(ay*cc-cy*ac)/det,(cy*aa-ay*ac)/det\nassert (ba,bc)==(F(1,2),F(4,5))\nprint('模拟训练行、留出行',len(train),len(hold),'恢复的两系数',ba,bc)\nintercept={g:mean(r-ba*x-bc*z for k,x,z,r in train if k==g)\n           for g,_,_,_ in train}\nmae=mean(abs(r-(intercept[k]+ba*x+bc*z)) for k,x,z,r in hold)\nassert mae==F(3,2000)\nprint('留出期平均绝对误差',float(mae))\n# 在同一行业、规模且当期总盈利 6% 的格子内比较。\npairs=[row for row in hold if row[1]+row[2]==F(6,100)]\nlow=mean(r for _,x,z,r in pairs if x<0)\nhigh=mean(r for _,x,z,r in pairs if x>0)\nassert low-high==F(12,1000)\nprint('同盈利低应计组和高应计组的下期盈利率',float(low),float(high))\n",
+   "result": "正常和额外并入 12 应收后的应计与现金成分 (Fraction(9, 200), Fraction(9, 200)) (Fraction(21, 200), Fraction(-3, 200))\n表 3 系数代入，正常、误分时 0.0839 0.0785\n模拟训练行、留出行 32 16 恢复的两系数 1/2 4/5\n留出期平均绝对误差 0.0015\n同盈利低应计组和高应计组的下期盈利率 0.075 0.063"
+  },
+  {
+   "slug": "mit-stieltjes-improper-integrals",
+   "sourceIds": [
+    "R0922",
+    "R0544"
+   ],
+   "category": "数学分析",
+   "date": "2026-12-26",
+   "title": "只改一个点，积分为什么会消失？",
+   "scope": "MIT 18.100B 2010 秋 Homework 11 第 1 页全卷。第 1 题对应 Rudin 第三版第 138 页第 3 题（a 至 d），第 2 题对应同页第 7 题（a、b），第 3 题（a、b）使用第 7、8 题中的反常积分定义，第 4 题对应第 141 页第 17 题。重排版第 128–129 页习题 6.3、6.7、6.8 和第 131 页习题 6.17。",
+   "exerciseCount": 4,
+   "variationCount": 4,
+   "summary": "第十一次作业全解。先看一个跳跃怎样把全部积分权重放到原点附近，再把交错级数变成反常积分。最后从有限求和恒等式推导分部积分，检查跳跃留下的那一项。",
+   "sections": [
+    {
+     "heading": "预备 · 把小区间长度换成一段增量",
+     "paragraphs": [
+      "将 [a,b] 分成若干小闭区间，依次记端点为 x₀=a<x₁<⋯<xₙ=b。设 f 有界，β 单调不减。普通黎曼积分用段长 Δxᵢ=xᵢ−xᵢ₋₁ 加权，黎曼–斯蒂尔切斯积分用 Δβᵢ=β(xᵢ)−β(xᵢ₋₁) 加权。β(x)=x 时两者完全相同。",
+      "记第 i 段上 f 的上确界为 Mᵢ、下确界为 mᵢ，振幅为 Mᵢ−mᵢ。上和 U=ΣMᵢΔβᵢ，下和 L=ΣmᵢΔβᵢ。因 Δβᵢ≥0，增加分点后上和不会增大，下和不会减小。把两份分割合并可知，任何下和都不超过任何上和。",
+      "可积的判据是对每个 ε>0 有分割使 U−L=Σ(Mᵢ−mᵢ)Δβᵢ<ε。若成立，所有上和的下确界与所有下和的上确界相等，公共值就是积分。反过来若公共值存在，分别找距离它不到 ε/2 的上下和，再合并分点即可。下面会反复用到一点，先强制把某点加入分割，只会让上、下和更接近。"
+     ]
+    },
+    {
+     "heading": "第 1 题（a）· 右侧承担全部权重",
+     "paragraphs": [
+      "在 [−1,1] 上，β 在负半轴取 0，在正半轴取 1，原点处取 c。原题三个取值依次是 0、1、1/2。先把原点放进分割，记相邻的左分点为 u<0、右分点为 v>0。只有 [u,0] 与 [0,v] 可能分到权重，分别为 c 与 1−c。两段都包含原点。",
+      "当 c=0 时，U−L 就是 f 在 [0,v] 上的振幅。若可积，给定 ε>0，有一份含原点的分割使这个振幅小于 ε。于是 0<t≤v 时 |f(t)−f(0)|<ε，恰好证明 f 在 0 右连续。",
+      "反过来，若 f 在 0 右连续，先取 δ>0 让 0≤t<δ 时 |f(t)−f(0)|<ε/3，再选 0<v<min(δ,1)。此时 [0,v] 上的振幅至多 2ε/3，故可积。不能从每个值离中心不到 ε 直接推出整段振幅不到 ε，先留出一半以上的余量就避开了这个问题。",
+      "又因为 [0,v] 包含 0，下和不超过 f(0)，上和不小于 f(0)。让两者的差任意小，便得到 ∫f dβ=f(0)，即使 f 在原点左侧剧烈振荡也无妨。"
+     ]
+    },
+    {
+     "heading": "第 1 题（b）至（d）· 换边和分摊",
+     "paragraphs": [
+      "（b）若 c=1，右段权重为零，差值只剩 [u,0] 的振幅。若可积，任选 ε>0 都能使该振幅小于 ε，从左边趋近 0 时就有 |f(t)−f(0)|<ε。若左连续，取 u 足够接近 0，使整段离 f(0) 不超过 ε/3，则振幅至多 2ε/3。可积当且仅当左连续，积分仍由上下和夹在 f(0)。",
+      "（c）若 c=1/2，记左右段振幅为 A、B。若可积，可使 (A+B)/2<ε/2。由二者非负，A 和 B 分别小于 ε，故左右都连续。反过来若连续，选 u、v 使两段每一点的值距 f(0) 不超过 ε/3，便有 (A+B)/2≤2ε/3。由此可积。",
+      "（d）在连续情形下，这三种权重都给出积分 f(0)。理由是左右段的下确界都不大于 f(0)，上确界都不小于 f(0)，两个权重相加正好为 1。随着上下和之差趋零，夹在里面的 f(0) 就是唯一可能的积分值。"
+     ]
+    },
+    {
+     "heading": "第 1 题变式 · 一边取 7，一边取 3",
+     "paragraphs": [
+      "让 f 在 x<0 时等于 7，在 x≥0 时等于 3。若 c 可以在 [0,1] 中任选，哪些取值能使积分存在？左邻闭区间的下、上确界为 3、7，右邻闭区间两者同为 3。故每个含原点分割的下和是 3，上和是 7c+3(1−c)=3+4c。",
+      "当 c=0，二者相等，积分为 3。当 c>0，差固定为 4c，其他分割加进原点也无法把差降到 4c 以下，故不可积。程序在 c=1/2 时给出 3 和 5，在 c=1 时给出 3 和 7。要特别区分改变积分权重函数 β 的点值和普通黎曼积分中改变被积函数的单个点值。"
+     ]
+    },
+    {
+     "heading": "第 2 题（a）· 从 0 附近切去一小段",
+     "paragraphs": [
+      "设 f 在每个 [c,1] 上黎曼可积，其中 0<c<1。若 I(c)=∫从 c 到 1 的 f(x)dx 在 c 从右侧趋向 0 时有有限极限，就用这个极限定义反常积分。假设 f 本来在整个 [0,1] 上黎曼可积，它必有界，取 M≥0 使 |f|≤M。",
+      "由区间可加性，通常积分与 I(c) 的差正是 ∫从 0 到 c 的 f(x)dx，绝对值不超过 Mc，故趋于零。于是新旧定义在原有范围内一致。这里只要求被积函数有界可积，没有用到它在原点连续。"
+     ]
+    },
+    {
+     "heading": "第 2 题（b）· 让有符号面积收敛，绝对面积发散",
+     "paragraphs": [
+      "目标是把交错调和级数做成一排矩形。第 n 块取 Iₙ=(1/(n+1),1/n]，宽度为 1/[n(n+1)]。希望它的有符号面积为 (−1)^(n−1)/n，于是把高度设为 (−1)^(n−1)(n+1)。每个 [c,1] 只遇到有限多块，故其上的阶梯函数可积。分点取哪一侧的值不影响这些有限段的普通积分。",
+      "把截断点放在 1/(N+1)，前 N 块的总面积等于 1−1/2+1/3−⋯ 加到第 N 项。每次给偶数项部分和添上两项，添的是较大的正数与较小的负数，故偶数项部分和逐步增加。奇数项部分和则逐步减少。相邻的一奇一偶两者中，奇数项部分和始终较大，且差的绝对值趋零，故两列都趋向同一有限数。",
+      "还必须允许截断点随意移动。若 c∈Iₙ，完整块为前 n−1 块，余下部分的面积绝对值至多 1/n。故 I(c) 与前 n−1 项之和的差趋零。随着 c→0，n→∞，反常积分确实存在。",
+      "改用 |f|，在 1/(N+1) 截断得到 1+1/2+⋯+1/N。从第 2^(j−1)+1 项加到第 2^j 项，每组至少为 1/2，故发散。程序从 10 块增加到 1000 块时，有符号面积从约 0.645635 变到 0.692647，绝对面积却由 2.928968 增到 7.485471。发散的结论依靠分组下界。"
+     ]
+    },
+    {
+     "heading": "第 2 题变式 · 正负矩形成对抵消，仍可能不收敛",
+     "paragraphs": [
+      "保持相同区间，把高度换为 (−1)^(n−1)n(n+1)。每块的有符号面积变为 (−1)^(n−1)。取 c=1/(2m+1)，恰好有 2m 个完整矩形，积分恒为 0。取 c=1/(2m+2)，恰好有 2m+1 个完整矩形，积分恒为 1。",
+      "两列截断点都趋向 0，极限却不同，所以反常积分不存在。仅沿成对抵消的那一列截断点去检查，会得到错误结论。上问能够处理任意截断点，依赖每一块的绝对面积都趋于零。"
+     ]
+    },
+    {
+     "heading": "第 3 题（a）· 正弦在原点抵消一阶奇性",
+     "paragraphs": [
+      "先看幂函数。若 γ≠1，∫从 c 到 1 的 t^(−γ)dt 等于 [1−c^(1−γ)]/(1−γ)。当 γ<1 时极限为 1/(1−γ)，当 γ>1 时趋于正无穷。若 γ=1，积分为 ln(1/c)，仍发散。所以在 0 附近，幂次 γ 必须严格小于 1。",
+      "对 0<t≤1，第九次作业中的余项估计给出 sin t≥t−t³/6≥5t/6。另一方面，由中值定理 sin t=t cos ξ≤t。除以正数 t^α，便得到 (5/6)t^(1−α)≤(sin t)/t^α≤t^(1−α)。",
+      "取 γ=α−1。若 α<2，右边可积，截断积分单调且有上界。若 α≥2，左边已发散，原积分也发散。特别地 α=2 产生对数发散。因整个区间内正弦非负，收敛和绝对收敛的范围完全相同，均为 α<2。"
+     ]
+    },
+    {
+     "heading": "第 3 题（b）· 分母为负次幂也不会压过指数衰减",
+     "paragraphs": [
+      "在无穷远处先算另一半幂积分。若 γ≠1，∫从 1 到 B 的 t^(−γ)dt 为 [B^(1−γ)−1]/(1−γ)，恰在 γ>1 时趋向有限值。γ=1 时为 ln B，仍发散。判别方向与 0 附近相反。",
+      "给任意实数 β，选正整数 k 使 k+β>1。对 t≥1，由指数级数的非负项可知 eᵗ≥t^k/k!，因此 0<e^(−t)/t^β≤k!/t^(k+β)。上界在 [1,∞) 可积，原积分对所有实数 β 均绝对收敛。例如 β=−3 时取 k=5，上界就是 120/t²。",
+      "若直接用 e^(−t)≤1，只能在 β>1 时证明收敛。其他参数下是这个上界太粗，不能由上界积分发散反推原积分发散。"
+     ]
+    },
+    {
+     "heading": "第 3 题变式 · 将正弦换成 1−cos t",
+     "paragraphs": [
+      "求 (1−cos t)/t^p 在 (0,1] 上反常积分的收敛范围。由 1−cos t=2sin²(t/2)，对 t/2 套用刚才的双边界，得到 (25/72)t²≤1−cos t≤t²/2。除以 t^p 后，上下界都是 t^(2−p) 的正常数倍。",
+      "取 γ=p−2，要求 γ<1，所以 p<3。边界 p=3 时下界为 25/(72t)，仍对数发散。被积函数非负，故同样没有仅条件收敛的参数。"
+     ]
+    },
+    {
+     "heading": "第 4 题 · 先写有限形式的分部积分",
+     "paragraphs": [
+      "Rudin 习题 6.17 设 α 在 [a,b] 上单调不减，g 连续且 G′=g。我们要证明 ∫αg dx=G(b)α(b)−G(a)α(a)−∫G dα，所有积分都取同一个区间。允许 α 有跳跃，因此不能一开始就写 α′ 或直接套用可导乘积公式。",
+      "在每段记 αᵢ=α(xᵢ)，Gᵢ=G(xᵢ)。加减 αᵢGᵢ₋₁ 得 αᵢGᵢ−αᵢ₋₁Gᵢ₋₁=αᵢ(Gᵢ−Gᵢ₋₁)+Gᵢ₋₁(αᵢ−αᵢ₋₁)。把所有段相加，左边中间端点两两抵消，只剩 α(b)G(b)−α(a)G(a)。这就是有限分割上的精确等式。",
+      "先按实函数处理。由中值定理，可在每段内找到 tᵢ 使 Gᵢ−Gᵢ₋₁=g(tᵢ)Δxᵢ。因此右边第一组和变为 Σα(xᵢ)g(tᵢ)Δxᵢ。注意两个因子用的是不同的点，仍须证明它趋向所求普通积分。"
+     ]
+    },
+    {
+     "heading": "第 4 题续 · 两组和分别怎样取极限？",
+     "paragraphs": [
+      "设最长段长为 h，M=max|g|，V=α(b)−α(a)。因为 α 不减，第一组和与同点取值的 Σα(tᵢ)g(tᵢ)Δxᵢ 之差的绝对值至多 MΣΔαᵢΔxᵢ≤MhV。即使 α 有跳跃，这个上界也随 h→0 消失。",
+      "为何同点取值的和收敛？记 ωᵍ(h) 为距离不超过 h 时 g 的最大变化量，K=max|α|。用乘积作差可知每段 αg 的振幅至多 MΔαᵢ+Kωᵍ(h)。乘段长求和后不超过 MhV+K(b−a)ωᵍ(h)。由于 g 在紧区间上一致连续，后者也趋零。上下和夹逼得到普通积分。",
+      "第二组和为 ΣG(xᵢ₋₁)Δαᵢ。由 G 连续且区间紧致，G 的最大变化量 ωᴳ(h)→0。相应的斯蒂尔切斯上下和之差至多 ωᴳ(h)V→0。左端点取值的和夹在二者之间，因此趋向 ∫G dα。两组和取极限后移项即得结论。若 g、G 是复值函数，对实部和虚部分别证明后再组合即可。"
+     ]
+    },
+    {
+     "heading": "第 4 题变式 · 一次跳跃具体贡献多少？",
+     "paragraphs": [
+      "在 [0,1] 取 G(x)=x²，g(x)=2x，令 α(x)=x+2·1_{x≥1/2}。普通积分可直接拆为 ∫₀¹2x²dx 加 ∫从 1/2 到 1 的 4x dx，得到 2/3+3/2=13/6。",
+      "改用上题公式。端点乘积之差为 3。由增量的可加性，∫G dα 等于普通积分 ∫₀¹x²dx 与一次高度为 2 的跳跃贡献之和。将第 1 题的原点平移到 1/2，跳跃贡献为 2G(1/2)=1/2。因此 ∫G dα=1/3+1/2=5/6，所求为 3−5/6=13/6。",
+      "若只看跳跃之外的 α′=1，就会漏掉 1/2。程序把区间等分 1000 段，计算两组和约为 2.1691645 和 0.8308355。各自还有截断误差，合计却精确等于 3，因为有限求和恒等式对每个分割都成立。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT 原题 · 2010 秋 Homework 11",
+     "href": "https://ocw.mit.edu/courses/18-100b-analysis-i-fall-2010/7473319a1d37e08763d369a2c0e2cdf4_MIT18_100BF10_pset11.pdf"
+    },
+    {
+     "label": "回顾 · 达布上下和与反常积分",
+     "href": "#mit-riemann-distance"
+    },
+    {
+     "label": "回顾 · 正弦的三阶误差界",
+     "href": "#mit-derivatives-and-estimates"
+    },
+    {
+     "label": "拓展 · MIT 分析课讲义中的积分基本定理",
+     "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 泰勒级数在整个开区间上一致收敛吗？",
+     "href": "#mit-uniform-series-taylor"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第十一次作业。用有理数核对跳跃权重、振荡面积和分部积分。\"\"\"\nfrom fractions import Fraction as F\nfrom math import exp, factorial, sin\n\n\ndef jump(c):\n    # f 在负半轴为 7，在 [0,1] 取 3。分割包含 0。\n    lower = c*3+(1-c)*3\n    upper = c*7+(1-c)*3\n    assert upper-lower == 4*c\n    print(\"1　β(0) =\", c, \"下和\", lower, \"上和\", upper)\n\n\ndef blocks(n):\n    total = mass = F(0)\n    for k in range(1, n+1):\n        width = F(1,k)-F(1,k+1)\n        height = (-1)**(k-1)*(k+1)\n        assert height*width == F((-1)**(k-1),k)\n        assert k*(k+1)*width == 1\n        total += height*width\n        mass += abs(height)*width\n    print(f\"2　{n} 个完整区间，有符号面积 {float(total):.6f}，绝对面积 {float(mass):.6f}\")\n\n\ndef power_test():\n    for t in (0.01, 0.1, 0.5, 1.0):\n        assert 5*t/6 <= sin(t) <= t\n    # β=−3 时，取 k=5 得 t³ exp(−t) ≤ 5!/t²。\n    for t in (1, 3, 10, 20):\n        assert t**3*exp(-t) <= factorial(5)/t**2\n    print(\"3　核验 [0,1] 内正弦界和 β=−3 时的指数界（有限采样）\")\n\n\ndef integration_by_parts(n):\n    # G=x²。α=x+2·1_{x≥1/2}。分别取右端 α 与左端 G。\n    alpha = lambda x: x+2*int(x >= F(1, 2))\n    G = lambda x: x*x\n    grid = [F(k,n) for k in range(n+1)]\n    left = right = F(0)\n    for u,v in zip(grid,grid[1:]):\n        left += alpha(v)*(G(v)-G(u))\n        right += G(u)*(alpha(v)-alpha(u))\n    assert left+right == 3\n    assert abs(right-F(5,6)) <= F(6,n)\n    assert abs(left-F(13,6)) == abs(right-F(5,6))\n    print(f\"4　{n} 段，两组和分别为 {float(left):.7f} 与 {float(right):.7f}，合计 {left+right}\")\n\n\nif __name__ == \"__main__\":\n    for c in (F(0), F(1, 2), F(1)):\n        jump(c)\n    for n in (10, 100, 1000):\n        blocks(n)\n    power_test()\n    for n in (10, 100, 1000):\n        integration_by_parts(n)\n",
+   "result": "1　β(0) = 0 下和 3 上和 3\n1　β(0) = 1/2 下和 3 上和 5\n1　β(0) = 1 下和 3 上和 7\n2　10 个完整区间，有符号面积 0.645635，绝对面积 2.928968\n2　100 个完整区间，有符号面积 0.688172，绝对面积 5.187378\n2　1000 个完整区间，有符号面积 0.692647，绝对面积 7.485471\n3　核验 [0,1] 内正弦界和 β=−3 时的指数界（有限采样）\n4　10 段，两组和分别为 2.3950000 与 0.6050000，合计 3\n4　100 段，两组和分别为 2.1914500 与 0.8085500，合计 3\n4　1000 段，两组和分别为 2.1691645 与 0.8308355，合计 3"
+  },
+  {
+   "slug": "mit-uniform-series-taylor",
+   "sourceIds": [
+    "R0924",
+    "R0544"
+   ],
+   "category": "数学分析",
+   "date": "2026-12-26",
+   "title": "泰勒级数在整个开区间上一致收敛吗？",
+   "scope": "MIT 18.100B 2010 秋 Homework 12 第 1 页全卷。第 1（a、b）、2、3、4、5（a、b）题。Rudin 第三版第 165 页第 2、3 题和第 166 页第 9、10 题，对应重排版第 153–154 页习题 7.2、7.3、7.9、7.10。用到重排版第 137、140、141 页的定理 7.10、7.16、7.17。",
+   "exerciseCount": 5,
+   "variationCount": 5,
+   "summary": "第十二次作业全解。把误差检查从固定点移到整个区间，区分函数值、导数和积分的极限。逐步算出一条在每个有理点跳跃的曲线，最后给出开球边界的完整判据，并说明光滑函数为何可能与自身泰勒级数不同。",
+   "sections": [
+    {
+     "heading": "预备 · 允许把最坏的点随 n 一起移动吗？",
+     "paragraphs": [
+      "逐点收敛要求固定一个 x 后，对每个 ε>0 都能找到 N，让 n≥N 时 |fₙ(x)−f(x)|<ε。不同 x 可以有不同 N。一致收敛要求对给定的 ε 找一个 N，同时控制集合 E 上所有 x。取误差上确界 eₙ=sup{ |fₙ(x)−f(x)|，x∈E }，后一条件等价于 eₙ→0。",
+      "若想否定一致收敛，可以找一个固定 ε₀>0，再找下标 nⱼ 趋于无穷和对应点 xⱼ，使误差始终不小于 ε₀。最坏位置可以随下标移动，甚至跑出任一有界区间。要证明一致收敛，通常就要给出一个与位置无关的误差上界。",
+      "对函数级数，考察对象是部分和。若第 k 项在所有点的模都不超过 Mₖ，且 ΣMₖ 收敛，那么任意有限尾段的模都不超过对应数值尾和。尾和能统一压到任意小，由实数或复数的完备性，每一点都有极限，再让尾段的右端趋于无穷就得到统一误差界。这就是 Rudin 定理 7.10 的判别思路。"
+     ]
+    },
+    {
+     "heading": "第 1 题（a）· 两个一致收敛的数列可以怎样相加、相乘？",
+     "paragraphs": [
+      "Rudin 习题 7.2 中，fₙ、gₙ 在同一集合 E 上分别一致收敛到 f、g。把两个误差上确界记为 eₙ、dₙ。对任意 x，相加后的误差至多 eₙ+dₙ，随 n 趋于零。这里没有要求原函数有界。",
+      "乘积需要处理放大效应。题设另给每个 fₙ、gₙ 都是有界函数。先选足够大的 k 使 eₖ<1，则所有 x 都有 |f(x)|≤|fₖ(x)|+1，故 f 有界。对 g 同理。再取 N 使 n≥N 时 eₙ<1，于是所有这些 fₙ 都有同一个界 A=sup|f|+1。不能仅凭每一项各自有界就直接断言存在统一上界。",
+      "现在加减 fₙg，得到 fₙgₙ−fg=fₙ(gₙ−g)+g(fₙ−f)。右边绝对值不超过 Adₙ+(sup|g|)eₙ，故乘积一致收敛。这个写法也说明只要两个极限函数有界，前面有限多项是否有界并不影响结论。"
+     ]
+    },
+    {
+     "heading": "第 1 题（b）· 无界乘数放大细小误差",
+     "paragraphs": [
+      "Rudin 习题 7.3 要求去掉有界性寻找反例。在 ℝ 上取 fₙ(x)=x、gₙ(x)=1/n，极限分别为 x 和 0，误差上确界为 0 和 1/n，二者均一致收敛。乘积为 x/n，对任何固定 x 都趋向 0。",
+      "但在第 n 步取 x=n，乘积恒为 1。选择 ε=1/2，无论从哪个 N 开始，n≥N 时都找得到违反要求的点。把定义域限制到 [−M,M]，误差就不超过 M/n，立刻恢复一致收敛。"
+     ]
+    },
+    {
+     "heading": "第 1 题变式 · 商的分母处处不为零够吗？",
+     "paragraphs": [
+      "设 fₙ→f、gₙ→g 均一致，f 有界，且 |g(x)|≥c>0。只要 dₙ<c/2，就有 |gₙ(x)|≥c/2。故从此以后商处处有定义。把 fₙ/gₙ−f/g 拆成 (fₙ−f)/gₙ+f(g−gₙ)/(gₙg)，误差至多 2eₙ/c+2(sup|f|)dₙ/c²。右端趋零，故商一致收敛。",
+      "若只要求分母逐点非零，在 (0,1] 取 fₙ=1、gₙ(x)=x+1/n，极限分母 x 处处为正。在 x=1/n 处，两商分别为 n/2 与 n，误差达到 n/2。这里每个点都有自己的正下界，却找不到对整个区间有效的 c。"
+     ]
+    },
+    {
+     "heading": "第 2 题 · 不预先用指数的导数，如何证明它等于自己？",
+     "paragraphs": [
+      "从级数定义 g(x)=Σ从 k=0 到无穷的 x^k/k!，记前 n+1 项之和为 Pₙ。先固定 R>0，只在 [−R,R] 工作。数值级数 ΣR^k/k! 相邻项之比为 R/(k+1)，最终不超过 1/2，故收敛。由定理 7.10，Pₙ 一致收敛到 g。",
+      "Rudin 定理 7.17 的三个前提需要分别核对。每个 Pₙ 是多项式，在区间上可导。所有 Pₙ(0)=1，故至少有一点的函数值序列收敛。最后，有限求和可直接求导，Pₙ′(x)=Σ从 k=1 到 n 的 x^(k−1)/(k−1)!=Pₙ₋₁(x)。右边只比原部分和少一项，已知在整个闭区间上一致收敛到 g，故导数序列也一致收敛。",
+      "定理于是允许交换求导与取极限。得 g′=lim Pₙ′=g。给定任意实数 x，都能选 R>|x| 使它成为上述区间的内点，故结论遍及实线。这里没有声称同一个截断位置可让所有实数上的误差都小。例如任一截断次数 n，正半轴上的尾项至少包含 x^(n+1)/(n+1)!，不受统一常数控制。",
+      "为什么要控制某一点的函数值？若令 Pₙ 改成常数函数 n，导数全是零，显然一致收敛，函数值却没有极限。导数只能检查增量，额外的一个点才能确定加法常数。"
+     ]
+    },
+    {
+     "heading": "第 2 题变式 · 给每次幂增加因子 2^k",
+     "paragraphs": [
+      "设 H(x)=Σ从 k=0 到无穷的 (2x)^k/k!。在 [−R,R] 上以 (2R)^k/k! 控制各项，数值级数收敛。令 Qₙ 是 n 次截断，Qₙ(0)=1，且 Qₙ′=2Qₙ₋₁ 一致趋向 2H，所以 H′=2H。",
+      "还能估计原题导数的计算误差。若 |x|≤2，则 |g(x)−P₁₄′(x)| 至多为从 k=14 起的 2^k/k! 之和。首项为 2¹⁴/14!，以后每步至多乘 2/15，故误差不超过 (2¹⁴/14!)/(1−2/15)，约为 2.1685×10⁻⁷。注意求导后最高次数下降一阶。"
+     ]
+    },
+    {
+     "heading": "第 3 题 · 函数和输入点一起变动",
+     "paragraphs": [
+      "Rudin 习题 7.9 设连续函数 fₙ 在 E 上一致收敛到 f。要证若 xₙ∈E、xₙ→x∈E，则 fₙ(xₙ)→f(x)。先说明 f 在 x 连续。给定 ε>0，固定 k 使整域误差 eₖ<ε/3。由 fₖ 连续，选 δ 使 |fₖ(t)−fₖ(x)|<ε/3。把 f(t) 与 f(x) 之间插入 fₖ(t)、fₖ(x)，三段之和小于 ε。",
+      "现在 |fₙ(xₙ)−f(x)|≤eₙ+|f(xₙ)−f(x)|。第一项由一致收敛趋零，第二项由刚证的连续性趋零。若只知道每个 fₙ 连续，直接声称 |fₙ(xₙ)−fₙ(x)|→0 会忽略连续性给出的半径可能也在随 n 缩小。",
+      "逆命题一般不成立。在 ℝ 上令 fₙ(t)=max(0,1−|t−n|)，f 恒为零。任何收敛列 xₙ 都有界，设 |xₙ|≤M。当 n>M+1 时，|xₙ−n|>1，故 fₙ(xₙ)=0，完全满足移动点条件。然而 fₙ(n)=1，所以收敛并不一致。跑向无穷的峰顶避开了所有收敛列。"
+     ]
+    },
+    {
+     "heading": "第 3 题变式 · 在紧致空间上逆命题能否恢复？",
+     "paragraphs": [
+      "设 E 是紧致度量空间，fₙ 连续，且任意 xₙ→x∈E 都有 fₙ(xₙ)→f(x)。先取常值列 xₙ=x，得到逐点收敛。为证 f 连续，给任意 yⱼ→y，按逐点收敛依次选严格递增的 nⱼ，使第 nⱼ 个函数在 yⱼ 处与 f 的误差小于 1/j。",
+      "在下标 nⱼ 处放点 yⱼ，其余下标都放 y，整列仍趋于 y。题设给出第 nⱼ 个函数在 yⱼ 处的读数趋向 f(y)，同时该读数离 f(yⱼ) 不到 1/j，故 f(yⱼ)→f(y)。这一步补上了极限函数的连续性。",
+      "若不一致收敛，存在固定 ε>0、递增下标 mⱼ 和点 tⱼ，使第 mⱼ 个函数在 tⱼ 处与 f 的误差至少为 ε。由紧致性，取子列使 tⱼ 趋于某个 t∈E，保留对应下标。仍把其余位置用 t 填满，移动点条件推出这些读数趋于 f(t)，连续性又使 f(tⱼ)→f(t)，矛盾。因此紧致时逆命题成立。"
+     ]
+    },
+    {
+     "heading": "第 4 题 · 每一个有理点的跳跃都有多高？",
+     "paragraphs": [
+      "Rudin 习题 7.10 沿用习题 4.16 的小数部分记号 {u}=u−⌊u⌋，即使 u 为负也落在 [0,1)。令 F(x)=Σ从 n=1 到无穷的 {nx}/n²。每项绝对值至多为 1/n²，该数值级数由积分判别法收敛。因此原级数在整条实线上一致收敛，记 S=Σ1/n²。",
+      "固定 x。若 nx 不是整数，则 {nt} 在 t=x 的两侧均趋于 {nx}。若 nx 是整数，左极限为 1，右极限为 0，点值为 0。能否把每项的单侧极限相加？先截到 N，使 Σ从 n=N+1 起的 1/n² 小于 ε/3。原函数的尾部及各项单侧极限组成的尾部都受它控制。有限的前 N 项再取共同半径，让总误差小于 ε/3。三段误差相加小于 ε，这才允许逐项取极限。",
+      "若 x 无理，则没有 nx 是整数，两侧极限都等于点值。若 x=p/q 为最简分数，取 q>0，恰好 q 的倍数 n 才有 nx 为整数。因此 F(x+)等于 F(x)，而 F(x−)−F(x)=Σ从 k=1 到无穷的 1/(kq)²=S/q²>0。特别地 x=2/3 的左侧落差是 S/9，所有跳跃方向相同，不会抵消。",
+      "所以不连续点恰为 ℚ。按 |p|+q 逐层枚举可知它可数。对任意 s<t，先取 1/n<t−s，再取 (⌊ns⌋+1)/n 得到区间内的有理数，故这些不连续点稠密。"
+     ]
+    },
+    {
+     "heading": "第 4 题续 · 处处附近都有跳跃，为什么仍能积分？",
+     "paragraphs": [
+      "固定任一有限闭区间 [a,b]。每一项 {nx}/n² 在其上只有有限个跳点，因为 nx 只经过有限个整数。用总长度任意小的区间圈住这些点，其余部分分段线性，取足够细的分割可使振幅加权和任意小。因此每项及每个有限部分和均黎曼可积。",
+      "由 Rudin 定理 7.16，一致收敛的黎曼可积函数列的极限仍可积，且允许把积分移入级数。也可直接检查，若部分和与 F 的统一误差为 e，则 F 在每段的振幅至多是部分和的振幅加 2e。整份分割多出来的上下和差至多 2e(b−a)。先选部分和控制这项，再选分割控制有限部分，即可完成证明。"
+     ]
+    },
+    {
+     "heading": "第 4 题变式 · 把一周期的面积与跳跃高度联系起来",
+     "paragraphs": [
+      "求 ∫₀¹F(x)dx 与 S 的比值。对 {nx}，在每个 [k/n,(k+1)/n) 内从 0 线性升到接近 1，单段面积为 1/(2n)。右端点重置为 0 不改变黎曼积分。共有 n 段，故总面积为 1/2。逐项积分得 ∫₀¹F(x)dx=S/2，比值为 1/2。",
+      "如果分子改为 ({nx})²，上界 1/n² 仍成立。每段令 u=nx−k，单段面积变为 (1/n)∫₀¹u²du=1/(3n)，因此比值改为 1/3。函数的跳跃幅度没有变化，因为每个基本波形在跳点的左极限与点值仍为 1 和 0。可见跳跃高度并不能决定曲线面积。"
+     ]
+    },
+    {
+     "heading": "第 5 题（a）· 开球半径小于、大于或等于收敛半径",
+     "paragraphs": [
+      "设 f 在实线上光滑，以 x₀ 为中心，记 h=x−x₀，aₙ=f⁽ⁿ⁾(x₀)/n!。把泰勒多项式写成 Pₖ(x)=Σ从 n=0 到 k 的 aₙhⁿ。令 R 为这条幂级数的收敛半径。只有在级数收敛的点，才把它的和记作 T(x)。光滑保证能写出全部系数，并未保证 T 到处存在或处处等于 f。",
+      "若 0<r<R，数值级数 Σ|aₙ|rⁿ 收敛，定理 7.10 给出 |h|<r 上的一致收敛。若 r>R，球内已有 R<|h|<r 的发散点，当然不一致收敛。由此也处理了 R=0 和 R=∞ 两端，前者没有可用的正半径，后者每个有限正半径都可以。",
+      "剩下 0<r=R<∞。准确的判据是两端数值级数 ΣaₙRⁿ 和 Σaₙ(−R)ⁿ 都收敛。必要性来自一致柯西条件。固定任一足够靠后的有限尾段，它是连续多项式，若在开球内绝对值不超过 ε/2，令 h 分别趋近 R 和 −R，两个端点处的该尾段也不超过 ε/2。故两端的数值级数都满足柯西条件。"
+     ]
+    },
+    {
+     "heading": "第 5 题（a）续 · 从端点反推整球的一致控制",
+     "paragraphs": [
+      "先在正半边令 t=h/R∈[0,1]、bₙ=aₙRⁿ。若 Σbₙ 收敛，对任意 ε>0，能选 N 使 m≥N 后所有 Bⱼ=Σ从 n=m 到 j 的 bₙ 都满足 |Bⱼ|<ε。写 bₙ=Bₙ−Bₙ₋₁，其中 Bₘ₋₁=0，整理相邻项得到有限尾段 Σ从 n=m 到 k 的 bₙtⁿ 等于 Bₖtᵏ+Σ从 j=m 到 k−1 的 Bⱼ(tʲ−t^(j+1))。",
+      "此处各权重都非负，总和为 tᵐ≤1，故尾段的模不超过 ε。负半边令 t=−h/R、bₙ=aₙ(−R)ⁿ，用另一个端点级数重复同一证明。取两个起始下标中较大者，就得到整球上一致柯西，充分性得证。",
+      "比较两个在实线上光滑、中心都为 0 的例子。1/(1+x²) 在 |x|<1 展开为 Σ(−1)^k x^(2k)，在 x=1 处项不趋于零，因此不在整个开单位球上一致收敛。将它从 0 积到 x，得到 arctan x 的级数 Σ(−1)^k x^(2k+1)/(2k+1)，这一步可在任意半径小于 1 的闭区间上逐项积分。两端都是收敛的交错级数，故后一例在整个开单位球上一致收敛。两者半径均为 1，因为 |x|>1 时通项均不趋于零。"
+     ]
+    },
+    {
+     "heading": "第 5 题（b）· 如何保证级数的和确实等于原函数？",
+     "paragraphs": [
+      "令 Mₙ=(sup{ |f⁽ⁿ⁾(z)|，|z−x₀|<A })/n!。题面将整个 Mₙ 取 −1/n 次幂，并假定 A<lim(Mₙ^(−1/n))。若 Mₙ=0，按扩展实数把对应倒数根记为正无穷。光滑保证各阶导数在闭球上连续有界，因此每个 Mₙ 都是有限数。",
+      "按给定严格不等式，取 ρ 介于 A 与该极限之间。如果极限为正无穷，任选有限 ρ>A。于是充分大的 n 都有 Mₙ≤ρ^(−n)。对于 |h|<A，泰勒公式将 f(x)−Pₙ₋₁(x) 表成 f⁽ⁿ⁾(ξ)hⁿ/n!，其中 ξ 在 x₀ 和 x 之间，仍在同一个球里。",
+      "故误差至多为 Mₙ|h|ⁿ≤(A/ρ)ⁿ。由于 A/ρ<1，误差在球内一致趋零，故 T=f。这里用的是整段内导数的上界。只看中心处的导数，可能遗漏余项中那个随 x 与 n 改变的 ξ。"
+     ]
+    },
+    {
+     "heading": "第 5 题变式 · 所有泰勒系数都为零，函数还可以取正值吗？",
+     "paragraphs": [
+      "定义 f(0)=0，x≠0 时 f(x)=exp(−1/x²)。先证对每个非负整数 m，|x|^(−m)exp(−1/x²)→0。令 u=1/x²，取整数 k>m/2。由 eᵘ≥u^k/k!，原式至多为 k!u^(m/2−k)，趋于零。",
+      "用归纳法证明每阶导数在 0 取值 0，在 x≠0 处可写成 P(1/x)exp(−1/x²)，P 为某个多项式。零阶取 P=1。若本阶成立，令 t=1/x，求导得到下一阶多项式 −t²P′(t)+2t³P(t)。在 0 处计算差商，本阶函数值减 0 再除以 x，仍是有限个幂次乘指数的和，逐项由第一步趋零，故下一阶导数在 0 存在且为零。",
+      "于是 f 光滑，中心在 0 的每个泰勒多项式都恒为零，当然在实线上一致收敛到零函数。可任何非零 x 都有 f(x)>0。这个反例把两个问题分开了，级数能否收敛靠系数判断，它能否代表原函数还要靠余项判断。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT 原题 · 2010 秋 Homework 12",
+     "href": "https://ocw.mit.edu/courses/18-100b-analysis-i-fall-2010/7e9cc08526837ac60c28d66689a0ffa9_MIT18_100BF10_pset12.pdf"
+    },
+    {
+     "label": "回顾 · 复指数级数的统一余项估计",
+     "href": "#mit-continuity-and-extension"
+    },
+    {
+     "label": "回顾 · 第 4 题所用的达布可积性判据",
+     "href": "#mit-riemann-distance"
+    },
+    {
+     "label": "拓展 · MIT 18.100B 2010 秋作业总表",
+     "href": "https://ocw.mit.edu/courses/18-100b-analysis-i-fall-2010/pages/assignments/"
+    },
+    {
+     "label": "前篇 · 只改一个点，积分为什么会消失？",
+     "href": "#mit-stieltjes-improper-integrals"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第十二次作业。所有分数均为有理数，有限计算不能证明一致收敛。\"\"\"\nfrom fractions import Fraction as F\nfrom math import factorial, floor\n\n\ndef products(n):\n    x = F(n)\n    assert x*F(1,n) == 1\n    print(\"1　n =\", n, \"在 x=n 时，乘积与极限之差为 1\")\n\n\ndef polynomials(n):\n    x = F(2)\n    derivative = sum(k*x**(k-1)/factorial(k) for k in range(1,n+1))\n    partial = sum(x**k/factorial(k) for k in range(n))\n    assert derivative == partial\n    bound = x**n / factorial(n) / (1-x/(n+1))\n    assert sum(x**k/factorial(k) for k in range(n,n+10)) < bound\n    print(f\"2　|x|≤2 时，{n} 次截断的导数误差上界为 {float(bound):.8g}\")\n\n\ndef moving_peak(n):\n    peak = lambda x: max(0,1-abs(x-n))\n    assert peak(F(n)) == 1 and peak(F(1,n)) == 0\n    print(\"3　峰顶读数\",peak(F(n)), \"在 1/n 的读数\", peak(F(1,n)))\n\n\ndef sawtooth(n):\n    def left_jump(x,k):\n        return F(int(k*x == floor(k*x)),k*k)\n    total = sum(F(1,k*k) for k in range(1,n+1))\n    jump = sum(left_jump(F(2,3),k) for k in range(1,n+1))\n    assert jump == sum(F(1,9*k*k) for k in range(1,n//3+1))\n    area = sum(k*F(1,2*k)/k**2 for k in range(1,n+1))\n    assert area/total == F(1,2)\n    print(f\"4　前 {n} 项在 2/3 的左侧落差 {float(jump):.8f}，积分与权重和的比为 {area/total}\")\n\n\ndef endpoints(n):\n    # 1/(1+x²) 在 0 的级数，靠近边界取 x=1−1/(4n)。\n    x = 1-F(1,4*n)\n    assert x**(2*n) >= F(1,2)\n    # arctan 的交错级数，检查有限尾和。\n    tail = sum((-1)**k*x**(2*k+1)/(2*k+1) for k in range(n,n+20))\n    assert abs(tail) <= F(1,2*n+1)\n    print(f\"5　n={n}，边界附近几何项 {float(x**(2*n)):.6f}，交错尾和上界 {1/(2*n+1):.6f}\")\n\n\nif __name__ == \"__main__\":\n    products(100)\n    polynomials(14)\n    moving_peak(100)\n    sawtooth(90)\n    endpoints(100)\n",
+   "result": "1　n = 100 在 x=n 时，乘积与极限之差为 1\n2　|x|≤2 时，14 次截断的导数误差上界为 2.1685003e-07\n3　峰顶读数 1 在 1/n 的读数 0\n4　前 90 项在 2/3 的左侧落差 0.17912779，积分与权重和的比为 1/2\n5　n=100，边界附近几何项 0.606151，交错尾和上界 0.004975"
+  },
+  {
+   "slug": "mit-orders-real-powers",
+   "sourceIds": [
+    "R0943",
+    "R0544"
+   ],
+   "category": "数学分析",
+   "date": "2026-12-26",
+   "title": "从一个大小关系出发，怎样定义无理数次幂？",
+   "scope": "MIT 18.100B 2010 秋 Homework 1 第 1 页全卷。第 1、2（Rudin 习题 1.6 的 a 至 d）、3、4（a、b）、5（a、b 及附加严格不等式）题。原作业注明 Rudin 第三版第 22 页第 6、9 题，重排版第 20–21 页习题 1.6、1.9，另核对第 3 页定义 1.5。",
+   "exerciseCount": 5,
+   "variationCount": 5,
+   "summary": "第一次作业全解。先分清偏序、全序与有序域，再从最小上界性质构造实数次幂。用字典序和有理数域检验每个条件的作用，最后通过归纳法证明立方和公式与伯努利不等式。",
+   "sections": [
+    {
+     "heading": "预备 · 上界、最大元和上确界分属哪一层？",
+     "paragraphs": [
+      "先在实数中看集合 E=(0,1)。一个数 u 若对每个 x∈E 都满足 x≤u，就称为 E 的上界。1 和 2 都是上界，最小的那个 1 叫上确界，写作 sup E。最大元还要求它本身属于 E，所以 E 有上确界却没有最大元。",
+      "判断一个候选值 u 是否为上确界，须查两件事。第一，所有集合元素都不大于 u。第二，每个小于 u 的数都压不住整个集合。对上例，若 0≤v<1，则 (v+1)/2 在 E 内且大于 v。若 v<0，取 1/2 即可。这就证明 1 确实最小。",
+      "在实数中，任意非空、有上界的子集都有实数上确界，这叫最小上界性质。换一个有序集合，候选上界必须来自那个集合本身。第 3、4 题里的反例都需要认真检查候选者所在的范围。"
+     ]
+    },
+    {
+     "heading": "第 1 题 · 自反、反对称、传递，还缺什么？",
+     "paragraphs": [
+      "给集合 S 上关系 ≼。自反性表示 x≼x。反对称性表示若 x≼y 且 y≼x，则 x=y。传递性表示若 x≼y 且 y≼z，则 x≼z。这三条定义偏序。现在规定 x≺y 当且仅当 x≼y 且 x≠y，问这是否满足 Rudin 定义 1.5 的严格全序。",
+      "先检查已有的部分。显然不可能 x≺x。若 x≺y 且 y≺z，则 x≼z。倘若 x=z，则 y≼x，与 x≼y 一起迫使 x=y，矛盾。故 x≠z，从而 x≺z。反对称性还保证 x≺y 和 y≺x 不会同时成立。",
+      "剩下的问题是，能否保证 x≺y、x=y、y≺x 三个判断中至少成立一个？取 S 为 {1,2} 的全体子集，用包含关系作 ≼。每个集合都包含于自身，互相包含就相等，包含关系也传递。然而 {1} 与 {2} 不相等，彼此都不包含。因此三条判断全不成立，缺少的是任意两点可比。"
+     ]
+    },
+    {
+     "heading": "第 1 题变式 · 从严格全序反推非严格关系",
+     "paragraphs": [
+      "若 S 已有严格全序 <，定义 x≤y 表示 x<y 或 x=y，能否恰好恢复一个非严格全序？自反性由相等分支给出。若 x≤y 且 y≤x 但 x≠y，就同时有 x<y 和 y<x，违反三种关系恰居其一。故反对称性成立。",
+      "若 x≤y≤z，中间有一个等号就能代入消去该变量，两个都是严格不等号则由传递性得 x<z。最后由原有三分律，任意一对必有 x≤y 或 y≤x。再去掉相等分支，严格部分恰为原来的 <。"
+     ]
+    },
+    {
+     "heading": "第 2 题准备 · 为什么正的 n 次根存在且唯一？",
+     "paragraphs": [
+      "Rudin 习题 1.6 固定 b>1，要从整数幂构造 b^x。先解释会用到的开方。给定 c>0 与正整数 n，令 E={s≥0，sⁿ≤c}。集合含 0，且有上界 max(1,c)，故可取 y=sup E。又因 min(1,c) 属于 E，故 y>0。",
+      "若 yⁿ<c，取 0<h<1。由幂差分解，(y+h)ⁿ−yⁿ 是 h 乘以 n 个非负项之和，每项至多为 (y+1)^(n−1)。只需再让 h<(c−yⁿ)/[n(y+1)^(n−1)]，就有 (y+h)ⁿ<c。这使大于 y 的数仍属 E，矛盾。",
+      "若 yⁿ>c，取 0<h<min(y,(yⁿ−c)/(ny^(n−1)))。同一分解给 yⁿ−(y−h)ⁿ≤nhy^(n−1)<yⁿ−c，故 (y−h)ⁿ>c。非负数的 n 次幂严格递增，所以所有 E 中的数都小于 y−h，这又造出了更小的上界。由此 yⁿ=c。严格递增性还给出唯一性，它也可以直接从幂差分解看出。"
+     ]
+    },
+    {
+     "heading": "第 2 题（a）和（b）· 分数换一种写法会改变答案吗？",
+     "paragraphs": [
+      "（a）设 r=m/n=p/q，其中 m、p 为整数，n、q 为正整数。设 u 是 b^m 的正 n 次根，v 是 b^p 的正 q 次根。两者都取 nq 次方，得到 u^(nq)=b^(mq)，v^(nq)=b^(pn)。分数相等意味着 mq=pn，故两个正数的 nq 次幂相等，只能 u=v。这才允许把它们的共同值记为 b^r。",
+      "负的分子也没有问题，因为整数负幂已通过倒数定义。例如 8^(−2/3) 与 8^(−4/6) 同为 1/4，后者的六次方为 1/4096=8^(−4)。",
+      "（b）令 r=m/n、s=p/q。这次不假设它们相等。将 b^r b^s 取 nq 次方，按整数幂乘法得到 b^(mq+pn)。而 r+s=(mq+pn)/(nq)，按定义 b^(r+s) 正是它的正 nq 次根。于是 b^(r+s)=b^r b^s。证明只使用已经成立的整数幂法则和根的唯一性。"
+     ]
+    },
+    {
+     "heading": "第 2 题（c）· 从所有较小的有理指数取上确界",
+     "paragraphs": [
+      "若有理数 r<s，差 s−r 为正有理数，写成 m/n 且 m,n>0。因为 b^m>1，其正 n 次根也大于 1。由刚证的乘法规则，b^s=b^r b^(s−r)>b^r。因此有理指数上的幂严格递增。",
+      "对实数 x，令 B(x)={b^t，t 为有理数且 t≤x}。由第 4 题将证明的阿基米德性质，可找正整数 N>|x|，故 b^(−N) 属于 B(x)，且 b^N 是上界。最小上界性质给出正数 F(x)=sup B(x)。这里仅借用第 4 题中直接从完备性推出的结论，不依赖实数幂法则。",
+      "若 x 本身是有理数，则 b^x 属于 B(x)，且由严格递增性它压住其他每一项。因此 F(x)=b^x。现在才把 F(x) 记为实数指数意义下的 b^x。这一定义沿用了原来所有的有理数取值。"
+     ]
+    },
+    {
+     "heading": "第 2 题（d）· 实数指数相加的两个不等号",
+     "paragraphs": [
+      "先证 F(x)F(y)≤F(x+y)。对任意有理数 r≤x、s≤y，r+s 是不超过 x+y 的有理数，故 b^r b^s=b^(r+s)≤F(x+y)。先固定 r 对 s 取上确界，再对 r 取上确界，便得所求。这里用到乘以正数 C 会把上确界乘以 C，因为若有比 C·sup E 更小的上界，将其除以 C 就会得到 E 的更小上界。",
+      "反向先处理有理数 t<x+y。开区间 (t−y,x) 有正长度，因此可以找一个有理数 r 严格落在其中。具体取正整数 n 使 1/n<x+y−t，再取 r=(⌊n(t−y)⌋+1)/n。令 s=t−r，便有 s<y 且 s 为有理数。于是 b^t=b^r b^s≤F(x)F(y)。",
+      "还要补上容易被忽视的端点。当 t=x+y 恰是有理数时，上述开区间为空，不能直接拆分。对每个正整数 k，改用 t−1/k。已有 b^(t−1/k)≤F(x)F(y)。记 u=b^(1/k)>1。由 b−1=(u−1)(1+u+⋯+u^(k−1))≥k(u−1)，知 0<u−1≤(b−1)/k，故 u→1。",
+      "因此 b^(t−1/k)=b^t/u→b^t，端点也满足 b^t≤F(x)F(y)。至此对 B(x+y) 中每个元素都证明了同一上界。取上确界得到 F(x+y)≤F(x)F(y)，双向合并给出 b^(x+y)=b^x b^y。全程没有假设尚未证明的指数函数连续性。"
+     ]
+    },
+    {
+     "heading": "第 2 题变式 · 底数换成 0 和 1 之间的数",
+     "paragraphs": [
+      "设 0<c<1。若照搬对 t≤x 的有理幂取上确界，会发生什么？令 b=1/c>1。取足够大的正整数 n 使 −n≤x，便有 c^(−n)=b^n。利用 b^n−1=(b−1)(1+b+⋯+b^(n−1))≥n(b−1)，可知这些值无上界。",
+      "改取 c^x=1/b^x。对有理指数这与正根定义相符，因为倒数的 n 次方仍等于原 n 次方的倒数。又 c^(x+y)=1/(b^x b^y)=c^x c^y。也可记成 inf{c^t，t∈ℚ，t≤x}，因为倒数在正数上反转大小，任何更大的正下界取倒数都会给 B(x) 产生更小上界。"
+     ]
+    },
+    {
+     "heading": "第 3 题 · 能排出先后，能否同时保留乘法？",
+     "paragraphs": [
+      "把 a+bi 记为有序对 (a,b)。比较两个复数时，先比较实部，实部相同再比较虚部。实数的三分律先用于实部，若打平再用于虚部，因此两个不同复数中恰有一个在前。若 z<w<v，三者实部不减。只要中间一次实部严格增加，便有 z 的实部小于 v 的实部。若三者实部相同，虚部连续两次严格增加。两种情形都得到 z<v，故字典序是严格全序。",
+      "它能与加法相容，因为两边同时加上同一复数，两坐标都只平移同样的量。但 i>0，若正数乘积仍为正，就应有 i²>0，而 i²=−1<0。故该顺序不能把复数变成有序域。",
+      "再看整条虚轴 E={it，t∈ℝ}。例如 1 是其上界。任何上界 a+bi 都必须满足 a>0，因为 a<0 会小于 0，a=0 则会小于 (b+1)i。只要 a>0，实部换为 a/2、虚部换为 0，仍压住 E，却严格小于原上界。故 E 没有最小上界，字典序也不具备最小上界性质。"
+     ]
+    },
+    {
+     "heading": "第 3 题变式 · 换一种顺序能让复数成为有序域吗？",
+     "paragraphs": [
+      "不能。任一有序域里，非零元 z 必有 z>0 或 −z>0。两种情形都得到 z²>0，因为 (−z)²=z²。令 z=1 可知 1>0，加上 −1 得 −1<0。再令 z=i 却会推出 −1=i²>0，矛盾。这次论证完全不依赖字典序的具体写法。"
+     ]
+    },
+    {
+     "heading": "第 4 题（a）和（b）· 能跨过任意高度，是否也能填平每个空缺？",
+     "paragraphs": [
+      "（a）有序域的阿基米德性质可表述为给定 x>0 和任意 y，总有正整数 n 使 nx>y。若 x、y 都是有理数且 y≤0，取 n=1。若 y>0，把 y/x 写作正整数之比 p/q。因 q≥1，取 n=p+1 就有 n>p/q，乘回正数 x 即可。",
+      "（b）在任意具有最小上界性质的有序域内，若正整数集有上界，就有上确界 u。比 u 小的 u−1 无法压住所有正整数，所以有正整数 n>u−1。这样 n+1>u，又是正整数，矛盾。故正整数无上界。将 y/x 代入，就得到阿基米德性质。",
+      "要排除反向推论，用已证明具有阿基米德性质的 ℚ。集合 E={q∈ℚ，q≥0 且 q²<2} 含 1 且被 2 压住。若有有理上确界 u，则 1≤u≤2。若 u²=2，把 u 写作最简分数 p/q，p²=2q² 先迫使 p 为偶数，代回又迫使 q 为偶数，矛盾。",
+      "若 u²≠2，构造有理数 v=u+(2−u²)/(u+2)=2(u+1)/(u+2)。展开可得 v²−2=2(u²−2)/(u+2)²。若 u²<2，v>u 且 v²<2，说明 u 不是上界。若 u²>2，0<v<u 且 v²>2，所以 v 是 E 的更小上界。所有情形都矛盾。故最小上界性质严格强于阿基米德性质。"
+     ]
+    },
+    {
+     "heading": "第 4 题变式 · 如何找第一个越过目标的整数？",
+     "paragraphs": [
+      "设 x=5/11、y=9/7。求满足 nx>y 的最小正整数 n。因 x>0，原式等价于 n>99/35。由 2<99/35<3，最小值为 3。直接比较有 2x=10/11<9/7，而 3x=15/11>9/7。",
+      "若目标改为 y=10/11，商恰好为 2，最小值仍为 3。对于 y≥0，统一公式是 ⌊y/x⌋+1。直接向上取整会在整除的情况下漏掉严格大于的要求。"
+     ]
+    },
+    {
+     "heading": "第 5 题（a）· 为什么三角数的平方逐次增加一个立方？",
+     "paragraphs": [
+      "记 Sₙ=1+2+⋯+n。把它正写与倒写相加，每一对都是 n+1，共 n 对，因此 Sₙ=n(n+1)/2。要用归纳法证明 Sₙ² 等于前 n 个立方数之和，先查 n=1 时两边都为 1。",
+      "假设等式在某个 n 成立。计算下一步多出来的量，Sₙ₊₁²−Sₙ²=(Sₙ+n+1)²−Sₙ²=2(n+1)Sₙ+(n+1)²。代入 Sₙ=n(n+1)/2，得到 n(n+1)²+(n+1)²=(n+1)³。",
+      "所以只要前 n 项立方和是 Sₙ²，再添 (n+1)³ 就会变成 Sₙ₊₁²。起点和递推都已验证，结论对每个正整数成立。"
+     ]
+    },
+    {
+     "heading": "第 5 题（b）与附加问 · 严格不等号在端点还保得住吗？",
+     "paragraphs": [
+      "设 x≥−1，记 Dₙ=(1+x)^n−(1+nx)。要证 n≥2 时 Dₙ≥0，且仅在 x=0 时取等号。起点 D₂=x²。把 Dₙ 乘以 1+x 再同下一步作差，得 Dₙ₊₁−(1+x)Dₙ=(1+x)(1+nx)−[1+(n+1)x]=nx²。",
+      "若 Dₙ≥0，因为 1+x≥0，便有 Dₙ₊₁=(1+x)Dₙ+nx²≥0。若 x≠0，第二项本身严格为正，即使 x=−1 使第一项消失，严格性仍在。若 x=0，直接代入得每个 Dₙ=0。这完整覆盖了等号和端点。",
+      "范围也值得检查。若任意允许 x<−1，令 x=−4、n=3，左边 (−3)³=−27，右边 1−12=−11，不等式失败。此时归纳步骤中 1+x 为负，不能再保留原方向。"
+     ]
+    },
+    {
+     "heading": "第 5 题变式 · 能否给二次误差一个精确下界？",
+     "paragraphs": [
+      "在 x≥0 时证明 (1+x)^n≥1+nx+[n(n−1)/2]x²，其中 n≥2。起点 n=2 恰好相等。若对 n 成立，用正数 1+x 乘两边，右边化为 1+(n+1)x+[n(n+1)/2]x²+[n(n−1)/2]x³。最后一项非负，舍去后就是 n+1 的结论。",
+      "当 x>0 且 n≥3，最后一次递推舍去的是严格正数，故严格大于。若 x=0 或 n=2，等号成立。对 x=−1/2、n=3，左边为 1/8，右边为 1−3/2+3/4=1/4，强化版失效。这说明原不等式允许的负数范围不会自动传给更强的估计。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "MIT 原题 · 2010 秋 Homework 1",
+     "href": "https://ocw.mit.edu/courses/18-100b-analysis-i-fall-2010/de805e384f5ada4ea6f895d74cfda53d_MIT18_100BF10_pset1.pdf"
+    },
+    {
+     "label": "MIT 课程 · 2010 秋作业与往届范例的区别",
+     "href": "https://ocw.mit.edu/courses/18-100b-analysis-i-fall-2010/pages/assignments/"
+    },
+    {
+     "label": "拓展 · 从有理数逼近到连续延拓",
+     "href": "#mit-continuity-and-extension"
+    },
+    {
+     "label": "下篇 · 为什么有理端点的区间能逐个编号，[0,1] 里的点却不能？",
+     "href": "#mit-countability-diagonal"
+    }
+   ],
+   "batch": 4,
+   "code": "\"\"\"第一次作业。检查有限偏序、同幂比较、字典序与归纳恒等式。\"\"\"\nfrom fractions import Fraction as F\nfrom itertools import product\n\n\ndef partial_order():\n    S = [set(), {1}, {2}, {1,2}]\n    assert all(x<=x for x in S)\n    for x, y, z in product(S, repeat=3):\n        assert not (x<=y and y<=x) or x==y\n        assert not (x<=y and y<=z) or x<=z\n    assert not ({1} < {2} or {1} == {2} or {2} < {1})\n    print(\"1　四个子集满足偏序条件，两个不同的单点集不可比\")\n\n\ndef powers():\n    base = F(8)\n    m,n,p,q = -2,3,-4,6\n    y = F(1,4)\n    assert y**n == base**m and y**q == base**p\n    assert base**(m*q) == base**(p*n)\n    for k in (2, 10, 50):\n        assert (1+F(7,k))**k >= base\n    print(\"2　8 的 −2/3 次幂与 −4/6 次幂均为\", y)\n\n\ndef dictionary():\n    i,zero = (0,1), (0,0)\n    assert i>zero and (-1,0)<zero\n    for a in (F(1), F(1,2), F(1,8)):\n        smaller = (a/2,0)\n        assert smaller < (a,-100) and all((0,t)<smaller for t in (-100,0,100))\n    print(\"3　任给正实部的上界，实部减半后仍压住整条虚轴\")\n\n\ndef archimedes():\n    x,y = F(5,11), F(9,7)\n    u = y/x\n    n = u.numerator//u.denominator+1\n    assert (n-1)*x <= y < n*x\n    for q in [F(7,5), F(10,7)]:\n        r = q+(2-q*q)/(q+2)\n        assert r*r-2 == 2*(q*q-2)/(q+2)**2\n        assert (q<r and r*r<2) or (q>r and r*r>2)\n    print(\"4　使 n×(5/11)>9/7 成立的最小正整数为\", n)\n\n\ndef induction():\n    for n in range(1,51):\n        assert sum(range(1,n+1))**2 == sum(k**3 for k in range(1,n+1))\n        for x in (F(-1), F(-1,2), F(0), F(1,2)):\n            gap = lambda k: (1+x)**k-(1+k*x)\n            assert gap(n+1) == (1+x)*gap(n)+n*x*x\n            assert gap(n+1) >= 0 and (gap(n+1)==0) == (x==0)\n    print(\"5　前 50 步的立方和及伯努利差值递推均通过核对\")\n\n\nif __name__ == \"__main__\":\n    partial_order()\n    powers()\n    dictionary()\n    archimedes()\n    induction()\n",
+   "result": "1　四个子集满足偏序条件，两个不同的单点集不可比\n2　8 的 −2/3 次幂与 −4/6 次幂均为 1/4\n3　任给正实部的上界，实部减半后仍压住整条虚轴\n4　使 n×(5/11)>9/7 成立的最小正整数为 3\n5　前 50 步的立方和及伯努利差值递推均通过核对"
+  },
+  {
    "slug": "e-without-log",
    "title": "底数越来越小，为什么整次幂却越来越大？",
    "sourceIds": [
@@ -964,6 +2871,10 @@
     {
      "label": "上一讲 · 区间长度与可测性",
      "href": "#interval-cover-measurability"
+    },
+    {
+     "label": "下篇 · MIT 泛函分析第 9 讲｜把函数横着切，为什么只检查阈值就够了？",
+     "href": "#thresholds-and-measurable-limits"
     }
    ],
    "batch": 3,
@@ -1074,6 +2985,14 @@
     {
      "label": "实算 · 第 8 题四个次数的逐行留一误差",
      "href": "#quadratic-loocv"
+    },
+    {
+     "label": "前篇 · 抽满 100 次，为什么只见到约 63 个名字？",
+     "href": "#bootstrap-inclusion"
+    },
+    {
+     "label": "下篇 · 加入学生身份，违约预测究竟改对了几个人？",
+     "href": "#default-validation"
     }
    ],
    "batch": 3,
@@ -1183,6 +3102,10 @@
     {
      "label": "前文 · 第 1 题与第 4 题的权重和预测标准误",
      "href": "#bootstrap-weights-and-prediction"
+    },
+    {
+     "label": "下篇 · 同一组数据做三折验证，误差怎么能差一倍？",
+     "href": "#folds-and-loocv"
     }
    ],
    "batch": 3,
@@ -1294,6 +3217,14 @@
     {
      "label": "公式推导 · 杠杆值与留一法",
      "href": "#folds-and-loocv"
+    },
+    {
+     "label": "前篇 · 每周都猜上涨，为什么比留一预测少错六周？",
+     "href": "#weekly-omit"
+    },
+    {
+     "label": "下篇 · 506 个地区的房价中位数，怎么会有三种标准误？",
+     "href": "#boston-order-statistics"
     }
    ],
    "batch": 3,
@@ -1414,6 +3345,14 @@
     {
      "label": "拓展 · MIT 18.100B 2025 春第 9、10 讲",
      "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/pages/lecture-notes/"
+    },
+    {
+     "label": "前篇 · 每一步只走上一段的一半，多久能走到误差千分之一以内？",
+     "href": "#mit-series-and-fixed-points"
+    },
+    {
+     "label": "下篇 · 把误差限在 1 以内，平方函数允许走多远？",
+     "href": "#mit-uniform-continuity-radius"
     }
    ],
    "batch": 3,
@@ -1547,6 +3486,10 @@
     {
      "label": "拓展 · MIT 18.100B 2025 春第 11、13 讲",
      "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 当增量比步长更快趋零，函数还能变化吗？",
+     "href": "#mit-derivatives-and-estimates"
     }
    ],
    "batch": 3,
@@ -1682,6 +3625,10 @@
     {
      "label": "拓展 · MIT 18.100B 2025 春第 15 至 17 讲",
      "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 两条曲线之间的面积，什么时候才算距离？",
+     "href": "#mit-riemann-distance"
     }
    ],
    "batch": 3,
@@ -1847,6 +3794,14 @@
     {
      "label": "拓展 · MIT 18.100B 2025 春第 17、18 讲",
      "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/pages/lecture-notes/"
+    },
+    {
+     "label": "前篇 · 当增量比步长更快趋零，函数还能变化吗？",
+     "href": "#mit-derivatives-and-estimates"
+    },
+    {
+     "label": "下篇 · 只改一个点，积分为什么会消失？",
+     "href": "#mit-stieltjes-improper-integrals"
     }
    ],
    "batch": 3,
@@ -2597,6 +4552,10 @@
     {
      "label": "上一讲 · 开映射、闭图与哈梅尔基",
      "href": "#balls-chains-and-bases"
+    },
+    {
+     "label": "下篇 · MIT 泛函分析第 6 讲｜所有线性读数能还原长度吗？稠密的点又占多长？",
+     "href": "#double-dual-outer-cover"
     }
    ],
    "batch": 2,
@@ -2693,6 +4652,10 @@
     {
      "label": "拓展 · MIT 18.S190 第 3 至 5 讲",
      "href": "https://ocw.mit.edu/courses/18-s190-introduction-to-metric-spaces-january-iap-2023/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 柯西列开头有零，为什么还能用倒数构造乘法逆元？",
+     "href": "#mit-cauchy-limits-and-classes"
     }
    ],
    "batch": 2,
@@ -2820,6 +4783,10 @@
     {
      "label": "回看 · 第四次作业的有理数反例",
      "href": "#mit-countable-cover-and-connectedness"
+    },
+    {
+     "label": "下篇 · 每一步只走上一段的一半，多久能走到误差千分之一以内？",
+     "href": "#mit-series-and-fixed-points"
     }
    ],
    "batch": 2,
@@ -2959,6 +4926,10 @@
     {
      "label": "拓展 · MIT 18.S190 第 5 讲完备度量空间",
      "href": "https://ocw.mit.edu/courses/18-s190-introduction-to-metric-spaces-january-iap-2023/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 在每个有理点都连续，为什么还补不上一个无理点？",
+     "href": "#mit-continuity-and-extension"
     }
    ],
    "batch": 2,
@@ -3167,6 +5138,10 @@
     {
      "label": "把补集带进含参运算",
      "href": "#sets-inverse"
+    },
+    {
+     "label": "下篇 · 从“包含”倒推参数，先问内层集合会不会消失",
+     "href": "#sets-parameters"
     }
    ],
    "batch": 2,
@@ -3291,6 +5266,10 @@
     {
      "label": "接着做 · 集合运算反推参数",
      "href": "#sets-inverse"
+    },
+    {
+     "label": "前篇 · “不属于”从哪里开始算？八道补集题里的全集",
+     "href": "#sets-complements"
     }
    ],
    "batch": 2,
@@ -3559,6 +5538,14 @@
     {
      "label": "应用专题 · 闭图与测量误差",
      "href": "#closed-graph-and-noisy-data"
+    },
+    {
+     "label": "前篇 · MIT 泛函分析第 3 讲｜每个输入都算得稳，能给出统一上界吗？",
+     "href": "#quotients-and-uniform-bounds"
+    },
+    {
+     "label": "下篇 · MIT 泛函分析第 5 讲｜实部和虚部都合格，为什么合起来会超界？",
+     "href": "#complex-functional-extension"
     }
    ],
    "batch": 1,
@@ -3696,6 +5683,10 @@
     {
      "label": "下一讲 · 开映射、闭图与哈梅尔基",
      "href": "#balls-chains-and-bases"
+    },
+    {
+     "label": "前篇 · MIT 泛函分析第 2 讲｜迭代八次，离真正的解还有多远？",
+     "href": "#integral-operator-and-series"
     }
    ],
    "batch": 1,
@@ -4066,6 +6057,10 @@
     {
      "label": "拓展 · MIT 18.100B 第 13 讲",
      "href": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/resources/ocw_18100b-lec13-2025apr03_mp4/"
+    },
+    {
+     "label": "下篇 · 加上一个 0，为什么无穷多个点就能用有限个开集盖住？",
+     "href": "#mit-compactness-and-cantor"
     }
    ],
    "batch": 1,
@@ -4212,6 +6207,10 @@
     {
      "label": "拓展 · MIT 18.S190 第 3、4 讲",
      "href": "https://ocw.mit.edu/courses/18-s190-introduction-to-metric-spaces-january-iap-2023/pages/lecture-notes/"
+    },
+    {
+     "label": "下篇 · 一张开覆盖可能有不可数多个成员，怎样只挑出可数个？",
+     "href": "#mit-countable-cover-and-connectedness"
     }
    ],
    "batch": 1,
@@ -4327,6 +6326,10 @@
     {
      "label": "连接到可数集与幂集",
      "href": "#mit-countability-diagonal"
+    },
+    {
+     "label": "下篇 · 交集的端点，到底该画实心还是空心？",
+     "href": "#sets-edges"
     }
    ],
    "batch": 1,
@@ -4421,6 +6424,10 @@
     {
      "label": "最优化与数值计算",
      "href": "./#/09"
+    },
+    {
+     "label": "下篇 · 底数越来越小，为什么整次幂却越来越大？",
+     "href": "#e-without-log"
     }
    ],
    "code": "\"\"\"递推数列、二周期与临界误差。用 Python 3 运行，无需安装额外包。\"\"\"\nfrom math import sqrt, isclose\n\n\ndef orbit(c, count):\n    x = c / 2\n    for _ in range(count):\n        yield x\n        x = (c + x * x) / 2\n\n\nif __name__ == \"__main__\":\n    for c in (0.75, -2, -3, -4):\n        series = list(orbit(c, 200))\n        print(f\"c={c}: 前六项\", [round(x, 5) for x in series[:6]])\n        if -3 <= c < 0:\n            assert all(a <= b for a, b in zip(series[::2], series[2::2]))\n            assert all(a >= b for a, b in zip(series[1::2], series[3::2]))\n        if c in (0.75, -2):\n            assert isclose(series[-1], 1 - sqrt(1 - c), abs_tol=1e-10)\n    assert list(orbit(-4, 4)) == [-2, 0, -2, 0]\n    for n, x in enumerate(orbit(1, 10000), 1):\n        if n in (10, 100, 1000, 10000):\n            print(f\"n={n}: n × (1−xₙ) = {n*(1-x):.6f}\")\n    assert abs(n * (1 - x) - 2) < 0.01\n",
@@ -5545,8 +7552,19 @@
     {
      "label": "数学分析专题",
      "href": "./#/07"
+    },
+    {
+     "label": "前篇 · 从一个大小关系出发，怎样定义无理数次幂？",
+     "href": "#mit-orders-real-powers"
+    },
+    {
+     "label": "下篇 · 把一个点挖掉，再添一个孤立点，闭包和内部会怎样变？",
+     "href": "#mit-closures-and-interiors"
     }
    ],
+   "scope": "MIT 18.100B 2010 秋季第 2 次作业第 1、2 题，各含 (a)、(b)。续篇为同卷第 3–5 题。",
+   "exerciseCount": 2,
+   "variationCount": 2,
    "code": "\"\"\"有限示例演示枚举与对角构造，不能用有限次运行证明无限集合的基数。\"\"\"\nfrom fractions import Fraction\nfrom itertools import combinations_with_replacement\nfrom math import gcd\n\n\ndef endpoints(height):\n    \"\"\"列出最简分数 a/b，其中 |a| 和正分母 b 都不超过 height。\"\"\"\n    return sorted(Fraction(a, b)\n                  for b in range(1, height + 1)\n                  for a in range(-height, height + 1)\n                  if gcd(a, b) == 1)\n\n\ndef intervals(max_height):\n    \"\"\"按两端点的最大高度分层，每层只输出首次出现的闭区间。\"\"\"\n    old = set()\n    for height in range(1, max_height + 1):\n        points = endpoints(height)\n        for left, right in combinations_with_replacement(points, 2):\n            if left not in old or right not in old:\n                yield height, left, right\n        old = set(points)\n\n\ndef missing_digits(rows):\n    \"\"\"只比较十进制前缀，保留前导零，避开浮点舍入。\"\"\"\n    n = len(rows)\n    assert all(len(row) == n and set(row) <= set(\"0123456789\") for row in rows)\n    result = \"\".join(\"7\" if row[i] == \"4\" else \"4\" for i, row in enumerate(rows))\n    assert all(result[i] != row[i] for i, row in enumerate(rows))\n    return result\n\n\ndef missing_set(rows):\n    \"\"\"返回恰好在第 i 个成员资格上与第 i 行相反的集合。\"\"\"\n    result = {i for i, row in enumerate(rows, 1) if i not in row}\n    assert all((i in result) != (i in row) for i, row in enumerate(rows, 1))\n    return result\n\n\ndef main():\n    pairs = list(intervals(3))\n    assert len(pairs) == len({(p, q) for _, p, q in pairs})\n    assert (2, Fraction(-1, 2), Fraction(2)) in pairs\n    assert (1, Fraction(0), Fraction(0)) in pairs\n    for h in range(1, 4):\n        k = len(endpoints(h))\n        count = sum(layer <= h for layer, _, _ in pairs)\n        assert count == k * (k + 1) // 2\n        print(f\"高度 ≤ {h}，端点 {k} 个，闭区间 {count} 个\")\n\n    digits = [\"4159\", \"3000\", \"1642\", \"0981\"]\n    new = missing_digits(digits)\n    print(\"新小数的前四位\", new)\n    assert new == \"7474\" and new not in digits\n\n    rows = [{1, 3}, {1, 4}, {3}, {1, 2, 3}]\n    extra = missing_set(rows)\n    print(\"对角构造得到的集合\", sorted(extra))\n    assert extra == {2, 4} and extra not in rows\n    # 把漏掉的集合补到第五行。在新的第五列继续翻转。\n    extended = rows + [extra]\n    second = missing_set(extended)\n    print(\"补入第五行后再次构造\", sorted(second))\n    assert second == {2, 4, 5} and second not in extended\n\n\nif __name__ == \"__main__\":\n    main()\n",
    "result": "高度 ≤ 1，端点 3 个，闭区间 6 个\n高度 ≤ 2，端点 7 个，闭区间 28 个\n高度 ≤ 3，端点 15 个，闭区间 120 个\n新小数的前四位 7474\n对角构造得到的集合 [2, 4]\n补入第五行后再次构造 [2, 4, 5]"
   },
@@ -5981,8 +7999,15 @@
     {
      "label": "下一步 · 表格里的标签对齐",
      "href": "#pandas-labels-and-missing-values"
+    },
+    {
+     "label": "下篇 · 同样有八个子集，为什么上界能取等号？",
+     "href": "#subset-freedom"
     }
    ],
+   "scope": "五三 A 版 §1.1 考点一、考向一第 1–5 题，依据答案解析第 335 页，按题重建。",
+   "exerciseCount": 5,
+   "variationCount": 5,
    "code": "\"\"\"Compare the number of inputs, ordered pairs and distinct outputs.\"\"\"\nfrom collections import Counter\nfrom itertools import product\n\nA, B = set(range(4, 8)), set(range(6, 9))\nassert (A | B) - (A & B) == {4, 5, 8}\nassert len(set(range(1, 10)) - (A & B)) == 7\n\ndef intersections(b_squared):\n    discriminant = 8 - 4*b_squared\n    return int(discriminant >= 0) + int(discriminant > 0)\n\nassert [intersections(x) for x in (0, 2, 4)] == [2, 1, 0]\nC = {1, 2, 3, 5, 7, 11}\nassert {x for x in C if 3 < x < 15} == {5, 7, 11}\nassert {x for x in C if 3 <= x < 11} == {3, 5, 7}\nfor n in range(2, 101):\n    pairs = [(x, n-x) for x in range(1, n) if n-x >= x]\n    assert len(pairs) == n // 2\n    assert sum(x < y for x, y in pairs) == (n-1) // 2\n    if n == 8:\n        print(\"n = 8:\", pairs)\n\nfor size, expected in [(3, 4), (4, 7), (5, 10)]:\n    counts = Counter(a*b for a,b in product(range(size),repeat=2))\n    assert len(counts) == expected and sum(counts.values()) == size**2\n    print(\"inputs:\", size**2, \"unique:\", len(counts), \"frequencies:\", dict(sorted(counts.items())))\n\nrows = [('A', 1, 10), ('B', 1, 10), ('A', 2, 10), ('B', 2, 11)]\nfor length in (4, 5):\n    counts = [len({(s,d) for s,d,p in rows}), len({(s,p) for s,d,p in rows}), len({p for s,d,p in rows})]\n    assert len(rows) == length and counts == [4, 3, 2]\n    print(\"rows:\", len(rows), \"distinct counts:\", counts)\n    if length == 4:\n        rows.append(rows[0])\n",
    "result": "n = 8: [(1, 7), (2, 6), (3, 5), (4, 4)]\ninputs: 9 unique: 4 frequencies: {0: 5, 1: 1, 2: 2, 4: 1}\ninputs: 16 unique: 7 frequencies: {0: 7, 1: 1, 2: 2, 3: 2, 4: 1, 6: 2, 9: 1}\ninputs: 25 unique: 10 frequencies: {0: 9, 1: 1, 2: 2, 3: 2, 4: 3, 6: 2, 8: 2, 9: 1, 12: 2, 16: 1}\nrows: 4 distinct counts: [4, 3, 2]\nrows: 5 distinct counts: [4, 3, 2]"
   },
@@ -6173,8 +8198,15 @@
     {
      "label": "接着读 · 验证误差与测试误差",
      "href": "#validation-reversal"
+    },
+    {
+     "label": "下篇 · 抽满 100 次，为什么只见到约 63 个名字？",
+     "href": "#bootstrap-inclusion"
     }
    ],
+   "scope": "《统计学习导论》Python 版第 5 章第 212–215 页及第 224–225 页的第 1、4 题。",
+   "exerciseCount": 2,
+   "variationCount": 2,
    "code": "\"\"\"第 5 章自助法实验。只依赖 Python 标准库，直接运行本文件。\n\n使用自拟模拟样本，比较重复生成整份数据与反复重抽一份数据。\n最后穷举三个观测的全部有序重抽结果，核对常数预测的标准误。\n\n运行结果\n无约束权重 -0.25，区间内权重 0\n重复生成的权重标准差 0.0784\n单份样本的估计权重 0.5838\n成对重抽的权重标准差 0.0678\n全部 27 个预测的均值 3，标准差 0.9428\n\"\"\"\n\nfrom itertools import product\nfrom math import isclose, sqrt\nfrom random import Random\nfrom statistics import mean, pstdev, stdev\n\n\ndef weight(vx, vy, cov):\n    \"\"\"最小化组合方差。两列只差一个常数时，权重无法由方差唯一确定。\"\"\"\n    curvature = vx + vy - 2 * cov\n    if curvature <= 0:\n        raise ValueError(\"差值方差必须为正才能求出唯一权重\")\n    return (vy - cov) / curvature\n\n\ndef estimate(rows):\n    \"\"\"三个离差和的分母相同，计算比值时可以约去。\"\"\"\n    mx = sum(x for x, y in rows) / len(rows)\n    my = sum(y for x, y in rows) / len(rows)\n    vx = sum((x - mx) ** 2 for x, y in rows)\n    vy = sum((y - my) ** 2 for x, y in rows)\n    cov = sum((x - mx) * (y - my) for x, y in rows)\n    return weight(vx, vy, cov)\n\n\ndef simulate(rng, n):\n    rows = []\n    for _ in range(n):\n        x = rng.gauss(0, 1)\n        y = 0.5 * x + rng.gauss(0, 1)\n        rows.append((x, y))\n    return rows\n\n\nif __name__ == \"__main__\":\n    assert isclose(weight(1, 1.25, 0.5), 0.6)\n    unconstrained = weight(4, 1, 1.5)\n    bounded = min(1, max(0, unconstrained))\n    assert unconstrained == -0.25 and bounded == 0\n    print(f\"无约束权重 {unconstrained:g}，区间内权重 {bounded:g}\")\n\n    rng = Random(42)\n    n, repeats = 100, 1000\n    independent = [estimate(simulate(rng, n)) for _ in range(repeats)]\n    observed = simulate(rng, n)\n    # 每个元素都是完整的 (x, y)，不能把两列分开抽。\n    resampled = [estimate(rng.choices(observed, k=n)) for _ in range(repeats)]\n    print(f\"重复生成的权重标准差 {stdev(independent):.4f}\")\n    print(f\"单份样本的估计权重 {estimate(observed):.4f}\")\n    print(f\"成对重抽的权重标准差 {stdev(resampled):.4f}\")\n\n    # 常数回归在每个固定输入处都预测本次样本的均值。\n    predictions = [mean(sample) for sample in product((1, 3, 5), repeat=3)]\n    assert len(predictions) == 27 and isclose(mean(predictions), 3)\n    assert isclose(pstdev(predictions), sqrt(8 / 9))\n    print(f\"全部 27 个预测的均值 {mean(predictions):g}，标准差 {pstdev(predictions):.4f}\")\n",
    "result": "无约束权重 -0.25，区间内权重 0\n重复生成的权重标准差 0.0784\n单份样本的估计权重 0.5838\n成对重抽的权重标准差 0.0678\n全部 27 个预测的均值 3，标准差 0.9428"
   }

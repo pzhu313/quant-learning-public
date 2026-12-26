@@ -220,6 +220,7 @@ function reading() {
         ${note.sections.map(s=>`<section><h2>${h(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${h(p)}</p>`).join('')}</section>`).join('')}
         <details><summary>Python 实验</summary><pre>${h(note.code)}</pre></details>
         <details><summary>对照运行结果</summary><pre>${h(note.result)}</pre></details>
+          ${(note.links || []).filter(l=>l.href.startsWith('#') && rows.some(a=>a.slug===l.href.slice(1))).map(l=>`<button class="study-row" type="button" data-read="${h(l.href.slice(1))}">${h(l.label)}</button>`).join('')}
         ${(note.links || []).filter(l=>/^https:\/\//.test(l.href)).map(l=>`<a class="study-row" href="${h(l.href)}" target="_blank" rel="noopener noreferrer">${h(l.label)}（联网）</a>`).join('')}
         <button type="button" class="secondary" data-read="">返回精读列表</button>
       </article>`;
