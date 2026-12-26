@@ -11,7 +11,10 @@ let queue = [];
 let busy = false;
 let transient = false;
 let statusMessage = '';
-const titles = { today: '今日', downloads: '下载', review: '复习', account: '我的' };
+const titles = { today: '今日', reading: '精读', downloads: '下载', review: '复习', account: '我的' };
+let activeNote = '';
+let selection = '';
+let filterText = '';
 const h = value => String(value ?? '').replace(/[&<>"']/g, key => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[key]);
@@ -34,7 +37,9 @@ function readProgress() {
     transient = true;
     archive = {};
   }
-  const previous = archive[course.revision];
+  // New units only append stable question IDs. Never mix records from unrelated packs.
+  const priorKey = Object.keys(archive).reverse().find(k => course.compatible?.includes(k));
+  const previous = archive[course.revision] || (priorKey && JSON.parse(JSON.stringify(archive[priorKey])));
   progress = previous?.results && Array.isArray(previous.bookmarks) && Array.isArray(previous.attempts)
     ? previous : { results: {}, bookmarks: [], attempts: [] };
   archive[course.revision] = progress;
@@ -113,6 +118,7 @@ function courseList() {
   const total = completed(items);
   return `<section class="course-index">
     <h2>课程进度</h2><p class="course-name">${h(course.title)}</p>
+    ${course.readings?.length ? `<button type="button" data-view="reading" class="study-row digest-index">精读与实验 · ${course.readings.length} 篇</button>` : ''}
     <div class="progress-label"><span>已掌握</span><span>${total} / ${items.length} 题</span></div>
     <progress max="${items.length}" value="${total}" aria-label="课程完成进度"></progress>
     <div class="study-list">${course.units.map((unit, index) => {
@@ -201,6 +207,46 @@ function exercise() {
   </div>`;
 }
 
+function reading() {
+  const rows = course.readings || [];
+  const note = rows.find(a => a.slug === activeNote);
+  if (note) {
+    const first = course.units.find(u=>u.slugs?.includes(note.slug))?.questions[0];
+    return hero(h(note.category),note.title,`<p class="hero-note">${h(note.scope || note.summary)}</p>`) + `
+      <article class="study-inner digest">
+        <div class="digest-links"><button class="text-control" type="button" data-read="">全部精读</button>
+        ${first ? `<button class="text-control" type="button" data-question="${h(first.id)}">配套练习</button>` : ''}</div>
+        ${(note.sourceIds || []).length ? `<p class="digest-source">书库编号　${h(note.sourceIds.join(' · '))}</p>` : ''}
+        ${note.sections.map(s=>`<section><h2>${h(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${h(p)}</p>`).join('')}</section>`).join('')}
+        <details><summary>Python 实验</summary><pre>${h(note.code)}</pre></details>
+        <details><summary>对照运行结果</summary><pre>${h(note.result)}</pre></details>
+        ${(note.links || []).filter(l=>/^https:\/\//.test(l.href)).map(l=>`<a class="study-row" href="${h(l.href)}" target="_blank" rel="noopener noreferrer">${h(l.label)}（联网）</a>`).join('')}
+        <button type="button" class="secondary" data-read="">返回精读列表</button>
+      </article>`;
+  }
+  const groups = [...new Set(rows.map(a=>a.category))];
+  return hero('READING ROOM', '研读笔记',`<p class="hero-note">${rows.length ? rows.length+' 篇讲解与配套实验' : '请联网更新课包后阅读'}</p>`) +
+    `<section class="study-inner digest"><div class="digest-search">
+      <input type="search" id="digest-query" value="${h(filterText)}" placeholder="标题、正文或书库编号" aria-label="搜索精读">
+      <select id="digest-group" aria-label="精读栏目"><option value="">全部栏目</option>${groups.map(g=>`<option ${g===selection?'selected':''}>${h(g)}</option>`).join('')}</select>
+    </div><div id="digest-list">${readingRows()}</div></section>`;
+}
+
+function readingRows(){
+  const terms=filterText.trim().toLowerCase().split(/\s+/);
+  const matches=(course.readings||[]).filter(a=>{
+    if(selection && a.category!==selection)return false;
+    const text=[a.title,a.category,a.summary,a.scope,...(a.sourceIds||[]),...a.sections.flatMap(s=>[s.heading,...s.paragraphs])].join(' ').toLowerCase();
+    return terms.every(t=>text.includes(t));
+  });
+  return `<p role="status" class="digest-source">共 ${matches.length} 篇</p>` + matches.map(a=>`<button class="digest-row" data-read="${h(a.slug)}" type="button"><small>${h(a.category)}　${h(a.sourceIds?.join(' · ') || '研习课程')}</small><strong>${h(a.title)}</strong><span>${h(a.summary)}</span></button>`).join('');
+}
+root.addEventListener('input',e=>{
+  if(e.target.id!=='digest-query' && e.target.id!=='digest-group')return;
+  filterText=root.querySelector('#digest-query').value;
+  selection=root.querySelector('#digest-group').value;
+  root.querySelector('#digest-list').innerHTML=readingRows();
+});
 function today() {
   const unit = current.unitInfo;
   const title = reviewing ? '复习' : '今日练习';
@@ -222,6 +268,7 @@ function downloads() {
         <p>${h(course.summary)}</p>
         <dl class="info-rows">
           <div><dt>课程内容</dt><dd>${course.units.length} 个单元 · ${items.length} 题</dd></div>
+          <div><dt>精读与代码</dt><dd>${course.readings?.length || 0} 篇</dd></div>
           <div><dt>课程版本</dt><dd>${h(course.revision)}</dd></div>
           <div><dt>更新日期</dt><dd>${h(course.updated)}</dd></div>
           ${pack.saved ? `<div><dt>已保存版本</dt><dd>${h(pack.revision)}</dd></div>` : ''}
@@ -290,7 +337,7 @@ function account() {
 }
 
 function render(moveFocus = true) {
-  const panels = { today, downloads, review, account };
+  const panels = { today, reading, downloads, review, account };
   root.innerHTML = header() + panels[view]() + navigation();
   document.title = titles[view] + ' · 量化自学';
   if (moveFocus) {
@@ -405,9 +452,16 @@ root.addEventListener('click', event => {
   const control = event.target.closest('button');
   if (!control) return;
   const { op, view: nextView, question, review: group, start } = control.dataset;
+  if (control.hasAttribute('data-read')) {
+    activeNote=control.dataset.read;
+    view='reading';
+    render();
+    return;
+  }
   if (op === 'install') return window.installStudyApp?.();
   if (op === 'reload') return location.reload();
   if (nextView) {
+    if (nextView === 'reading') activeNote='';
     view = nextView;
     render();
     return;
@@ -472,6 +526,7 @@ async function startPractice() {
     if (entry) current = entry;
     const section = params.get('view');
     if (Object.hasOwn(titles, section)) view = section;
+    if(params.has('read')){ activeNote=params.get('read'); view='reading'; }
     try {
       if (window.studyPack) pack = await window.studyPack.status();
     } catch {

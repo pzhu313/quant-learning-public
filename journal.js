@@ -146,10 +146,16 @@ function renderArticle(article) {
   const layout = element('div', 'journal-layout');
   const side = element('aside', 'journal-aside');
   side.append(link('返回全部笔记', '#'));
+  side.append(link('在 App 中精读', './app.html?read='+encodeURIComponent(article.slug)));
   for(const id of article.sourceIds || []) {
     side.append(link('书库 · ' + id, './library.html?q=' + encodeURIComponent(id)));
   }
   const copy = element('div', 'journal-copy');
+  if(article.scope) {
+    const source = element('div','journal-scope');
+    source.append(element('strong','','本篇范围'),element('p','',article.scope));
+    copy.append(source);
+  }
   for (const section of article.sections) {
     const block = element('section');
     block.append(element('h2', '', section.heading));
@@ -221,7 +227,7 @@ async function openJournal() {
     const data = await response.json();
     articles = data.articles.map(article => ({
       ...article,
-      search: [article.title, article.category, article.summary,
+      search: [article.title, article.category, article.summary, article.scope, ...(article.sourceIds||[]),
         ...article.sections.flatMap(section => [section.heading, ...section.paragraphs])
       ].join(' ').toLowerCase()
     }));
