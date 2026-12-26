@@ -300,6 +300,14 @@ function renderIndex() {
   "美国股票因子风险模型精读",
   "解读 MSCI 的 USE4 产品说明，辨别文档陈述、通用模型和独立教学实验。",
   "r0301 R0301 use 美国股票因子风险模型 MSCI · Barra US Equity Model 协方差校准、优化偏差与特异风险 USE4 · 2013 年 10 月 协方差校准、优化偏差与特异风险"
+ ],
+ [
+  "./fomc.html",
+  "国际金融与研究写作",
+  "Kurov 等 · 2021",
+  "美联储公告前的收益漂移精读",
+  "比较公告前二十四小时与前一交易日开盘两个窗口，复算均值差、检验口径与回归，讨论分期与小样本识别问题。",
+  "r0885 R0885 fomc 美联储公告前的收益漂移 A. Kurov · M. Halova Wolfe · T. Gilbert · Finance Research Letters 40, 101781 事件窗口、记者会分组和不确定性 Kurov 等 · 2021 事件窗口、记者会分组和不确定性"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

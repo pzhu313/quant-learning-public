@@ -504,6 +504,15 @@ const otherReaders=[
   "subtitle": "USE4 · 2013 年 10 月",
   "meta": "协方差校准、优化偏差与特异风险",
   "tags": "R0301 use 美国股票因子风险模型 MSCI · Barra US Equity Model 协方差校准、优化偏差与特异风险 USE4 · 2013 年 10 月"
+ },
+ {
+  "id": "R0885",
+  "url": "./fomc.html",
+  "kind": "国际金融与研究写作",
+  "title": "美联储公告前的收益漂移",
+  "subtitle": "Kurov 等 · 2021",
+  "meta": "事件窗口、记者会分组和不确定性",
+  "tags": "R0885 fomc 美联储公告前的收益漂移 A. Kurov · M. Halova Wolfe · T. Gilbert · Finance Research Letters 40, 101781 事件窗口、记者会分组和不确定性 Kurov 等 · 2021"
  }
 ];
 function volumeLink(b,compact=false){
