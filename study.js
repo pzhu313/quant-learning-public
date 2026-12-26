@@ -306,6 +306,51 @@ const otherReaders=[
   "subtitle": "MIT · 18.100B",
   "meta": "分析 I · 可数基与有限子覆盖",
   "tags": "MIT 18.100B compactness 序列紧 紧致 聚点 可数基 开覆盖 有限子覆盖 度量空间 紧性"
+ },
+ {
+  "id": "R0908",
+  "url": "./compact-sets.html",
+  "kind": "数学分析",
+  "title": "紧集与康托集",
+  "subtitle": "2010 · 作业三",
+  "meta": "直积、有限子覆盖与贝尔纲定理",
+  "tags": "R0908 MIT 18.100B Analysis I compact-sets 直积、有限子覆盖与贝尔纲定理 2010 · 作业三 紧集与康托集"
+ },
+ {
+  "id": "R0920",
+  "url": "./connected.html",
+  "kind": "数学分析",
+  "title": "连通性与收敛子列",
+  "subtitle": "2010 · 作业四",
+  "meta": "可数基、相对拓扑与有理数反例",
+  "tags": "R0920 MIT 18.100B Analysis I connected 可数基、相对拓扑与有理数反例 2010 · 作业四 连通性与收敛子列"
+ },
+ {
+  "id": "R0945",
+  "url": "./metric-four.html",
+  "kind": "数学分析",
+  "title": "度量与紧性习题四",
+  "subtitle": "2006 · 作业四",
+  "meta": "开球、紧性与连通性",
+  "tags": "R0945 MIT 18.100B Analysis I metric-four 开球、紧性与连通性 2006 · 作业四 度量与紧性习题四"
+ },
+ {
+  "id": "R0919",
+  "url": "./metric-solutions.html",
+  "kind": "数学分析",
+  "title": "度量与紧性解法复盘",
+  "subtitle": "2006 · 解答四",
+  "meta": "八道原解逐步复盘与勘误",
+  "tags": "R0919 MIT 18.100B Analysis I metric-solutions 八道原解逐步复盘与勘误 2006 · 解答四 度量与紧性解法复盘"
+ },
+ {
+  "id": "R0931",
+  "url": "./cantor.html",
+  "kind": "数学分析",
+  "title": "康托函数与魔鬼阶梯",
+  "subtitle": "MIT · 专题讲义",
+  "meta": "康托集、区间与阶梯函数",
+  "tags": "R0931 MIT 18.100B Analysis I cantor 康托集、区间与阶梯函数 MIT · 专题讲义 康托函数与魔鬼阶梯"
  }
 ];
 function volumeLink(b,compact=false){

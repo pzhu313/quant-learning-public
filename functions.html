@@ -721,6 +721,12 @@ async function drawSnips(ver,boxes,p){
    control.append(img);control.onclick=()=>{preview(url);$('photo').alt=img.alt};
    control.style.maxWidth=Math.min(100,(z-x)*150)+'%';area.append(control)
   }
+  const extra=p&&extras[chosenPara];
+  if(extra&&ver===renderVersion){
+   const [caption,src]=extra,tag=document.createElement('small'),btn=document.createElement('button'),img=new Image();
+   tag.textContent='题目引用的原页　/　'+caption;tag.style.cssText='padding:8px 12px;color:#755522;font-size:13px';
+   img.src=src;img.alt=caption;btn.onclick=()=>{preview(src);$('photo').alt=caption};btn.appendChild(img);area.append(tag,btn)
+  }
  }catch{area.textContent='这一段暂时无法显示，请检查原页与版本。'}
  finally{area.setAttribute('aria-busy','false')}
 }
@@ -760,7 +766,11 @@ function record(value){
 function inputState(s){
  $('scan').classList.add('empty');$('chooseBook').hidden=false;$('srcStatus').textContent=s||'';
 }
+let extras={};
 function validateEdition(data){
+ for(const [k,v] of Object.entries(data.extra||{})){
+  if(!/^[0-9]+$/.test(k)||+k>=paras.length||!Array.isArray(v)||typeof v[0]!=='string'||!imgOK(v[1]))throw Error('extra')
+ }
  if(data.book!==BOOK.book||data.v!==1||data.images?.length!==BOOK.pages+1||!data.images.slice(1).every(imgOK)||!Array.isArray(data.zh)||data.zh.length!==paras.length||!paras.every((p,k)=>data.labels?.[k]===p.label))throw Error('edition');
  for(const t of data.zh){
   if(typeof t!=='string'||t.length>30000)throw Error('translation');
@@ -769,11 +779,11 @@ function validateEdition(data){
  return data
 }
 async function setReference(file,offset){
- let pdf=null,src=null,zh=[];
+ let pdf=null,src=null,zh=[],supplement={};
  if(file.name.toLowerCase().endsWith('.html')){
   const raw=await file.text(),tag='<script type="application/json" id="localReading">',k=raw.indexOf(tag),j=raw.indexOf('<\/script>',k);
   if(k>=0&&j>k){
-   const obj=validateEdition(JSON.parse(raw.slice(k+tag.length,j)));src=obj.images;zh=obj.zh
+   const obj=validateEdition(JSON.parse(raw.slice(k+tag.length,j)));src=obj.images;zh=obj.zh;supplement=obj.extra||{}
   }else{
    const code='const BOOK=',a=raw.indexOf(code),b=raw.indexOf(';<\/script>',a);
    if(BOOK.book!=='R0589'||a<0||b<0)throw Error('format');
@@ -788,13 +798,13 @@ async function setReference(file,offset){
   offset=pos(offset??(pdf.numPages===BOOK.pages?0:BOOK.offset),0,pdf.numPages-BOOK.pages)
  }else throw Error('format');
  const old=sourcePDF;sourcePDF=pdf;rawRef=file;shift=offset||0;images.length=0;cacheKey=0;
- if(src)for(const s of src)images.push(s);setTranslations(zh);
+ if(src)for(const s of src)images.push(s);extras=supplement;setTranslations(zh);
  if(old)old.destroy().catch(()=>{})
 }
 const restoredRef=(bundled?Promise.resolve().then(()=>{
  const data=validateEdition(JSON.parse(bundled.textContent));rawRef=true;
  for(const img of data.images)images.push(img);
- setTranslations(data.zh);bundled.remove()
+ extras=data.extra||{};setTranslations(data.zh);bundled.remove()
 }):record().then(async v=>{if(v?.file)await setReference(v.file,v.offset)})).catch(()=>{notify('上次的对读版无法载入。请重新选择与本卷匹配的文件。',5000)});
 const renderingPages=new WeakMap();
 async function getPageURL(i){
@@ -850,7 +860,7 @@ listen('manageBook',()=>{
  if(sourcePDF)listen('setShift',async()=>{shift=pos(Math.round(+$('offset').value||1)-1,0,sourcePDF.numPages-BOOK.pages);images.length=0;try{await record({file:rawRef,offset:shift})}catch{notify('页码设置未能持久保存')}closeDialog();scan();duoRefresh()});
  listen('clearRef',()=>ask('移除本机原书？','笔记与高亮会保留。',async()=>{
   try{await record(null)}catch{notify('未能清除本机副本，请在浏览器中检查。');return}
-  ++sequence;sourcePDF?.destroy().catch(()=>{});rawRef=null;sourcePDF=null;images.length=0;$('sheet').removeAttribute('src');setTranslations();duoRefresh();inputState('已移除本机原书。')
+  ++sequence;sourcePDF?.destroy().catch(()=>{});rawRef=null;sourcePDF=null;images.length=0;$('sheet').removeAttribute('src');extras={};setTranslations();duoRefresh();inputState('已移除本机原书。')
  }))
 });
 window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(byId(id)&&cur?.id!==id)go(id)});
