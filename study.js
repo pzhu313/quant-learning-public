@@ -252,17 +252,28 @@ function reading() {
     </div><div id="digest-list">${readingRows()}</div></section>`;
 }
 
+const otherReaders=[
+ {id:'R0590',url:'./functions.html',kind:'数学竞赛',title:'《函数与函数方程》',subtitle:'小蓝本 · 高中卷 2',meta:'7 讲 · 138 道例题 · 110 道习题',tags:'熊斌 小蓝书 映射 单调性 奇偶性 周期性 最值 构造函数 迭代 柯西方程 高中数学奥林匹克小丛书'},
+ {id:'R0037',url:'./agreeing.html',kind:'概率与博弈',title:'分歧与共识',subtitle:'Aumann · 1976',meta:'论文 · 共同知识与贝叶斯更新',tags:'agreeing to disagree robert 奥曼 共同先验 后验概率 贝叶斯 博弈论'}
+];
+function volumeLink(b,compact=false){
+ return `<a href="${b.url}?from=app" class="sets-volume${compact?' is-compact':''}">
+ <svg viewBox="0 0 62 42" aria-hidden="true" fill="none" stroke="currentColor"><path d="${b.id==='R0590'?'M3 25H59M28 2V40M5 8Q28 62 56 5':'M6 21L20 6L42 6L56 21L42 36L20 36ZM20 6L42 36M42 6L20 36M6 21H56'}"/></svg>
+ <span>${compact?'':'<small>'+b.kind+'　/　'+b.subtitle+'</small>'}<strong>${b.title}精读</strong><span>${b.meta}</span></span><b>打开读本</b></a>`
+}
 function readingRows(){
   const terms=filterText.trim().toLowerCase().split(/\s+/);
   const bookMatches=(!selection || selection==='数学竞赛') && terms.every(t=>
     'r0589 数学竞赛 高中数学奥林匹克小丛书 小蓝本 小蓝书 刘诗雄 集合 精读 高亮 图文笔记 元素与集合 集合的运算 有限集元素的数目 集合的分划 子集族 集合的性质 分类原则 极端原理 容斥原理'.includes(t));
+  const extra=otherReaders.filter(b=>(!selection||b.kind===selection)&&terms.every(t=>[b.id,b.kind,b.title,b.subtitle,b.meta,b.tags,'精读 高亮 图文笔记'].join(' ').toLowerCase().includes(t)));
+  const count=extra.length+Number(bookMatches);
   const matches=(course.readings||[]).filter(a=>{
     if(selection && a.category!==selection)return false;
     const text=[a.title,a.category,a.summary,a.scope,...(a.sourceIds||[]),...a.sections.flatMap(s=>[s.heading,...s.paragraphs])].join(' ').toLowerCase();
     return terms.every(t=>text.includes(t));
   });
-  return `<p role="status" class="digest-source">${bookMatches ? '1 本精读 · ' : ''}${matches.length} 篇笔记</p>`
-    + (bookMatches ? setsLink() : '')
+  return `<p role="status" class="digest-source">${count ? count+' 份精读 · ' : ''}${matches.length} 篇笔记</p>`
+    + (bookMatches ? setsLink() : '') + extra.map(b=>volumeLink(b)).join('')
     + matches.map(a=>`<button class="digest-row" data-read="${h(a.slug)}" type="button"><small>${h(a.category)}　${h(a.sourceIds?.join(' · ') || '研习课程')}</small><strong>${h(a.title)}</strong><span>${h(a.summary)}</span></button>`).join('');
 }
 root.addEventListener('input',e=>{
@@ -276,7 +287,7 @@ function today() {
   const title = reviewing ? '复习' : '今日练习';
   const short = `<p class="hero-note">${completed(unit.questions)} / ${unit.questions.length} 题已掌握</p>`;
   return hero(`${title}　/　单元 ${two(course.units.indexOf(unit) + 1)}`, unit.title, short, drawing(current))
-    + (reviewing ? '' : `<div class="sets-strip"><div class="study-inner">${setsLink(true)}</div></div>`)
+    + (reviewing ? '' : `<div class="sets-strip"><div class="study-inner">${setsLink(true)}${otherReaders.map(b=>volumeLink(b,true)).join('')}</div></div>`)
     + `<div class="study-inner split-content">${exercise()}${courseList()}</div>`;
 }
 
@@ -349,9 +360,11 @@ function account() {
           <div><dt>离线课包</dt><dd>${pack.saved ? '已下载' : '未下载'}</dd></div>
         </dl>
         <button type="button" class="primary" data-op="export">导出学习记录</button>
-        <p class="small-print">练习记录与读本笔记分别保存。请在《集合》里点「备份」，导出高亮、图片和笔记。</p>
+        <p class="small-print">练习记录与读本笔记分别保存。请在每份读本里点「备份」，导出高亮、图片和笔记。</p>
         <div class="study-list account-links">
           <a class="study-row" href="./sets.html?from=app">《集合》精读与我的笔记</a>
+          <a class="study-row" href="./functions.html?from=app">《函数与函数方程》精读与我的笔记</a>
+          <a class="study-row" href="./agreeing.html?from=app">分歧与共识 · 论文笔记</a>
           <button type="button" class="study-row" data-view="downloads">管理离线课包</button>
           <a class="study-row" href="./journal.html#validation-reversal">回归预测实验与代码</a>
           <a class="study-row" href="./library.html">研读书库</a>
@@ -564,7 +577,7 @@ async function startPractice() {
     root.innerHTML = header() + `<div class="study-inner load-failure">
       <h1>暂时无法打开课程</h1>
       <p>请联网后重试。首次下载课包后，可离线阅读和练习。</p>
-      ${setsLink(true)}
+      ${setsLink(true)}${otherReaders.map(b=>volumeLink(b,true)).join('')}
       <button class="primary" type="button" data-op="reload">重新加载</button>
       <a href="./#/01">返回网站</a>
     </div>`;

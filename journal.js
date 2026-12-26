@@ -76,6 +76,15 @@ function renderIndex() {
   book.append(bookTitle, element('p', '', '91 道例题与 168 道习题。高亮推导，随题记下思路与草稿图。'),
     element('span', '', '打开精读本'));
   const bookSearch = 'r0589 刘诗雄 数学竞赛 小蓝本高中卷1集合 小蓝书 《集合》九讲精读 图文笔记 高亮 例题 习题 元素与集合 集合的运算 有限集元素的数目 集合的分划 子集族 集合的性质 分类原则 极端原理 容斥原理';
+  const moreBooks=[
+    ['./functions.html','数学竞赛','小蓝本高中卷 2','《函数与函数方程》七讲精读','138 道例题与 110 道习题。核验取值范围、迭代与函数方程的每一步。','r0590 熊斌 小蓝书 最值 映射 构造 柯西方程'],
+    ['./agreeing.html','概率与博弈','Aumann · 1976','分歧与共识','共同先验为什么不够？从信息划分、反例到逐轮更新。','r0037 奥曼 robert agreeing to disagree 论文 共同知识 后验 贝叶斯']
+  ].map(([path,kind,volume,title,description,keyword])=>{
+    const row=link('',path,'journal-book'),titleBox=element('div');
+    titleBox.append(element('small','',kind+' · '+volume),element('h2','',title));
+    row.append(titleBox,element('p','',description),element('span','','打开精读本'));
+    return {row,kind,search:[kind,volume,title,description,keyword,'高亮 图文笔记 精读'].join(' ').toLowerCase()}
+  });
   const tools = element('div', 'journal-tools');
   const filters = element('div', 'journal-filters');
   filters.setAttribute('role', 'group');
@@ -96,8 +105,10 @@ function renderIndex() {
     );
     book.hidden = (filter && filter !== '数学竞赛') || !terms.every(term => bookSearch.includes(term));
     results.replaceChildren();
+    for(const b of moreBooks)b.row.hidden=!!(filter&&filter!==b.kind)||!terms.every(t=>b.search.includes(t));
+    const showing=Number(!book.hidden)+moreBooks.filter(b=>!b.row.hidden).length;
     status.textContent = filter || terms.length
-      ? '找到 ' + (book.hidden ? '' : '1 本精读本 · ') + matches.length + ' 篇笔记' : '';
+      ? '找到 ' + (!showing ? '' : showing+' 份精读 · ') + matches.length + ' 篇笔记' : '';
     for (const article of matches) {
       const row = element('article', 'journal-row');
       const title = element('h2');
@@ -110,7 +121,7 @@ function renderIndex() {
       row.append(metadata(article), body);
       results.append(row);
     }
-    if (!matches.length && book.hidden) {
+    if (!matches.length && !showing) {
       const clear = element('button', 'journal-clear', '清除筛选，查看全部笔记');
       clear.type = 'button';
       clear.addEventListener('click', () => {
@@ -138,7 +149,7 @@ function renderIndex() {
     updateResults();
   });
   tools.append(filters, input);
-  archive.append(book, tools, status, results);
+  archive.append(book, ...moreBooks.map(b=>b.row), tools, status, results);
   journal.append(hero, archive);
   updateResults();
   results.querySelector('[data-return-link]')?.focus({ preventScroll: true });
@@ -155,7 +166,7 @@ function renderArticle(article) {
   const side = element('aside', 'journal-aside');
   side.append(link('返回全部笔记', '#'));
   if (article.category === '数学竞赛' || article.sourceIds?.includes('R0589')) {
-    side.append(link('《集合》九讲精读', './sets.html'));
+    side.append(link('《集合》九讲精读', './sets.html'),link('《函数与函数方程》七讲精读','./functions.html'));
   }
   side.append(link('在 App 中精读', './app.html?read='+encodeURIComponent(article.slug)));
   for(const id of article.sourceIds || []) {

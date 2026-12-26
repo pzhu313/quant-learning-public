@@ -69,3 +69,8 @@ body.v3-mode{background:#12120f;color:#20201c;font-family:"Microsoft YaHei","Pin
   .v3-sets-feature strong{font-size:19px}
   .v3-sets-edition{font-size:12px}
 }
+
+.v3-siblings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:1px;background:#514a3c;margin:-.6rem 0 2rem}
+.v3-siblings a{background:#191b18;color:#fffaf1;padding:1.25rem 1.65rem;text-decoration:none;font:500 1.2rem/1.65 Georgia,"Songti SC",SimSun,serif}
+.v3-siblings small{display:block;color:#dcc599;font:400 .78rem/2.1 system-ui;letter-spacing:.06em}
+.v3-siblings a:is(:focus-visible,:hover){background:#302d23}
