@@ -351,6 +351,42 @@ const otherReaders=[
   "subtitle": "MIT · 专题讲义",
   "meta": "康托集、区间与阶梯函数",
   "tags": "R0931 MIT 18.100B Analysis I cantor 康托集、区间与阶梯函数 MIT · 专题讲义 康托函数与魔鬼阶梯"
+ },
+ {
+  "id": "R0902",
+  "url": "./metric-three.html",
+  "kind": "数学分析",
+  "title": "度量与拓扑习题三",
+  "subtitle": "2006 · 作业三",
+  "meta": "范数、内点、边界与紧集",
+  "tags": "R0902 MIT 18.100B Analysis I metric-three 范数、内点、边界与紧集 2006 · 作业三 度量与拓扑习题三"
+ },
+ {
+  "id": "R0933",
+  "url": "./topology-solutions.html",
+  "kind": "数学分析",
+  "title": "度量与拓扑解法复盘",
+  "subtitle": "2006 · 解答三",
+  "meta": "度量空间中的证明与勘误",
+  "tags": "R0933 MIT 18.100B Analysis I topology-solutions 度量空间中的证明与勘误 2006 · 解答三 度量与拓扑解法复盘"
+ },
+ {
+  "id": "R0903",
+  "url": "./riemann.html",
+  "kind": "数学分析",
+  "title": "黎曼可积与几乎处处连续",
+  "subtitle": "MIT · 专题讲义",
+  "meta": "零测集、振幅与黎曼可积性",
+  "tags": "R0903 MIT 18.100B Analysis I riemann 零测集、振幅与黎曼可积性 MIT · 专题讲义 黎曼可积与几乎处处连续"
+ },
+ {
+  "id": "R0911",
+  "url": "./cauchy.html",
+  "kind": "数学分析",
+  "title": "柯西列与上下极限",
+  "subtitle": "2010 · 作业五",
+  "meta": "有理数、极限下界与有限对称差",
+  "tags": "R0911 MIT 18.100B Analysis I cauchy 有理数、极限下界与有限对称差 2010 · 作业五 柯西列与上下极限"
  }
 ];
 function volumeLink(b,compact=false){
