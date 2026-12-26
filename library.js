@@ -104,6 +104,14 @@ function indexItems(items, articles) {
   "Hypothesis · 2019",
   "对应 PDF 第 1 至 3 页，附独立的 Python 教学实验。",
   "编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds"
+ ],
+ "R0934": [
+  "紧致性与序列紧致性",
+  "./compactness.html",
+  "分析 I · 可数基与有限子覆盖",
+  "MIT · 18.100B",
+  "对应讲义第 1 至 3 页，含引理 3 作业证明与有限网实验。",
+  "MIT 18.100B compactness 序列紧 紧致 聚点 可数基 开覆盖 有限子覆盖 度量空间 紧性"
  ]
 })[item.id];
     const setsBook = !!reader;

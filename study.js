@@ -297,6 +297,15 @@ const otherReaders=[
   "subtitle": "Hypothesis · 2019",
   "meta": "论文 · 生成输入与缩减反例",
   "tags": "编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds"
+ },
+ {
+  "id": "R0934",
+  "url": "./compactness.html",
+  "kind": "数学分析",
+  "title": "紧致性与序列紧致性",
+  "subtitle": "MIT · 18.100B",
+  "meta": "分析 I · 可数基与有限子覆盖",
+  "tags": "MIT 18.100B compactness 序列紧 紧致 聚点 可数基 开覆盖 有限子覆盖 度量空间 紧性"
  }
 ];
 function volumeLink(b,compact=false){

@@ -1,10 +1,10 @@
 // Course downloads are opt-in. Reader files contain no local PDFs or annotations.
-const shell = 'quant-study-shell-20261226-volumes-3';
+const shell = 'quant-study-shell-20261226-parallel-4';
 const files = [
   './app.html', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
 ].map(name => new URL(name, self.location).href);
-const reader = ["./sets.html","./functions.html","./agreeing.html","./hessian.html","./bivariate.html","./hypothesis.html","./sets-pdf.js","./sets-worker.js"]
+const reader = ["./sets.html","./functions.html","./agreeing.html","./hessian.html","./bivariate.html","./hypothesis.html","./compactness.html","./sets-pdf.js","./sets-worker.js"]
   .map(name => new URL(name, self.location).href);
 
 self.addEventListener('install', event => {

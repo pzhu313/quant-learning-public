@@ -116,6 +116,14 @@ function renderIndex() {
   "基于性质的测试精读",
   "排序后看起来有序，为什么仍可能丢掉数据？从性质设计到寻找最小反例。",
   "r0020 编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds 论文 · 生成输入与缩减反例"
+ ],
+ [
+  "./compactness.html",
+  "数学分析",
+  "MIT · 18.100B",
+  "紧致性与序列紧致性精读",
+  "从一张可能不可数的开覆盖出发，逐步选出有限子覆盖。附引理 3 的作业详解。",
+  "r0934 MIT 18.100B compactness 序列紧 紧致 聚点 可数基 开覆盖 有限子覆盖 度量空间 紧性 分析 I · 可数基与有限子覆盖"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
