@@ -1,0 +1,14 @@
+#install-help {
+  width: min(90vw, 28rem);
+  margin: auto;
+  color: #24231d;
+  background: #f3f0e9;
+  padding: 2rem;
+  border: 1px solid #b99a61;
+  max-height: 90dvh;
+  overflow: auto;
+}
+#install-help::backdrop { background: #0a0b09b8; }
+#install-help h2 { font: 400 1.65rem/1.4 Georgia, "Songti SC", SimSun, serif; margin: 0 0 1rem; }
+#install-help p { font: 1rem/1.8 system-ui, sans-serif; margin: 1rem 0; }
+#install-help button { font-size: 1rem; background: #171913; padding: .85rem 1.8rem; color: #fff9ed; border: none; cursor: pointer; }

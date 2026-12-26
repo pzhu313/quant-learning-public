@@ -1,0 +1,237 @@
+const journal = document.getElementById('journal');
+let articles = [];
+let filter = '';
+let query = new URLSearchParams(location.search).get('q') || '';
+let lastRead = '';
+
+// Treat all article text as text, even when the author pasted HTML.
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function link(label, href, className = '') {
+  const node = element('a', className, label);
+  node.href = href;
+  return node;
+}
+
+function allowedLink(href) {
+  if (typeof href !== 'string') return false;
+  if (/^(?:#[a-z0-9-]+|\.\/(?:app\.html|#\/\d{2}))$/.test(href)) return true;
+  try {
+    const url = new URL(href);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function siteHeader() {
+  const header = element('header', 'journal-header');
+  const brand = link('量化自学', './#/01', 'journal-brand');
+  brand.append(element('small', '', 'QUANTITATIVE LEARNING'));
+  const nav = element('nav', 'journal-nav');
+  nav.setAttribute('aria-label', '主导航');
+  const index = link('研读笔记', '#');
+  index.setAttribute('aria-current', 'page');
+  nav.append(index, link('研读书库', './library.html'), link('随身练习', './app.html'));
+  header.append(brand, nav);
+  return header;
+}
+
+function metadata(article) {
+  const line = element('div', 'journal-meta');
+  const date = element('time', '', article.date.replaceAll('-', ' / '));
+  date.dateTime = article.date;
+  line.append(element('span', '', article.category), date);
+  return line;
+}
+
+function siteFooter() {
+  const footer = element('footer', 'journal-footer');
+  footer.append(link('返回量化自学', './#/01'), link('研究实践', './#/35'), link('我的学习', './#/42'));
+  return footer;
+}
+
+function renderIndex() {
+  document.title = '研读笔记 · 量化自学';
+  const hero = element('section', 'journal-hero');
+  const intro = element('div');
+  intro.append(element('h1', '', '研读笔记'), element('p', '', '从一次手算、一个反例，读懂模型背后的假设。'));
+  const photo = element('div', 'journal-photo');
+  const image = element('img');
+  image.src = './assets/derivatives.png';
+  image.alt = '';
+  photo.append(image);
+  hero.append(intro, photo);
+
+  const archive = element('section', 'journal-archive');
+  archive.setAttribute('aria-label', '笔记列表');
+  const tools = element('div', 'journal-tools');
+  const filters = element('div', 'journal-filters');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', '按栏目筛选');
+  const input = element('input', 'journal-search');
+  input.type = 'search';
+  input.placeholder = '搜索标题与正文';
+  input.setAttribute('aria-label', input.placeholder);
+  input.value = query;
+  const results = element('div', 'journal-results');
+  const status = element('p', 'journal-status');
+  status.setAttribute('role', 'status');
+
+  function updateResults() {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = articles.filter(article =>
+      (!filter || article.category === filter) && terms.every(term => article.search.includes(term))
+    );
+    results.replaceChildren();
+    status.textContent = filter || terms.length ? '找到 ' + matches.length + ' 篇笔记' : '';
+    for (const article of matches) {
+      const row = element('article', 'journal-row');
+      const title = element('h2');
+      const entry = link(article.title, '#' + article.slug);
+      entry.addEventListener('click', () => { lastRead = article.slug; });
+      if (lastRead === article.slug) entry.dataset.returnLink = 'true';
+      title.append(entry);
+      const body = element('div');
+      body.append(title, element('p', '', article.summary));
+      row.append(metadata(article), body);
+      results.append(row);
+    }
+    if (!matches.length) {
+      const clear = element('button', 'journal-clear', '清除筛选，查看全部笔记');
+      clear.type = 'button';
+      clear.addEventListener('click', () => {
+        input.value = query = '';
+        filters.firstElementChild.click();
+        input.focus();
+      });
+      results.append(clear);
+    }
+  }
+
+  for (const category of new Set(['', ...articles.map(article => article.category)])) {
+    const button = element('button', '', category || '全部');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(category === filter));
+    button.addEventListener('click', () => {
+      filter = category;
+      for (const option of filters.children) option.setAttribute('aria-pressed', String(option === button));
+      updateResults();
+    });
+    filters.append(button);
+  }
+  input.addEventListener('input', () => {
+    query = input.value;
+    updateResults();
+  });
+  tools.append(filters, input);
+  archive.append(tools, status, results);
+  journal.append(hero, archive);
+  updateResults();
+  results.querySelector('[data-return-link]')?.focus({ preventScroll: true });
+  lastRead = '';
+}
+
+function renderArticle(article) {
+  document.title = article.title + ' · 研读笔记';
+  const reader = element('article', 'journal-reader');
+  const hero = element('header', 'journal-title');
+  const heading = element('h1', '', article.title);
+  hero.append(metadata(article), heading, element('p', '', article.summary));
+  const layout = element('div', 'journal-layout');
+  const side = element('aside', 'journal-aside');
+  side.append(link('返回全部笔记', '#'));
+  for(const id of article.sourceIds || []) {
+    side.append(link('书库 · ' + id, './library.html?q=' + encodeURIComponent(id)));
+  }
+  const copy = element('div', 'journal-copy');
+  for (const section of article.sections) {
+    const block = element('section');
+    block.append(element('h2', '', section.heading));
+    for (const paragraph of section.paragraphs) block.append(element('p', '', paragraph));
+    copy.append(block);
+  }
+  if (article.code) {
+    const lab = element('section', 'journal-lab');
+    lab.append(element('h2', '', '动手验证'));
+    const source = element('details');
+    const code = element('pre', '', article.code);
+    source.append(element('summary', '', '展开 Python 代码'), code);
+    const output = element('details');
+    output.append(element('summary', '', '对照运行结果'), element('pre', '', article.result));
+    const download = element('button', '', '下载 .py 文件');
+    download.type = 'button';
+    download.addEventListener('click', () => {
+      const objectUrl = URL.createObjectURL(new Blob([article.code], {type:'text/plain;charset=utf-8'}));
+      const file = link('下载', objectUrl);
+      file.download = article.slug + '.py';
+      file.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+    });
+    lab.append(element('p', '', '示例使用 Python 3 标准库。下载后在文件所在目录运行下面的命令，试着改动一项输入，观察输出如何变化。'),
+      element('pre', '', 'python ' + article.slug + '.py'), source, output, download);
+    copy.append(lab);
+  }
+  const nav = element('nav', 'journal-related');
+  nav.setAttribute('aria-label', '相关学习内容');
+  for (const resource of article.links || []) {
+    if (resource?.label && allowedLink(resource.href)) nav.append(link(resource.label, resource.href));
+  }
+  if (nav.childElementCount) copy.append(nav);
+  copy.append(link('返回全部笔记', '#', 'journal-return'));
+  layout.append(side, copy);
+  reader.append(hero, layout);
+  journal.append(reader);
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
+function renderNotice(message, reload = false) {
+  const notice = element('section', 'journal-notice');
+  const retry = link(reload ? '重新加载笔记' : '返回全部笔记', reload ? location.href : '#');
+  if (reload) retry.addEventListener('click', event => {
+    event.preventDefault();
+    location.reload();
+  });
+  notice.append(element('h1', '', message), retry);
+  journal.append(notice);
+}
+
+function render() {
+  const slug = location.hash.slice(1);
+  const article = articles.find(item => item.slug === slug);
+  journal.replaceChildren(siteHeader());
+  if (!slug) renderIndex();
+  else if (article) renderArticle(article);
+  else renderNotice('这篇笔记已移到别处。');
+  journal.append(siteFooter());
+  if (slug) window.scrollTo(0, 0);
+  else journal.querySelector('[data-return-link]')?.scrollIntoView({ block: 'nearest' });
+}
+
+async function openJournal() {
+  try {
+    const response = await fetch('./journal.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Journal unavailable');
+    const data = await response.json();
+    articles = data.articles.map(article => ({
+      ...article,
+      search: [article.title, article.category, article.summary,
+        ...article.sections.flatMap(section => [section.heading, ...section.paragraphs])
+      ].join(' ').toLowerCase()
+    }));
+    render();
+    window.addEventListener('hashchange', render);
+  } catch {
+    journal.replaceChildren(siteHeader());
+    renderNotice('暂时无法载入研读笔记。', true);
+    journal.append(siteFooter());
+  }
+}
+
+openJournal();

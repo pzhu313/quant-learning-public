@@ -1,0 +1,491 @@
+const root = document.getElementById('study');
+const storageKey = 'quant-study:practice:v1';
+let pack = { saved: false, bytes: 0 };
+let course, items, archive, progress;
+let view = 'today';
+let current;
+let feedback = null;
+let alternateInput = false;
+let reviewing = false;
+let queue = [];
+let busy = false;
+let transient = false;
+let statusMessage = '';
+const titles = { today: '今日', downloads: '下载', review: '复习', account: '我的' };
+const h = value => String(value ?? '').replace(/[&<>"']/g, key => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[key]);
+const two = n => String(n).padStart(2, '0');
+const pad = number => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(number);
+const size = n => n > 1048576 ? pad(n / 1048576) + ' MB' : n ? pad(n / 1024) + ' KB' : '';
+const getItem = id => items.find(item => item.id === id);
+const bestRecord = item => progress.results[item.id];
+const mastered = item => bestRecord(item)?.correct === true;
+const marked = item => progress.bookmarks.includes(item.id);
+const due = item => bestRecord(item)?.correct === false;
+const completed = questions => questions.filter(mastered).length;
+const countDue = () => items.filter(due).length;
+const questionNumber = item => item.unitInfo.questions.findIndex(q => q.id === item.id) + 1;
+
+function readProgress() {
+  try {
+    archive = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+  } catch {
+    transient = true;
+    archive = {};
+  }
+  const previous = archive[course.revision];
+  progress = previous?.results && Array.isArray(previous.bookmarks) && Array.isArray(previous.attempts)
+    ? previous : { results: {}, bookmarks: [], attempts: [] };
+  archive[course.revision] = progress;
+  current = getItem(progress.currentId) || items.find(item => !mastered(item)) || items[0];
+}
+
+function persist() {
+  progress.currentId = current.id;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(archive));
+    transient = false;
+  } catch {
+    transient = true;
+  }
+  const notice = root.querySelector('.storage-note');
+  if (notice) notice.hidden = !transient;
+}
+
+function networkLabel() {
+  if (!navigator.onLine) return pack.saved ? '离线学习' : '网络已断开';
+  return pack.saved ? '可离线学习' : '在线学习';
+}
+
+function header() {
+  return `<header class="study-head">
+    <div class="study-inner study-bar">
+      <a class="study-brand" href="./#/01" aria-label="量化自学网站首页">量化自学</a>
+      <div class="study-actions">
+        <button type="button" class="study-net" ${items?.length ? 'data-view="downloads"' : 'data-op="reload"'}>${networkLabel()}</button>
+        <button type="button" class="install-app" data-op="install">安装 App</button>
+      </div>
+    </div>
+    <p class="storage-note" role="status" ${transient ? '' : 'hidden'}>设备存储不可用，离开此页前请导出学习记录。</p>
+  </header>`;
+}
+
+function navigation() {
+  const count = countDue();
+  return `<nav class="study-nav" aria-label="学习导航"><div class="study-inner nav-row">${Object.entries(titles).map(([key,title]) => `
+    <button type="button" data-view="${key}" ${view === key ? 'aria-current="page"' : ''}>
+      <i class="tab-icon icon-${key}" aria-hidden="true"></i>
+      <span>${title}${key === 'review' && count ? ' · ' + count : ''}</span>
+    </button>`).join('')}</div></nav>`;
+}
+
+// The projection drawing is part of the exercise. It uses the coordinates in
+// that question, and keeps the answer label hidden until the learner submits.
+function drawing(item) {
+  const vector = item.prompt.match(/[（(]\s*(\d+)\s*[,，]\s*(\d+)\s*[）)]/);
+  if (item.unitInfo.id !== 'U01' || !vector || !/向量/.test(item.prompt)) return '';
+  const x = Number(vector[1]), y = Number(vector[2]);
+  if (x <= 0 || y <= 0) return '';
+  const py = 104 - Math.min(76, 120 * y / x);
+  return `<svg class="study-plot" viewBox="0 0 210 128" role="img" aria-label="从原点出发的向量，终点为 (${x}, ${y})，向横轴引垂线">
+    <path d="M25 12V104H200 M25 104L145 ${py}" fill="none" stroke="#827b67" stroke-width="1"/>
+    <path d="M25 104L145 ${py}" fill="none" stroke="#e4c58f" stroke-width="1.75"/>
+    <path d="M145 104V${py}" fill="none" stroke="#d8c28f" stroke-dasharray="3 4"/>
+    <path d="M135 104v-10h10" stroke="#b89d66" fill="none"/>
+    <path d="M25 104H145" stroke="#ddd4be" stroke-width="1.5"/>
+    <circle cx="145" cy="${py}" r="3.4" fill="#f4d79e"/>
+    <circle cx="145" cy="104" r="3" fill="#e5decd"/>
+    <g fill="#eadfc6" font-size="15" font-family="Georgia,serif">
+      <text x="8" y="119">O</text><text x="154" y="${py + 3}">(${x}, ${y})</text>
+      <text x="140" y="122">H</text><text x="192" y="120">x</text><text x="9" y="18">y</text>
+    </g>
+  </svg>`;
+}
+
+function hero(label, title, body, extra = '') {
+  return `<section class="study-hero"><div class="study-inner study-hero-content">
+    <div><p class="overline">${h(label)}</p><h1 tabindex="-1">${h(title)}</h1>${body}</div>${extra}
+  </div></section>`;
+}
+
+function courseList() {
+  const total = completed(items);
+  return `<section class="course-index">
+    <h2>课程进度</h2><p class="course-name">${h(course.title)}</p>
+    <div class="progress-label"><span>已掌握</span><span>${total} / ${items.length} 题</span></div>
+    <progress max="${items.length}" value="${total}" aria-label="课程完成进度"></progress>
+    <div class="study-list">${course.units.map((unit, index) => {
+      const target = unit.questions.find(q => !mastered(q)) || unit.questions[0];
+      const here = unit.id === current.unitInfo.id && view === 'today';
+      return `<button type="button" data-question="${h(target.id)}" class="study-row unit-row" ${here ? 'aria-current="step"' : ''}>
+        <span class="row-num">${two(index + 1)}</span>
+        <span>${h(unit.title)}</span><small>${completed(unit.questions)} / ${unit.questions.length}</small>
+      </button>`;
+    }).join('')}</div>
+  </section>`;
+}
+
+function radioOptions(q) {
+  return `<div class="answer-choices">${q.options.map((option, i) => {
+    const isPicked = feedback?.index === i;
+    const verdict = feedback && i === q.answer ? 'correct' : isPicked ? 'incorrect' : '';
+    return `<label class="answer-choice ${verdict}">
+      <input type="radio" name="answer" value="${i}" ${isPicked ? 'checked' : ''} ${feedback ? 'disabled' : 'required'}>
+      <span class="letter">${String.fromCharCode(65 + i)}</span>
+      <span>${h(option)}</span>
+      ${verdict ? `<small>${verdict === 'correct' ? '正确' : '你的选择'}</small>` : ''}
+    </label>`;
+  }).join('')}</div>`;
+}
+
+function textAnswer(q) {
+  const coordinate = q.type === 'choice';
+  const unit = q.unit || '';
+  return `<label class="answer-field"><span>${coordinate ? '输入坐标' : '你的答案'}</span>
+    <span class="answer-box"><input name="answer" type="text" autocomplete="off"
+      placeholder="${coordinate ? '例如 (x, y)' : '输入数值'}" maxlength="80"
+      required ${feedback ? 'readonly' : ''} value="${h(feedback?.answer || '')}">${h(unit)}</span>
+  </label>`;
+}
+
+function resultPanel(q) {
+  const title = feedback.correct ? '回答正确' : '再检查一下';
+  const correctAnswer = q.type === 'choice' ? q.options[q.answer] : q.answer + (q.unit || '');
+  return `<div class="answer-result ${feedback.correct ? 'correct' : 'incorrect'}" tabindex="-1" role="status">
+    <h3>${title}</h3>
+    ${feedback.correct ? '' : `<p>参考答案为 ${h(correctAnswer)}。</p>`}
+    <p>${h(q.explanation)}</p>
+    ${q.variant ? `<details class="transfer">
+      <summary>举一反三</summary><p>${h(q.variant.question)}</p>
+      <details><summary>查看变式解法</summary><p>${h(q.variant.solution)}</p></details>
+    </details>` : ''}
+    ${!feedback.correct && q.pitfall ? `<p>${h(q.pitfall)}</p>` : ''}
+    ${!feedback.correct ? '<p class="small-print">本题已加入错题复习，答对后自动移出。</p>' : ''}
+  </div>`;
+}
+
+function exercise() {
+  const q = current;
+  const unit = q.unitInfo;
+  const position = questionNumber(q);
+  const numeric = q.type === 'number';
+  const canType = !numeric && /^[（(]\s*[-+\d.]+\s*[,，]\s*[-+\d.]+\s*[）)]$/.test(q.options[q.answer].trim());
+  const last = reviewing ? queue.length <= 1 : items.indexOf(q) === items.length - 1;
+  return `<div class="practice-area">
+    <div class="question-toolbar">
+      <span>${reviewing ? '复习练习' : '单元练习'}　${position} / ${unit.questions.length}</span>
+      <button type="button" data-op="bookmark" class="mark-question" aria-pressed="${marked(q)}">${marked(q) ? '已收藏' : '收藏本题'}</button>
+    </div>
+    <form id="study-answer">
+      <fieldset><legend>${h(q.prompt)}</legend>
+      ${numeric || alternateInput ? textAnswer(q) : radioOptions(q)}
+      </fieldset>
+      ${!feedback && canType ? `<button class="text-control" type="button" data-op="change-input">${alternateInput ? '改用选项作答' : '手动输入坐标'}</button>` : ''}
+      <div id="answer-error" role="alert"></div>
+      ${feedback ? resultPanel(q) : ''}
+      <div class="action-pair">${feedback ? `
+        <button type="button" class="${feedback.correct ? 'secondary' : 'primary'}" data-op="retry">重新作答</button>
+        <button type="button" class="${feedback.correct ? 'primary' : 'secondary'}" data-op="next">${last ? (reviewing ? '查看复习' : '查看进度') : '下一题'}</button>`
+        : '<button class="primary" type="submit">提交答案</button>'}
+      </div>
+    </form>
+    <details class="study-lesson">
+      <summary>阅读本节讲义</summary><div>${h(unit.lesson)}</div>
+    </details>
+    <div class="lesson-steps" aria-label="本单元练习">${unit.questions.map((other, i) =>
+      `<button type="button" data-question="${h(other.id)}" ${other.id === q.id ? 'aria-current="step"' : ''}>
+        第 ${i + 1} 题${mastered(other) ? ' ✓' : due(other) ? ' · 待复习' : ''}
+      </button>`
+    ).join('')}</div>
+  </div>`;
+}
+
+function today() {
+  const unit = current.unitInfo;
+  const title = reviewing ? '复习' : '今日练习';
+  const short = `<p class="hero-note">${completed(unit.questions)} / ${unit.questions.length} 题已掌握</p>`;
+  return hero(`${title}　/　单元 ${two(course.units.indexOf(unit) + 1)}`, unit.title, short, drawing(current))
+    + `<div class="study-inner split-content">${exercise()}${courseList()}</div>`;
+}
+
+function downloads() {
+  const updateAvailable = pack.saved && pack.revision !== course.revision;
+  const downloaded = pack.saved && !updateAvailable;
+  const displaySize = size(pack.bytes || course.bytes);
+  const subtitle = !pack.saved ? '下载后，即使断开网络也能阅读讲义、答题和复习。'
+    : updateAvailable ? '已有新版课程，更新后可离线阅读新内容。' : '已保存讲义和练习，可随时离线学习。';
+  return hero('离线课程', '我的下载', `<p class="hero-note">${subtitle}</p>`) + `
+    <div class="study-inner split-content">
+      <section class="page-section">
+        <h2>${h(course.title)}</h2>
+        <p>${h(course.summary)}</p>
+        <dl class="info-rows">
+          <div><dt>课程内容</dt><dd>${course.units.length} 个单元 · ${items.length} 题</dd></div>
+          <div><dt>课程版本</dt><dd>${h(course.revision)}</dd></div>
+          <div><dt>更新日期</dt><dd>${h(course.updated)}</dd></div>
+          ${pack.saved ? `<div><dt>已保存版本</dt><dd>${h(pack.revision)}</dd></div>` : ''}
+          ${displaySize ? `<div><dt>${pack.saved ? '本机课包' : '课程数据'}大小</dt><dd>${displaySize}</dd></div>` : ''}
+        </dl>
+        <div class="action-pair">
+          ${downloaded ? '<button type="button" class="primary" data-view="today">继续学习</button>' :
+            `<button type="button" class="primary" data-op="save-pack" ${busy ? 'disabled' : ''}>${busy ? '正在下载…' : updateAvailable ? '更新课包' : '下载离线课包'}</button>`}
+          ${pack.saved ? `<button type="button" class="secondary" data-op="remove-pack" ${busy ? 'disabled' : ''}>移除课包</button>` : ''}
+        </div>
+        <p role="status" class="download-status">${h(statusMessage)}</p>
+        ${pack.saved ? '<p class="small-print">移除课包后，答题和收藏记录仍保存在本机。</p>' : ''}
+      </section>${courseList()}
+    </div>`;
+}
+
+function reviewGroup(title, questions, empty, group) {
+  return `<section class="page-section">
+    <h2>${title}</h2>${questions.length ? `
+      <div class="study-list">${questions.map(q => `
+        <button type="button" class="study-row review-item" data-review="${group}" data-start="${h(q.id)}">
+          <small>${h(q.unitInfo.title)} · 第 ${questionNumber(q)} 题</small><span>${h(q.prompt)}</span>
+        </button>`).join('')}
+      </div>` : `<p>${empty}</p>`}
+  </section>`;
+}
+
+function review() {
+  const wrong = items.filter(due);
+  const stars = items.filter(marked);
+  const start = wrong.length ? 'wrong' : stars.length ? 'marked' : '';
+  return hero('我的复习', `${wrong.length} 道错题待复习`, `<p class="hero-note">已收藏 ${stars.length} 题</p>`)
+    + `<div class="study-inner">
+        <div class="review-action">${start ? `<button type="button" class="primary" data-review="${start}">${wrong.length ? '开始错题复习' : '复习收藏题'}</button>` :
+          '<button type="button" class="primary" data-view="today">继续练习</button>'}</div>
+        <div class="review-grid">
+          ${reviewGroup('错题', wrong, '答错的题会自动出现在这里，答对后移出。', 'wrong')}
+          ${reviewGroup('收藏', stars, '练习时点「收藏本题」，就能随时回来复习。', 'marked')}
+        </div>
+      </div>`;
+}
+
+function account() {
+  return hero('我的学习', `已掌握 ${completed(items)} / ${items.length} 题`,
+    `<p class="hero-note">${countDue()} 道错题待复习</p>`) + `
+    <div class="study-inner split-content">
+      <section class="page-section">
+        <h2>学习记录</h2>
+        <p>本机保留每次作答、解析和收藏。导出一份记录，即可离开应用继续查阅。</p>
+        <dl class="info-rows">
+          <div><dt>作答次数</dt><dd>${progress.attempts.length} 次</dd></div>
+          <div><dt>已收藏</dt><dd>${items.filter(marked).length} 题</dd></div>
+          <div><dt>离线课包</dt><dd>${pack.saved ? '已下载' : '未下载'}</dd></div>
+        </dl>
+        <button type="button" class="primary" data-op="export">导出学习记录</button>
+        <div class="study-list account-links">
+          <button type="button" class="study-row" data-view="downloads">管理离线课包</button>
+          <a class="study-row" href="./journal.html#validation-reversal">回归预测实验与代码</a>
+          <a class="study-row" href="./library.html">研读书库</a>
+          <a class="study-row" href="./#/01">打开网站</a>
+          <button type="button" class="study-row install-app" data-op="install">安装 App</button>
+        </div>
+        <p class="small-print">记录仅保存在当前设备的浏览器或已安装的应用中。清除网站数据前，请先导出记录。</p>
+      </section>${courseList()}
+    </div>`;
+}
+
+function render(moveFocus = true) {
+  const panels = { today, downloads, review, account };
+  root.innerHTML = header() + panels[view]() + navigation();
+  document.title = titles[view] + ' · 量化自学';
+  if (moveFocus) {
+    root.querySelector('h1')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+function choose(item, startReview = false) {
+  if (!item) return;
+  reviewing = startReview;
+  view = 'today';
+  current = item;
+  feedback = null;
+  alternateInput = false;
+  persist();
+  render();
+}
+
+function updateExercise(focusSelector) {
+  const opened = root.querySelector('.study-lesson')?.open;
+  root.querySelector('.practice-area').outerHTML = exercise();
+  root.querySelector('.study-lesson').open = !!opened;
+  const focus = root.querySelector(focusSelector);
+  focus?.focus({ preventScroll: true });
+  focus?.scrollIntoView({ block: 'nearest' });
+}
+
+function parseCoordinate(value) {
+  const match = value.normalize('NFKC').match(/^\s*\(?\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*\)?\s*$/);
+  return match ? [Number(match[1]), Number(match[2])].join(',') : '';
+}
+
+function checkAnswer(raw) {
+  const q = current;
+  const answer = raw.trim().normalize('NFKC').replace(/−/g, '-');
+  if (q.type === 'choice' && !alternateInput) {
+    const index = Number(answer);
+    return { answer: q.options[index], correct: index === q.answer, index };
+  }
+  if (q.type === 'choice') {
+    const value = parseCoordinate(answer);
+    if (!value) throw new Error('请用逗号分隔横、纵坐标。');
+    return { answer, correct: value === parseCoordinate(q.options[q.answer]) };
+  }
+  const value = q.unit === '%' ? answer.replace(/%$/, '').trim() : answer;
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value) || !Number.isFinite(Number(value))) {
+    throw new Error('请填写有效数值，可输入小数或负数。');
+  }
+  return { answer, correct: Math.abs(Number(value) - q.answer) <= (q.tolerance || 0) + 1e-12 };
+}
+
+root.addEventListener('submit', event => {
+  if (!event.target.matches('#study-answer')) return;
+  event.preventDefault();
+  if (feedback) return;
+  try {
+    feedback = checkAnswer(String(new FormData(event.target).get('answer') || ''));
+  } catch (error) {
+    root.querySelector('#answer-error').textContent = error.message;
+    return;
+  }
+  const record = {
+    qid: current.id, prompt: current.prompt, answer: feedback.answer, correct: feedback.correct,
+    explanation: current.explanation, at: new Date().toISOString()
+  };
+  progress.results[current.id] = record;
+  progress.attempts.push(record);
+  persist();
+  render(false);
+  const result = root.querySelector('.answer-result');
+  result.focus({ preventScroll: true });
+  result.scrollIntoView({ block: 'nearest' });
+});
+
+function exportRecord() {
+  const output = { title: course.title, revision: course.revision, exportedAt: new Date().toISOString(), versions: archive };
+  const data = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
+  const file = document.createElement('a');
+  file.href = URL.createObjectURL(data);
+  file.download = '量化自学-练习记录-' + output.exportedAt.slice(0, 10) + '.json';
+  document.body.append(file);
+  file.click();
+  file.remove();
+  setTimeout(() => URL.revokeObjectURL(file.href), 30000);
+}
+
+async function managePack(remove) {
+  if (busy) return;
+  busy = true;
+  statusMessage = remove ? '正在移除课包…' : '正在保存讲义和练习…';
+  render(false);
+  try {
+    if (!window.studyPack) throw new Error('当前浏览器暂时无法离线保存，请换用系统浏览器。');
+    if (remove) {
+      await window.studyPack.remove();
+      pack = await window.studyPack.status();
+      statusMessage = '课包已移除。';
+    } else {
+      pack = await window.studyPack.save();
+      statusMessage = '课包已下载，可以离线学习。';
+    }
+  } catch (error) {
+    statusMessage = error.message || '操作未完成，请联网后重试。';
+  } finally {
+    busy = false;
+    if (view === 'downloads') render(false);
+  }
+}
+
+root.addEventListener('click', event => {
+  const control = event.target.closest('button');
+  if (!control) return;
+  const { op, view: nextView, question, review: group, start } = control.dataset;
+  if (op === 'install') return window.installStudyApp?.();
+  if (op === 'reload') return location.reload();
+  if (nextView) {
+    view = nextView;
+    render();
+    return;
+  }
+  if (question) return choose(getItem(question));
+  if (group) {
+    const questions = items.filter(group === 'wrong' ? due : marked);
+    const index = Math.max(0, questions.findIndex(q => q.id === start));
+    queue = questions.slice(index).concat(questions.slice(0, index));
+    return choose(queue[0], true);
+  }
+  switch (op) {
+    case 'bookmark':
+      progress.bookmarks = marked(current) ? progress.bookmarks.filter(id => id !== current.id)
+        : [...progress.bookmarks, current.id];
+      persist();
+      control.setAttribute('aria-pressed', String(marked(current)));
+      control.textContent = marked(current) ? '已收藏' : '收藏本题';
+      break;
+    case 'retry':
+      feedback = null;
+      updateExercise('input[name="answer"]');
+      break;
+    case 'change-input':
+      alternateInput = !alternateInput;
+      updateExercise('input[name="answer"]');
+      break;
+    case 'next': {
+      if (reviewing) queue.shift();
+      const next = reviewing ? queue[0] : items[items.indexOf(current) + 1];
+      if (next) return choose(next, reviewing);
+      view = reviewing ? 'review' : 'account';
+      reviewing = false;
+      feedback = null;
+      current = items.find(item => !mastered(item)) || items[0];
+      alternateInput = false;
+      persist();
+      render();
+      break;
+    }
+    case 'save-pack': return managePack(false);
+    case 'remove-pack': return managePack(true);
+    case 'export': exportRecord(); break;
+  }
+});
+
+function updateConnection() {
+  const label = root.querySelector('.study-net');
+  if (label) label.textContent = networkLabel();
+}
+window.addEventListener('online', updateConnection);
+window.addEventListener('offline', updateConnection);
+
+async function startPractice() {
+  try {
+    course = await window.studyPack.read();
+    course.bytes ||= new Blob([JSON.stringify(course)]).size;
+    items = course.units.flatMap(unit => unit.questions.map(q => ({ ...q, unitInfo: unit })));
+    readProgress();
+    const params = new URLSearchParams(location.search);
+    const entry = getItem(params.get('q')) || items.find(item => item.unitInfo.id === params.get('unit'));
+    if (entry) current = entry;
+    const section = params.get('view');
+    if (Object.hasOwn(titles, section)) view = section;
+    try {
+      if (window.studyPack) pack = await window.studyPack.status();
+    } catch {
+      statusMessage = '暂时无法检查本机课包，请重新打开应用。';
+    }
+    render(false);
+  } catch {
+    root.innerHTML = header() + `<div class="study-inner load-failure">
+      <h1>暂时无法打开课程</h1>
+      <p>请联网后重试。首次下载课包后，可离线阅读和练习。</p>
+      <button class="primary" type="button" data-op="reload">重新加载</button>
+      <a href="./#/01">返回网站</a>
+    </div>`;
+  }
+}
+
+startPractice();

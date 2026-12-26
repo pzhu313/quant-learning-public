@@ -1,0 +1,10 @@
+export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const R=(x,y,w,h,tone,html,className='')=>({x,y,w,h,tone,html,className});
+export const link=(id,label,className='text-link')=>`<a class="${esc(className)}" href="#/${esc(String(id).padStart(2,'0'))}">${String(label).replace(/\s*[↗→]\s*$/,'')} <span aria-hidden="true">↗</span></a>`;
+export const button=(label,action,param='',className='gold-button')=>`<button type="button" class="${esc(className)}" data-action="${esc(action)}" data-param="${esc(typeof param==='string'?param:JSON.stringify(param))}">${label}</button>`;
+export const tabs=(labels,group,selected=0)=>`<div class="tabs" role="tablist" aria-label="${esc(group)}">${labels.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===selected}" data-action="tab" data-group="${esc(group)}" data-index="${i}">${esc(x)}</button>`).join('')}</div>`;
+export const widget=(type,options={})=>`<div class="widget${options.compact?' compact-widget':''}" data-widget="${esc(type)}" data-options="${esc(JSON.stringify(options))}"${options.height?` style="--chart-height:${Number(options.height)}px"`:''}></div>`;
+export const section=(title,body)=>`<section><h2>${title}</h2>${body}</section>`;
+export const note=t=>`<aside class="callout">${t}</aside>`;
+export const source=(t='来源待核对 · 示例')=>`<div class="source-line"><span>▤ ${t}</span>${button('查看资料','source',t,'text-button')}</div>`;
+export const formula=t=>`<div class="formula">${t}</div>`;

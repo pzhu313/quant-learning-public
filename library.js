@@ -1,0 +1,265 @@
+const byId = id => document.getElementById('lib-' + id);
+const form = byId('form');
+const query = byId('query');
+const topic = byId('topic');
+const kind = byId('kind');
+const notes = byId('notes');
+const status = byId('status');
+const results = byId('results');
+const pages = byId('pages');
+const shortcuts = byId('shortcuts');
+const params = new URLSearchParams(location.search);
+const pageSize = 12;
+const courseNames = {
+  '05': '数学专题总览', '06': '数学竞赛专题', '07': '数学分析专题',
+  '08': '线性代数与代数进阶', '09': '最优化与数值计算', '11': '分析进阶',
+  '12': '概率论', '14': '回归与计量', '17': 'Python 与程序设计',
+  '22': '机器学习基础与经典模型', '26': '金融市场与交易机制', '27': '会计与公司金融',
+  '28': '资产定价', '29': '投资组合与风险', '30': '衍生品与期货期权',
+  '31': '固定收益', '32': '信用', '35': '研究实践', '36': '市场有据',
+};
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function link(label, href, className = '') {
+  const a = element('a', className, label);
+  a.href = href;
+  return a;
+}
+
+function button(text, className, action) {
+  const node = element('button', className, text);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function normalize(text) {
+  return text.normalize('NFKC').toLowerCase().replace(/[\s\u00ad]+/gu, ' ').trim();
+}
+
+function indexItems(items, articles) {
+  const bySource = new Map();
+  for (const article of articles) {
+    if (!article.title || !/^[a-z0-9-]+$/i.test(article.slug)) continue;
+    for (const id of new Set(article.sourceIds || [])) {
+      if (!bySource.has(id)) bySource.set(id, []);
+      bySource.get(id).push(article);
+    }
+  }
+  return items.map(item => {
+    const concepts = (item.concepts || []).filter(([term, page]) =>
+      term && Number.isInteger(page) && page > 0 && (!item.pages || page <= item.pages)
+    );
+    const search = normalize([item.id, item.title, item.topic, item.kind,
+      ...concepts.map(([term]) => term)].join(' '));
+    return { ...item, concepts, search, articles: bySource.get(item.id) || [] };
+  });
+}
+
+function matches(item, terms, subject, type, notesOnly) {
+  return (!subject || item.topic === subject) && (!type || item.kind === type)
+    && (!notesOnly || item.articles.length > 0)
+    && terms.every(term => item.search.includes(term));
+}
+
+function showDetail(item, panel) {
+  const locations = element('div', 'lib-locations');
+  if (item.concepts.length) {
+    locations.append(element('h4', '', '关键词定位 · 程序匹配'));
+    const terms = element('dl', 'lib-terms');
+    for (const [term, page] of item.concepts) {
+      const pair = element('div');
+      pair.append(element('dt', '', term), element('dd', '', '第 ' + page + ' 页'));
+      terms.append(pair);
+    }
+    locations.append(terms, element('p', '', '从 PDF 第 1 页开始计数，可能与印刷页码不同。请对照原文核实词义。'));
+  } else {
+    locations.append(element('h4', '', '资料说明'), element('p', '', item.kind === '图页'
+      ? '单独收录的图页，图页编号与原书页码可能不同。'
+      : '暂未提取到可定位的关键词，书名与版本请以原资料为准。'));
+  }
+  const related = element('div', 'lib-related');
+  if (item.articles.length) {
+    related.append(element('h4', '', '研读笔记'));
+    for (const article of item.articles) {
+      related.append(link(article.title, './journal.html#' + article.slug));
+    }
+  }
+  if (/^\d{2}$/.test(item.route)) {
+    related.append(element('h4', '', '相关课程'),
+      link((courseNames[item.route] || item.topic), './#/' + item.route));
+  }
+  panel.append(locations, related);
+}
+
+function renderRow(item, terms) {
+  const row = element('article', 'lib-row');
+  const meta = element('div', 'lib-meta');
+  meta.append(element('span', 'lib-id', item.id), element('span', '', item.topic));
+  const body = element('div', 'lib-body');
+  body.append(element('h3', '', item.title));
+  const info = element('p', 'lib-info');
+  const count = (item.pages ? ' · ' + item.pages + ' 页' : '') + (item.visual && item.pages ? ' · 含扫描页' : '');
+  info.append(element('span', '', item.kind + count));
+  if (item.concepts.length) {
+    const words = element('span', 'lib-words');
+    for (const [term] of item.concepts) {
+      const found = terms.some(word => normalize(term).includes(word));
+      words.append(element(found ? 'mark' : 'span', '', term));
+    }
+    info.append(words);
+  }
+  body.append(info);
+  const controls = element('div', 'lib-controls');
+  if (item.articles.length) {
+    const article = item.articles[0];
+    const read = link('有解读', './journal.html#' + article.slug, 'lib-read');
+    read.setAttribute('aria-label', '有解读，阅读《' + article.title + '》');
+    controls.append(read);
+  }
+  const panel = element('div', 'lib-detail');
+  panel.id = 'detail-' + item.id;
+  panel.hidden = true;
+  const toggle = button('展开详情', 'lib-toggle', () => {
+    if (!panel.childElementCount) showDetail(item, panel);
+    panel.hidden = !panel.hidden;
+    toggle.textContent = panel.hidden ? '展开详情' : '收起详情';
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  toggle.setAttribute('aria-controls', panel.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-describedby', 'title-' + item.id);
+  body.firstElementChild.id = 'title-' + item.id;
+  controls.append(toggle);
+  row.append(meta, body, controls, panel);
+  return row;
+}
+
+function setOptions(select, values, initial) {
+  for (const label of [...new Set(values)].sort((a, b) => a.localeCompare(b, 'zh-CN'))) {
+    select.append(new Option(label, label));
+  }
+  if (initial && values.includes(initial)) select.value = initial;
+  select.disabled = false;
+}
+
+// Keep filters in the URL so an article's Back link restores its library view.
+function syncLocation(page) {
+  const url = new URL(location.href);
+  const filters = {
+    q: query.value.trim(), topic: topic.value, kind: kind.value,
+    notes: notes.checked ? '1' : '', page: page > 1 ? String(page) : '',
+  };
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
+
+function focusResults() {
+  status.focus({ preventScroll: true });
+  status.scrollIntoView({ block: 'start' });
+}
+
+function renderPagination(page, total, navigate) {
+  pages.replaceChildren();
+  shortcuts.replaceChildren();
+  if (total < 2) return;
+  for (const container of [shortcuts, pages]) {
+    const previous = button('上一页', '', () => navigate(page - 1));
+    const next = button('下一页', '', () => navigate(page + 1));
+    previous.disabled = page === 1;
+    next.disabled = page === total;
+    container.append(previous);
+    if (container === pages) {
+      const picker = element('select', 'lib-picker');
+      picker.setAttribute('aria-label', '选择结果页码');
+      for (let i = 1; i <= total; i++) picker.append(new Option(i + ' / ' + total, i));
+      picker.value = String(page);
+      picker.addEventListener('change', () => navigate(Number(picker.value)));
+      container.append(picker);
+    }
+    container.append(next);
+  }
+}
+
+function openLibrary(items, articles) {
+  const records = indexItems(items, articles || []);
+  byId('total').textContent = records.length.toLocaleString('zh-CN');
+  byId('subjects').textContent = new Set(records.map(item => item.topic)).size;
+  if (articles) {
+    byId('noted').textContent = records.filter(item => item.articles.length).length;
+    notes.disabled = false;
+    notes.checked = params.get('notes') === '1';
+  } else {
+    const warning = byId('warning');
+    warning.hidden = false;
+    warning.append('笔记暂时无法载入，解读数量和入口尚不可用。', link('重新加载', location.href));
+  }
+  setOptions(topic, records.map(item => item.topic), params.get('topic'));
+  setOptions(kind, records.map(item => item.kind), params.get('kind'));
+
+  function reset() {
+    query.value = topic.value = kind.value = '';
+    notes.checked = false;
+    render();
+    query.focus();
+  }
+
+  function render(requestedPage = 1) {
+    const terms = normalize(query.value).split(' ').filter(Boolean);
+    const filtered = records.filter(item => matches(item, terms, topic.value, kind.value, notes.checked));
+    const total = Math.ceil(filtered.length / pageSize);
+    const page = Math.max(1, Math.min(total, Math.floor(requestedPage) || 1));
+    const start = (page - 1) * pageSize;
+    const count = filtered.length;
+    status.textContent = '找到 ' + count + ' 条' + (total > 1 ? ' · 第 ' + page + ' / ' + total + ' 页' : '');
+    const visible = filtered.slice(start, start + pageSize).map(item => renderRow(item, terms));
+    results.replaceChildren(...visible);
+    if (!count) {
+      const empty = element('div', 'lib-empty');
+      empty.append(element('h3', '', '没有匹配的资料'),
+        element('p', '', '试试更短的标题，或减少筛选条件。多个词用空格分隔，需同时匹配。'),
+        button('查看全部资料', 'lib-action', reset));
+      results.append(empty);
+    }
+    renderPagination(page, total, target => {
+      render(target);
+      focusResults();
+    });
+    syncLocation(page);
+  }
+
+  query.addEventListener('input', event => { if (!event.isComposing) render(); });
+  query.addEventListener('compositionend', () => render());
+  for (const filter of [topic, kind, notes]) filter.addEventListener('change', () => render());
+  byId('reset').addEventListener('click', reset);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    render();
+    focusResults();
+  });
+  render(Number(params.get('page')));
+}
+
+async function loadData(path) {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) throw new Error('Unavailable');
+  return response.json();
+}
+
+query.value = (params.get('q') || '').slice(0, 160);
+Promise.all([
+  loadData('./library.json'),
+  loadData('./journal.json').then(data => Array.isArray(data.articles) ? data.articles : null).catch(() => null),
+]).then(([items, articles]) => openLibrary(items, articles)).catch(() => {
+  status.textContent = '索引暂时无法载入';
+  results.replaceChildren(link('重新加载书库', location.href, 'lib-action'));
+});

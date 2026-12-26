@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="按标题、关键词或编号查找量化自学的书籍、论文和讲义，查看对应课程、关键词页码与研读笔记。">
+  <title>研读书库 · 量化自学</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./journal.css">
+  <link rel="stylesheet" href="./library.css">
+  <script type="module" src="./library.js"></script>
+</head>
+<body>
+  <header class="journal-header">
+    <a class="journal-brand" href="./#/01">量化自学<small>QUANTITATIVE LEARNING</small></a>
+    <nav class="journal-nav" aria-label="主导航">
+      <a href="./library.html" aria-current="page">研读书库</a>
+      <a href="./journal.html">研读笔记</a>
+      <a href="./#/02">学习中心</a>
+      <a href="./app.html">随身练习</a>
+    </nav>
+  </header>
+  <main>
+    <section class="lib-hero" aria-labelledby="lib-title">
+      <div class="lib-photo" aria-hidden="true">
+        <img src="./assets/library.png" alt="" decoding="async">
+      </div>
+      <div class="lib-intro">
+        <p class="lib-overline" lang="en">Research Library</p>
+        <h1 id="lib-title">研读书库</h1>
+        <p class="lib-deck">查找原著与论文，沿着一个概念回到书页。</p>
+        <dl class="lib-stats">
+          <div><dt>索引条目</dt><dd id="lib-total">—</dd></div>
+          <div><dt>涉及领域</dt><dd id="lib-subjects">—</dd></div>
+          <div><dt>有解读的条目</dt><dd id="lib-noted">—</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="lib-archive" aria-label="资料检索">
+      <form id="lib-form" role="search">
+        <div class="lib-search">
+          <input type="search" id="lib-query" name="q" aria-label="搜索资料标题、关键词或编号"
+            placeholder="搜索标题、关键词或编号" maxlength="160" autocomplete="off" enterkeyhint="search">
+          <button type="submit" aria-label="搜索并查看结果">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/>
+            </svg><span>搜索</span>
+          </button>
+        </div>
+        <div class="lib-filters">
+          <select id="lib-topic" name="topic" aria-label="按领域筛选" disabled><option value="">全部领域</option></select>
+          <select id="lib-kind" name="kind" aria-label="按类型筛选" disabled><option value="">全部类型</option></select>
+          <label class="lib-only"><input type="checkbox" id="lib-notes" name="notes" value="1" disabled>只看有解读</label>
+          <button type="button" id="lib-reset" class="lib-action">重置筛选</button>
+        </div>
+      </form>
+      <p id="lib-warning" role="alert" hidden></p>
+      <div class="lib-guide">
+        <p>索引含图页和版本待核的资料，关键词与页码由程序匹配。仅「有解读」的条目关联已发布的笔记。</p>
+        <details>
+          <summary>页码说明</summary>
+          <p>程序在可提取的文字中查找关键词，标出该词出现较多的一页。页码从 PDF 第一页起算，可能与书内印刷页码不同。词义和位置请对照原文核实。没有标注的资料也可能涉及该词。</p>
+        </details>
+      </div>
+      <div class="lib-summary">
+        <h2 id="lib-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">正在载入索引…</h2>
+        <nav id="lib-shortcuts" aria-label="快速翻页"></nav>
+      </div>
+      <div id="lib-results"></div>
+      <nav id="lib-pages" aria-label="检索结果分页"></nav>
+      <noscript>请启用 JavaScript 后搜索书库，或<a href="./#/02">返回学习中心</a>。</noscript>
+    </section>
+  </main>
+  <footer class="journal-footer">
+    <a href="./#/01">返回量化自学</a><a href="./journal.html">研读笔记</a><a href="./app.html">随身练习</a>
+  </footer>
+</body>
+</html>
