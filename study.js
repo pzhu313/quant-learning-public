@@ -414,6 +414,33 @@ const otherReaders=[
   "subtitle": "2010 · 作业七",
   "meta": "离散空间、无理缺口与一致尾估计",
   "tags": "R0941 MIT 18.100B Analysis I continuous 离散空间、无理缺口与一致尾估计 2010 · 作业七 连续性与复指数"
+ },
+ {
+  "id": "R0906",
+  "url": "./series.html",
+  "kind": "数学分析",
+  "title": "无穷级数与不动点",
+  "subtitle": "2010 · 作业六",
+  "meta": "极限比较、平方可和、幂级数与压缩映射",
+  "tags": "R0906 MIT 18.100B Analysis I series 极限比较、平方可和、幂级数与压缩映射 2010 · 作业六 无穷级数与不动点"
+ },
+ {
+  "id": "R0914",
+  "url": "./uniform.html",
+  "kind": "数学分析",
+  "title": "一致连续与单侧极限",
+  "subtitle": "2010 · 作业八",
+  "meta": "稠密集、单侧极限和一致连续",
+  "tags": "R0914 MIT 18.100B Analysis I uniform 稠密集、单侧极限和一致连续 2010 · 作业八 一致连续与单侧极限"
+ },
+ {
+  "id": "R0928",
+  "url": "./taylor.html",
+  "kind": "数学分析",
+  "title": "导数与泰勒估计",
+  "subtitle": "2010 · 作业九",
+  "meta": "幂次条件、中值定理与余项估计",
+  "tags": "R0928 MIT 18.100B Analysis I taylor 幂次条件、中值定理与余项估计 2010 · 作业九 导数与泰勒估计"
  }
 ];
 function volumeLink(b,compact=false){

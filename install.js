@@ -58,6 +58,10 @@
   window.studyPack = {
     status,
     async read() {
+      if (navigator.onLine === false) {
+        const downloaded = await cachedPack();
+        if (downloaded) return downloaded;
+      }
       try {
         return await fetchPack();
       } catch (error) {

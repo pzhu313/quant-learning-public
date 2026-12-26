@@ -1,10 +1,10 @@
 // Course downloads are opt-in. Reader files contain no local PDFs or annotations.
-const shell = 'quant-study-shell-20261226-analysis-7';
+const shell = 'quant-study-shell-20261226-analysis-8';
 const files = [
   './app.html', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
 ].map(name => new URL(name, self.location).href);
-const reader = ["./sets.html","./functions.html","./agreeing.html","./hessian.html","./bivariate.html","./hypothesis.html","./compactness.html","./compact-sets.html","./connected.html","./metric-four.html","./metric-solutions.html","./cantor.html","./metric-three.html","./topology-solutions.html","./riemann.html","./cauchy.html","./ordered-fields.html","./countability.html","./continuous.html","./sets-pdf.js","./sets-worker.js"]
+const reader = ["./sets.html","./functions.html","./agreeing.html","./hessian.html","./bivariate.html","./hypothesis.html","./compactness.html","./compact-sets.html","./connected.html","./metric-four.html","./metric-solutions.html","./cantor.html","./metric-three.html","./topology-solutions.html","./riemann.html","./cauchy.html","./ordered-fields.html","./countability.html","./continuous.html","./series.html","./uniform.html","./taylor.html","./sets-pdf.js","./sets-worker.js"]
   .map(name => new URL(name, self.location).href);
 
 self.addEventListener('install', event => {
