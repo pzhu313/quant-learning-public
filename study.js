@@ -441,6 +441,42 @@ const otherReaders=[
   "subtitle": "2010 · 作业九",
   "meta": "幂次条件、中值定理与余项估计",
   "tags": "R0928 MIT 18.100B Analysis I taylor 幂次条件、中值定理与余项估计 2010 · 作业九 导数与泰勒估计"
+ },
+ {
+  "id": "R0035",
+  "url": "./patterns.html",
+  "kind": "概率与博弈",
+  "title": "随机序列的等待时间",
+  "subtitle": "Li · 1980",
+  "meta": "停时、重叠权重与竞争概率",
+  "tags": "R0035 Shuo-Yen Robert Li Penney Conway probability martingale patterns 停时、重叠权重与竞争概率 Li · 1980 随机序列的等待时间"
+ },
+ {
+  "id": "R0940",
+  "url": "./integrals.html",
+  "kind": "数学分析",
+  "title": "黎曼积分与零测集",
+  "subtitle": "2010 · 作业十",
+  "meta": "达布和、零测集与积分距离",
+  "tags": "R0940 MIT 18.100B Analysis I integrals 达布和、零测集与积分距离 2010 · 作业十 黎曼积分与零测集"
+ },
+ {
+  "id": "R0922",
+  "url": "./improper.html",
+  "kind": "数学分析",
+  "title": "反常积分与收敛判别",
+  "subtitle": "2010 · 作业十一",
+  "meta": "积分端点、幂次比较与绝对收敛",
+  "tags": "R0922 MIT 18.100B Analysis I improper 积分端点、幂次比较与绝对收敛 2010 · 作业十一 反常积分与收敛判别"
+ },
+ {
+  "id": "R0924",
+  "url": "./function-series.html",
+  "kind": "数学分析",
+  "title": "函数列与泰勒级数",
+  "subtitle": "2010 · 作业十二",
+  "meta": "一致收敛、逐项求导与光滑性",
+  "tags": "R0924 MIT 18.100B Analysis I function-series 一致收敛、逐项求导与光滑性 2010 · 作业十二 函数列与泰勒级数"
  }
 ];
 function volumeLink(b,compact=false){
