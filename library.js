@@ -57,10 +57,55 @@ function indexItems(items, articles) {
       term && Number.isInteger(page) && page > 0 && (!item.pages || page <= item.pages)
     );
     const reader = ({
-      R0589:['《集合》','./sets.html','9 讲 · 91 道例题 · 168 道习题','第二版 · 刘诗雄','正文按印刷页 1 至 105 页编排，习题解答见 106 至 153 页。','小蓝书 九讲 容斥原理 极端原理'],
-      R0590:['《函数与函数方程》','./functions.html','7 讲 · 138 道例题 · 110 道习题','第二版 · 熊斌等','正文按印刷页 1 至 132 页编排，习题解答见 133 至 162 页。','小蓝书 七讲 迭代 柯西方程 映射 最值'],
-      R0037:['分歧与共识','./agreeing.html','论文精析 · 贝叶斯更新与反例复算','Aumann · 1976','原刊第 1236 至 1239 页，对应带封面 PDF 的第 2 至 5 页。','共同知识 奥曼 后验 共同先验']
-    })[item.id];
+ "R0589": [
+  "《集合》",
+  "./sets.html",
+  "9 讲 · 91 道例题 · 168 道习题",
+  "第二版 · 刘诗雄",
+  "正文按印刷页 1 至 105 页编排，习题解答见 106 至 153 页。",
+  "小蓝书 九讲 容斥原理 极端原理"
+ ],
+ "R0590": [
+  "《函数与函数方程》",
+  "./functions.html",
+  "7 讲 · 138 道例题 · 110 道习题",
+  "小蓝本 · 高中卷 2",
+  "正文按印刷页 1 至 132 页编排，习题解答见 133 至 162 页。",
+  "熊斌 小蓝书 映射 单调性 奇偶性 周期性 最值 构造函数 迭代 柯西方程 高中数学奥林匹克小丛书"
+ ],
+ "R0037": [
+  "分歧与共识",
+  "./agreeing.html",
+  "论文 · 共同知识与贝叶斯更新",
+  "Aumann · 1976",
+  "原刊第 1236 至 1239 页，对应带封面 PDF 的第 2 至 5 页。",
+  "agreeing to disagree robert 奥曼 共同先验 后验概率 贝叶斯 博弈论"
+ ],
+ "R0715": [
+  "信息矩阵",
+  "./hessian.html",
+  "正态似然 · 得分与 Hessian",
+  "讲义 · EJ2a",
+  "原讲义的密度、两阶导数与样本均值都在 PDF 第 1 页。",
+  "信息量 计量 讲义 海森 Fisher score 方差 得分 协方差 Hessian EJ2a 正态"
+ ],
+ "R0717": [
+  "二元正态分布",
+  "./bivariate.html",
+  "联合密度 · 条件分布与回归",
+  "讲义 · EJ3a",
+  "对应 PDF 第 1 至 4 页，含偏差检查及数值复算。",
+  "EJ3a BivariateNormal bivariate normal 二维 联合正态 相关系数 配方 线性回归 OLS 讲义"
+ ],
+ "R0020": [
+  "基于性质的测试",
+  "./hypothesis.html",
+  "论文 · 生成输入与缩减反例",
+  "Hypothesis · 2019",
+  "对应 PDF 第 1 至 3 页，附独立的 Python 教学实验。",
+  "编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds"
+ ]
+})[item.id];
     const setsBook = !!reader;
     const search = normalize([item.id, item.title, item.topic, item.kind,
       setsBook ? reader.join(' ')+' 精读 高亮 图文笔记' : '',

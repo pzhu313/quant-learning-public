@@ -77,9 +77,47 @@ function renderIndex() {
     element('span', '', '打开精读本'));
   const bookSearch = 'r0589 刘诗雄 数学竞赛 小蓝本高中卷1集合 小蓝书 《集合》九讲精读 图文笔记 高亮 例题 习题 元素与集合 集合的运算 有限集元素的数目 集合的分划 子集族 集合的性质 分类原则 极端原理 容斥原理';
   const moreBooks=[
-    ['./functions.html','数学竞赛','小蓝本高中卷 2','《函数与函数方程》七讲精读','138 道例题与 110 道习题。核验取值范围、迭代与函数方程的每一步。','r0590 熊斌 小蓝书 最值 映射 构造 柯西方程'],
-    ['./agreeing.html','概率与博弈','Aumann · 1976','分歧与共识','共同先验为什么不够？从信息划分、反例到逐轮更新。','r0037 奥曼 robert agreeing to disagree 论文 共同知识 后验 贝叶斯']
-  ].map(([path,kind,volume,title,description,keyword])=>{
+ [
+  "./functions.html",
+  "数学竞赛",
+  "小蓝本 · 高中卷 2",
+  "《函数与函数方程》精读",
+  "138 道例题与 110 道习题。核验取值范围、迭代与函数方程的每一步。",
+  "r0590 熊斌 小蓝书 映射 单调性 奇偶性 周期性 最值 构造函数 迭代 柯西方程 高中数学奥林匹克小丛书 7 讲 · 138 道例题 · 110 道习题"
+ ],
+ [
+  "./agreeing.html",
+  "概率与博弈",
+  "Aumann · 1976",
+  "分歧与共识精读",
+  "共同先验为什么不够？从信息划分、反例到逐轮更新。",
+  "r0037 agreeing to disagree robert 奥曼 共同先验 后验概率 贝叶斯 博弈论 论文 · 共同知识与贝叶斯更新"
+ ],
+ [
+  "./hessian.html",
+  "金融计量",
+  "讲义 · EJ2a",
+  "信息矩阵精读",
+  "同样的四个观测，为什么算出两种信息量？对照手写符号、样本矩与模拟结果。",
+  "r0715 信息量 计量 讲义 海森 Fisher score 方差 得分 协方差 Hessian EJ2a 正态 正态似然 · 得分与 Hessian"
+ ],
+ [
+  "./bivariate.html",
+  "金融计量",
+  "讲义 · EJ3a",
+  "二元正态分布精读",
+  "从配方读出条件均值和剩余方差，再检查它们如何连接到回归。",
+  "r0717 EJ3a BivariateNormal bivariate normal 二维 联合正态 相关系数 配方 线性回归 OLS 讲义 联合密度 · 条件分布与回归"
+ ],
+ [
+  "./hypothesis.html",
+  "计算机与数据工程",
+  "Hypothesis · 2019",
+  "基于性质的测试精读",
+  "排序后看起来有序，为什么仍可能丢掉数据？从性质设计到寻找最小反例。",
+  "r0020 编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds 论文 · 生成输入与缩减反例"
+ ]
+].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
     titleBox.append(element('small','',kind+' · '+volume),element('h2','',title));
     row.append(titleBox,element('p','',description),element('span','','打开精读本'));
@@ -133,7 +171,7 @@ function renderIndex() {
     }
   }
 
-  for (const category of new Set(['', ...articles.map(article => article.category)])) {
+  for (const category of new Set(['', ...articles.map(article => article.category),...moreBooks.map(b=>b.kind)])) {
     const button = element('button', '', category || '全部');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(category === filter));
@@ -149,7 +187,7 @@ function renderIndex() {
     updateResults();
   });
   tools.append(filters, input);
-  archive.append(book, ...moreBooks.map(b=>b.row), tools, status, results);
+  archive.append(tools, status, book, ...moreBooks.map(b=>b.row), results);
   journal.append(hero, archive);
   updateResults();
   results.querySelector('[data-return-link]')?.focus({ preventScroll: true });

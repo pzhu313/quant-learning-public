@@ -244,7 +244,7 @@ function reading() {
         <button type="button" class="secondary" data-read="">返回精读列表</button>
       </article>`;
   }
-  const groups = [...new Set(rows.map(a=>a.category))];
+  const groups = [...new Set([...otherReaders.map(b=>b.kind),...rows.map(a=>a.category)])];
   return hero('READING ROOM', '研读笔记',`<p class="hero-note">${rows.length ? rows.length+' 篇讲解与配套实验' : '请联网更新课包后阅读'}</p>`) +
     `<section class="study-inner digest"><div class="digest-search">
       <input type="search" id="digest-query" value="${h(filterText)}" placeholder="标题、正文或书库编号" aria-label="搜索精读">
@@ -253,8 +253,51 @@ function reading() {
 }
 
 const otherReaders=[
- {id:'R0590',url:'./functions.html',kind:'数学竞赛',title:'《函数与函数方程》',subtitle:'小蓝本 · 高中卷 2',meta:'7 讲 · 138 道例题 · 110 道习题',tags:'熊斌 小蓝书 映射 单调性 奇偶性 周期性 最值 构造函数 迭代 柯西方程 高中数学奥林匹克小丛书'},
- {id:'R0037',url:'./agreeing.html',kind:'概率与博弈',title:'分歧与共识',subtitle:'Aumann · 1976',meta:'论文 · 共同知识与贝叶斯更新',tags:'agreeing to disagree robert 奥曼 共同先验 后验概率 贝叶斯 博弈论'}
+ {
+  "id": "R0590",
+  "url": "./functions.html",
+  "kind": "数学竞赛",
+  "title": "《函数与函数方程》",
+  "subtitle": "小蓝本 · 高中卷 2",
+  "meta": "7 讲 · 138 道例题 · 110 道习题",
+  "tags": "熊斌 小蓝书 映射 单调性 奇偶性 周期性 最值 构造函数 迭代 柯西方程 高中数学奥林匹克小丛书"
+ },
+ {
+  "id": "R0037",
+  "url": "./agreeing.html",
+  "kind": "概率与博弈",
+  "title": "分歧与共识",
+  "subtitle": "Aumann · 1976",
+  "meta": "论文 · 共同知识与贝叶斯更新",
+  "tags": "agreeing to disagree robert 奥曼 共同先验 后验概率 贝叶斯 博弈论"
+ },
+ {
+  "id": "R0715",
+  "url": "./hessian.html",
+  "kind": "金融计量",
+  "title": "信息矩阵",
+  "subtitle": "讲义 · EJ2a",
+  "meta": "正态似然 · 得分与 Hessian",
+  "tags": "信息量 计量 讲义 海森 Fisher score 方差 得分 协方差 Hessian EJ2a 正态"
+ },
+ {
+  "id": "R0717",
+  "url": "./bivariate.html",
+  "kind": "金融计量",
+  "title": "二元正态分布",
+  "subtitle": "讲义 · EJ3a",
+  "meta": "联合密度 · 条件分布与回归",
+  "tags": "EJ3a BivariateNormal bivariate normal 二维 联合正态 相关系数 配方 线性回归 OLS 讲义"
+ },
+ {
+  "id": "R0020",
+  "url": "./hypothesis.html",
+  "kind": "计算机与数据工程",
+  "title": "基于性质的测试",
+  "subtitle": "Hypothesis · 2019",
+  "meta": "论文 · 生成输入与缩减反例",
+  "tags": "编程 property-based testing python Hypothesis 测试 反例 MacIver Hatfield-Dodds"
+ }
 ];
 function volumeLink(b,compact=false){
  return `<a href="${b.url}?from=app" class="sets-volume${compact?' is-compact':''}">
@@ -287,7 +330,7 @@ function today() {
   const title = reviewing ? '复习' : '今日练习';
   const short = `<p class="hero-note">${completed(unit.questions)} / ${unit.questions.length} 题已掌握</p>`;
   return hero(`${title}　/　单元 ${two(course.units.indexOf(unit) + 1)}`, unit.title, short, drawing(current))
-    + (reviewing ? '' : `<div class="sets-strip"><div class="study-inner">${setsLink(true)}${otherReaders.map(b=>volumeLink(b,true)).join('')}</div></div>`)
+    + (reviewing ? '' : `<div class="sets-strip"><div class="study-inner">${setsLink(true)}<button class="study-row" type="button" data-view="reading">查看全部 ${otherReaders.length+1} 份精读与图文笔记　↗</button></div></div>`)
     + `<div class="study-inner split-content">${exercise()}${courseList()}</div>`;
 }
 
@@ -363,8 +406,7 @@ function account() {
         <p class="small-print">练习记录与读本笔记分别保存。请在每份读本里点「备份」，导出高亮、图片和笔记。</p>
         <div class="study-list account-links">
           <a class="study-row" href="./sets.html?from=app">《集合》精读与我的笔记</a>
-          <a class="study-row" href="./functions.html?from=app">《函数与函数方程》精读与我的笔记</a>
-          <a class="study-row" href="./agreeing.html?from=app">分歧与共识 · 论文笔记</a>
+          ${otherReaders.map(b=>`<a class="study-row" href="${b.url}?from=app">${b.title} · 我的笔记</a>`).join('')}
           <button type="button" class="study-row" data-view="downloads">管理离线课包</button>
           <a class="study-row" href="./journal.html#validation-reversal">回归预测实验与代码</a>
           <a class="study-row" href="./library.html">研读书库</a>

@@ -515,10 +515,11 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 if(BOOK.book!=='R0589')$('fileHelp').textContent='选取本卷 PDF 即可对照。仅在本机读取，不上传原书。';
 if(BOOK.book!=='R0589')$('originalInput').accept='.pdf,application/pdf';
-for(const [id,name,path] of [['R0589','集合','sets'],['R0590','函数与函数方程','functions'],['R0037','分歧与共识','agreeing']]){
- if(id===BOOK.book)continue;
+const siblings=[["《函数与函数方程》","functions"]];
+for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }
+const allVolumes=document.createElement('a');allVolumes.textContent='全部精读 ↗';allVolumes.href=viaApp?'./app.html?view=reading':'./journal.html';$('moreBooks').appendChild(allVolumes);
 const localRef='quant-reference-'+BOOK.book;
 let handle,sourcePDF,rawRef,shift=BOOK.offset,waitPage=Promise.resolve(),sequence=0,cacheKey=0;
 function record(value){
