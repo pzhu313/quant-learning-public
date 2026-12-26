@@ -186,6 +186,10 @@ mark { background: #e8d3aa; color: #3a2c17; }
 .lib-controls { display: flex; flex-direction: column; align-items: flex-end; font-size: .9375rem; white-space: nowrap; }
 .lib-controls > * { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.8rem; }
 .lib-read { color: var(--accent); font-weight: 500; }
+.lib-book-link { background: var(--black); color: #eed5a6; padding: .45rem 1rem; }
+.lib-book-deck { margin-top: .75rem; color: var(--accent); font-size: .9375rem; }
+.lib-feature:not([hidden]) { display: inline-block; margin: .75rem 0 .25rem; color: var(--accent); border-bottom: 1px solid #b8a680; padding-block: .35rem; }
+.lib-feature:hover, .lib-feature:focus-visible { color: var(--black); }
 .lib-toggle::after { content: "+"; font: 1.35rem/1 Georgia, serif; color: var(--accent); }
 .lib-toggle[aria-expanded="true"]::after { content: "−"; }
 .lib-detail:not([hidden]) {
@@ -258,7 +262,7 @@ mark { background: #e8d3aa; color: #3a2c17; }
   .lib-info { margin-top: .6rem; column-gap: .8rem; }
   .lib-words { column-gap: .7rem; }
   .lib-words::before { display: none; }
-  .lib-controls { margin-top: .45rem; flex-direction: row; justify-content: space-between; }
+  .lib-controls { margin-top: .45rem; flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
   .lib-toggle { margin-left: auto; }
   .lib-detail:not([hidden]) { grid-template-columns: minmax(0, 1fr); margin: .5rem 0 .8rem; gap: 1.25rem; }
   #lib-shortcuts { gap: 1rem; }

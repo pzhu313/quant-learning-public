@@ -207,6 +207,24 @@ function exercise() {
   </div>`;
 }
 
+function setsLink(compact = false) {
+  return `<a href="./sets.html?from=app" class="sets-volume${compact ? ' is-compact' : ''}">
+    <svg viewBox="0 0 62 42" focusable="false" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <circle cx="21" cy="21" r="18"/><circle cx="41" cy="21" r="18"/>
+        <path d="M31 6a18 18 0 0 1 0 30a18 18 0 0 1 0-30Z" fill="currentColor" opacity=".28"/>
+        <path d="M25 14h12m-14 7h16m-14 7h12"/>
+      </g>
+    </svg>
+    <span>${compact ? '' : '<small>数学竞赛　/　小蓝本 · 高中卷 1</small>'}
+      <strong>《集合》精读</strong>
+      <span>${compact ? '9 讲 · 高亮与图文笔记' : '9 讲 · 91 道例题 · 168 道习题'}</span>
+      ${compact ? '' : '<span>逐步推导与变式，支持高亮和图文笔记</span>'}
+    </span>
+    <b>打开读本</b>
+  </a>`;
+}
+
 function reading() {
   const rows = course.readings || [];
   const note = rows.find(a => a.slug === activeNote);
@@ -214,6 +232,7 @@ function reading() {
     const first = course.units.find(u=>u.slugs?.includes(note.slug))?.questions[0];
     return hero(h(note.category),note.title,`<p class="hero-note">${h(note.scope || note.summary)}</p>`) + `
       <article class="study-inner digest">
+        ${note.sourceIds?.includes('R0589') ? setsLink(true) : ''}
         <div class="digest-links"><button class="text-control" type="button" data-read="">全部精读</button>
         ${first ? `<button class="text-control" type="button" data-question="${h(first.id)}">配套练习</button>` : ''}</div>
         ${(note.sourceIds || []).length ? `<p class="digest-source">书库编号　${h(note.sourceIds.join(' · '))}</p>` : ''}
@@ -235,12 +254,16 @@ function reading() {
 
 function readingRows(){
   const terms=filterText.trim().toLowerCase().split(/\s+/);
+  const bookMatches=(!selection || selection==='数学竞赛') && terms.every(t=>
+    'r0589 数学竞赛 高中数学奥林匹克小丛书 小蓝本 小蓝书 刘诗雄 集合 精读 高亮 图文笔记 元素与集合 集合的运算 有限集元素的数目 集合的分划 子集族 集合的性质 分类原则 极端原理 容斥原理'.includes(t));
   const matches=(course.readings||[]).filter(a=>{
     if(selection && a.category!==selection)return false;
     const text=[a.title,a.category,a.summary,a.scope,...(a.sourceIds||[]),...a.sections.flatMap(s=>[s.heading,...s.paragraphs])].join(' ').toLowerCase();
     return terms.every(t=>text.includes(t));
   });
-  return `<p role="status" class="digest-source">共 ${matches.length} 篇</p>` + matches.map(a=>`<button class="digest-row" data-read="${h(a.slug)}" type="button"><small>${h(a.category)}　${h(a.sourceIds?.join(' · ') || '研习课程')}</small><strong>${h(a.title)}</strong><span>${h(a.summary)}</span></button>`).join('');
+  return `<p role="status" class="digest-source">${bookMatches ? '1 本精读 · ' : ''}${matches.length} 篇笔记</p>`
+    + (bookMatches ? setsLink() : '')
+    + matches.map(a=>`<button class="digest-row" data-read="${h(a.slug)}" type="button"><small>${h(a.category)}　${h(a.sourceIds?.join(' · ') || '研习课程')}</small><strong>${h(a.title)}</strong><span>${h(a.summary)}</span></button>`).join('');
 }
 root.addEventListener('input',e=>{
   if(e.target.id!=='digest-query' && e.target.id!=='digest-group')return;
@@ -253,6 +276,7 @@ function today() {
   const title = reviewing ? '复习' : '今日练习';
   const short = `<p class="hero-note">${completed(unit.questions)} / ${unit.questions.length} 题已掌握</p>`;
   return hero(`${title}　/　单元 ${two(course.units.indexOf(unit) + 1)}`, unit.title, short, drawing(current))
+    + (reviewing ? '' : `<div class="sets-strip"><div class="study-inner">${setsLink(true)}</div></div>`)
     + `<div class="study-inner split-content">${exercise()}${courseList()}</div>`;
 }
 
@@ -325,7 +349,9 @@ function account() {
           <div><dt>离线课包</dt><dd>${pack.saved ? '已下载' : '未下载'}</dd></div>
         </dl>
         <button type="button" class="primary" data-op="export">导出学习记录</button>
+        <p class="small-print">练习记录与读本笔记分别保存。请在《集合》里点「备份」，导出高亮、图片和笔记。</p>
         <div class="study-list account-links">
+          <a class="study-row" href="./sets.html?from=app">《集合》精读与我的笔记</a>
           <button type="button" class="study-row" data-view="downloads">管理离线课包</button>
           <a class="study-row" href="./journal.html#validation-reversal">回归预测实验与代码</a>
           <a class="study-row" href="./library.html">研读书库</a>
@@ -538,6 +564,7 @@ async function startPractice() {
     root.innerHTML = header() + `<div class="study-inner load-failure">
       <h1>暂时无法打开课程</h1>
       <p>请联网后重试。首次下载课包后，可离线阅读和练习。</p>
+      ${setsLink(true)}
       <button class="primary" type="button" data-op="reload">重新加载</button>
       <a href="./#/01">返回网站</a>
     </div>`;

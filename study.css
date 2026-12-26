@@ -63,6 +63,40 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 v
   margin: 0.68rem 0 0; max-width: 32rem; color: #d6d2c7; font-size: 0.93rem; line-height: 1.7;
 }
 .study-plot { flex-shrink: 0; width: min(42%, 16rem); height: auto; overflow: visible; }
+.sets-strip { background: #1d1e19; border-top: 1px solid #413e31; }
+#study .sets-volume {
+  display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.6rem;
+  padding: 1.45rem 1.55rem; background: linear-gradient(118deg, #252620, #141510);
+  border-left: 2px solid var(--gold); color: #f7f0de;
+}
+.sets-volume svg { color: var(--gold); width: 4rem; flex: none; }
+.sets-volume > span { display: grid; gap: .2rem; }
+.sets-volume small { color: var(--gold); font-size: .875rem; }
+.sets-volume strong { font: 500 1.65rem/1.5 var(--book); margin-inline-start: -.45em; }
+.sets-volume span span { color: #ded9cd; font-size: .9rem; line-height: 1.65; }
+.sets-volume b {
+  margin-left: auto; flex: none; font-size: .875rem; font-weight: 500;
+  color: #e2c892; padding: .35rem .7rem; border: 1px solid #8e7d55;
+}
+.sets-volume:is(:hover, :focus-visible) b { color: var(--night); background: #dfc48d; }
+#study .sets-volume.is-compact { padding: .8rem 1rem; gap: .9rem; }
+#study .sets-strip .sets-volume { background: none; border: none; padding-inline: 0; margin: 0; }
+.sets-volume.is-compact svg { width: 2.75rem; }
+.sets-volume.is-compact > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; }
+.sets-volume.is-compact strong { font-size: 1.15rem; }
+#study .load-failure .sets-volume { display: flex; text-decoration: none; }
+@media (max-width: 620px) {
+  #study .sets-volume:not(.is-compact) { display: grid; grid-template-columns: 1fr auto; padding: 1.1rem; gap: .85rem; }
+  .sets-volume:not(.is-compact) > span { grid-column: 1/-1; grid-row: 1; }
+  .sets-volume:not(.is-compact) svg { width: 3rem; }
+  .sets-volume.is-compact > span { flex-direction: column; align-items: flex-start; }
+  .sets-volume.is-compact svg { width: 2.25rem; }
+  .sets-volume.is-compact span span { font-size: .825rem; }
+}
+@media (max-width: 410px) {
+  .sets-volume.is-compact svg { display: none; }
+  .sets-volume.is-compact b { padding-inline: .52rem; }
+}
 .split-content, .review-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
 .split-content { padding-top: 1.3rem; }
 .question-toolbar, .progress-label, #study .small-print, .study-row small, .study-row .row-num {

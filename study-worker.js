@@ -1,14 +1,19 @@
-// Only the practice app shell is cached here. Course downloads are opt-in.
-const shell = 'quant-study-shell-20261226-4';
+// Course downloads are opt-in. Reader files contain no local PDFs or annotations.
+const shell = 'quant-study-shell-20261226-sets-1';
 const files = [
   './app.html', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
 ].map(name => new URL(name, self.location).href);
+const reader = ['./sets.html', './sets-pdf.js', './sets-worker.js']
+  .map(name => new URL(name, self.location).href);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shell);
     await cache.addAll(files.map(url => new Request(url, { cache: 'reload' })));
+    // The practice shell should still update even if an optional reader file
+    // hasn't propagated to this edge yet. A later online visit fills any gaps.
+    await Promise.allSettled(reader.map(url => cache.add(new Request(url, { cache: 'reload' }))));
     await self.skipWaiting();
   })());
 });
@@ -25,7 +30,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
-  if (!files.includes(url.href)) return;
+  if (!files.includes(url.href) && !reader.includes(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(shell);
     try {

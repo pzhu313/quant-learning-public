@@ -56,21 +56,26 @@ function indexItems(items, articles) {
     const concepts = (item.concepts || []).filter(([term, page]) =>
       term && Number.isInteger(page) && page > 0 && (!item.pages || page <= item.pages)
     );
+    const setsBook = item.id === 'R0589';
     const search = normalize([item.id, item.title, item.topic, item.kind,
+      setsBook ? '小蓝书 刘诗雄 《集合》 集合精读 九讲 容斥原理 极端原理 高亮 图文笔记' : '',
       ...concepts.map(([term]) => term)].join(' '));
-    return { ...item, concepts, search, articles: bySource.get(item.id) || [] };
+    return { ...item, concepts, setsBook, search, articles: bySource.get(item.id) || [] };
   });
 }
 
 function matches(item, terms, subject, type, notesOnly) {
   return (!subject || item.topic === subject) && (!type || item.kind === type)
-    && (!notesOnly || item.articles.length > 0)
+    && (!notesOnly || item.setsBook || item.articles.length > 0)
     && terms.every(term => item.search.includes(term));
 }
 
 function showDetail(item, panel) {
   const locations = element('div', 'lib-locations');
-  if (item.concepts.length) {
+  if (item.setsBook) {
+    locations.append(element('h4', '', '《集合》第二版 · 刘诗雄'),
+      element('p', '', '正文按印刷页 1 至 105 页编排，习题解答见 106 至 153 页。打开精读本即可学习。若需原页对照，可在本机选择自己的 PDF。'));
+  } else if (item.concepts.length) {
     locations.append(element('h4', '', '关键词定位 · 程序匹配'));
     const terms = element('dl', 'lib-terms');
     for (const [term, page] of item.concepts) {
@@ -85,6 +90,9 @@ function showDetail(item, panel) {
       : '暂未提取到可定位的关键词，书名与版本请以原资料为准。'));
   }
   const related = element('div', 'lib-related');
+  if (item.setsBook) {
+    related.append(element('h4', '', '独立精读本'), link('《集合》九讲精读', './sets.html'));
+  }
   if (item.articles.length) {
     related.append(element('h4', '', '研读笔记'));
     for (const article of item.articles) {
@@ -117,7 +125,10 @@ function renderRow(item, terms) {
   }
   body.append(info);
   const controls = element('div', 'lib-controls');
-  if (item.articles.length) {
+  if (item.setsBook) {
+    body.append(element('p', 'lib-book-deck', '9 讲 · 91 道例题 · 168 道习题 · 支持高亮与图文笔记'));
+    controls.append(link('打开《集合》精读本', './sets.html', 'lib-read lib-book-link'));
+  } else if (item.articles.length) {
     const article = item.articles[0];
     const read = link('有解读', './journal.html#' + article.slug, 'lib-read');
     read.setAttribute('aria-label', '有解读，阅读《' + article.title + '》');
@@ -195,13 +206,13 @@ function openLibrary(items, articles) {
   byId('total').textContent = records.length.toLocaleString('zh-CN');
   byId('subjects').textContent = new Set(records.map(item => item.topic)).size;
   if (articles) {
-    byId('noted').textContent = records.filter(item => item.articles.length).length;
+    byId('noted').textContent = records.filter(item => item.setsBook || item.articles.length).length;
     notes.disabled = false;
     notes.checked = params.get('notes') === '1';
   } else {
     const warning = byId('warning');
     warning.hidden = false;
-    warning.append('笔记暂时无法载入，解读数量和入口尚不可用。', link('重新加载', location.href));
+    warning.append('笔记暂时无法载入，仍可打开《集合》精读本。', link('重新加载', location.href));
   }
   setOptions(topic, records.map(item => item.topic), params.get('topic'));
   setOptions(kind, records.map(item => item.kind), params.get('kind'));
@@ -221,7 +232,9 @@ function openLibrary(items, articles) {
     const start = (page - 1) * pageSize;
     const count = filtered.length;
     status.textContent = '找到 ' + count + ' 条' + (total > 1 ? ' · 第 ' + page + ' / ' + total + ' 页' : '');
-    const visible = filtered.slice(start, start + pageSize).map(item => renderRow(item, terms));
+    const pageRecords = filtered.slice(start, start + pageSize);
+    document.querySelector('.lib-feature').hidden = pageRecords.some(item => item.setsBook) || terms.length > 0 || !!topic.value || !!kind.value;
+    const visible = pageRecords.map(item => renderRow(item, terms));
     results.replaceChildren(...visible);
     if (!count) {
       const empty = element('div', 'lib-empty');
