@@ -196,6 +196,30 @@ function renderIndex() {
   "柯西列与上下极限精读",
   "五题与选做题。补齐 Rudin 练习 3.4 和定义 3.16，比较等价关系、柯西列与尾部性质。",
   "r0911 R0911 MIT 18.100B Analysis I cauchy 有理数、极限下界与有限对称差 2010 · 作业五 柯西列与上下极限 有理数、极限下界与有限对称差"
+ ],
+ [
+  "./ordered-fields.html",
+  "数学分析",
+  "2010 · 作业一",
+  "序关系与有序域精读",
+  "五道题及不计分小问。对照 Rudin 的序定义、实指数的构造和复数字典序，再回到归纳证明。",
+  "r0943 R0943 MIT 18.100B Analysis I ordered-fields 偏序、字典序和阿基米德性质 2010 · 作业一 序关系与有序域 偏序、字典序和阿基米德性质"
+ ],
+ [
+  "./countability.html",
+  "数学分析",
+  "2010 · 作业二",
+  "可数性与度量空间精读",
+  "五题含三道教材题。比较有理端点区间与自然数的幂集，再从距离定义识别开闭集。",
+  "r0929 R0929 MIT 18.100B Analysis I countability 对角线、可数族与集合的极限点 2010 · 作业二 可数性与度量空间 对角线、可数族与集合的极限点"
+ ],
+ [
+  "./continuous.html",
+  "数学分析",
+  "2010 · 作业七",
+  "连续性与复指数精读",
+  "五道题。补读 Rudin 第四章的两道习题，比较点处的连续性、跨缺口的延拓和复指数的幂级数证明。",
+  "r0941 R0941 MIT 18.100B Analysis I continuous 离散空间、无理缺口与一致尾估计 2010 · 作业七 连续性与复指数 离散空间、无理缺口与一致尾估计"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

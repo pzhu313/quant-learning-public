@@ -387,6 +387,33 @@ const otherReaders=[
   "subtitle": "2010 · 作业五",
   "meta": "有理数、极限下界与有限对称差",
   "tags": "R0911 MIT 18.100B Analysis I cauchy 有理数、极限下界与有限对称差 2010 · 作业五 柯西列与上下极限"
+ },
+ {
+  "id": "R0943",
+  "url": "./ordered-fields.html",
+  "kind": "数学分析",
+  "title": "序关系与有序域",
+  "subtitle": "2010 · 作业一",
+  "meta": "偏序、字典序和阿基米德性质",
+  "tags": "R0943 MIT 18.100B Analysis I ordered-fields 偏序、字典序和阿基米德性质 2010 · 作业一 序关系与有序域"
+ },
+ {
+  "id": "R0929",
+  "url": "./countability.html",
+  "kind": "数学分析",
+  "title": "可数性与度量空间",
+  "subtitle": "2010 · 作业二",
+  "meta": "对角线、可数族与集合的极限点",
+  "tags": "R0929 MIT 18.100B Analysis I countability 对角线、可数族与集合的极限点 2010 · 作业二 可数性与度量空间"
+ },
+ {
+  "id": "R0941",
+  "url": "./continuous.html",
+  "kind": "数学分析",
+  "title": "连续性与复指数",
+  "subtitle": "2010 · 作业七",
+  "meta": "离散空间、无理缺口与一致尾估计",
+  "tags": "R0941 MIT 18.100B Analysis I continuous 离散空间、无理缺口与一致尾估计 2010 · 作业七 连续性与复指数"
  }
 ];
 function volumeLink(b,compact=false){
