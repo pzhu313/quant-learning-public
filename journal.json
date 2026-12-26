@@ -1,6 +1,1567 @@
 {
  "articles": [
   {
+   "slug": "numpy-task-streams",
+   "title": "同一个种子，为什么换四个进程就对不上了？",
+   "category": "数据工程",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0017"
+   ],
+   "scope": "Harris 等《Array Programming with NumPy》2020 年预印本第一版。顺读 PDF 第 16—17 页 Array function protocol 和第 17—18 页 Random number generation，衔接第 7 页图 3。核算第 17 页双轴收缩，独立模拟任务调度。原文无编号习题。",
+   "exerciseCount": 0,
+   "variationCount": 2,
+   "summary": "先用 2×2 矩阵核对论文里一行容易误读的代码，再把一万次重抽随机打乱、分给四条队列、故意重试。看两次运行的每一行结果还能不能一一对应。",
+   "sections": [
+    {
+     "heading": "第 16 页，谁写出请求，谁真正计算",
+     "paragraphs": [
+      "上一篇读到 Charles R. Harris 等人第 7 页图 3，Dask 数组通过 NumPy 的均值入口仍可返回一个等待计算的对象。第 16 页回头追问，库作者怎样让同一个函数面向多种数组。这里有两种角色。写算法的人调用熟悉的函数，提供数组类型的人决定怎样在自己的存储位置和执行环境里完成运算。",
+      "原文先举稀疏数组、GPU 数组和分布式数组。若一个只需要求和的算法也要逐个识别这些类型，数组类型每增加一种，下游算法都得改写。协议把部分选择权交还给对象。调用者仍得检查这个对象究竟支持哪些函数、哪些参数，不能由名字相似就推断行为完全一致。"
+     ]
+    },
+    {
+     "heading": "第 16 页末至第 17 页首，两个入口各管什么",
+     "paragraphs": [
+      "文章回顾 NumPy 1.13 的通用函数派发及 1.17 的高层函数派发。前者的 __array_ufunc__ 处理逐元素运算等通用函数调用，如 log。后者的 __array_function__ 供支持该协议的高层函数调用，如 tensordot 和 mean。实现方可以返回计算结果，也可以用 NotImplemented 表明这一组合需要交给其他实现。",
+      "看第 17 页的 CuPy 求和例子，调用处写的是 np.sum，输入却是 GPU 上的数组，论文示例输出也留在 GPU 上。下一段换成 Dask，同一串操作可产生延迟求值的任务。若要比较耗时，应注明测试在哪一步结束。构造计算计划、算出结果和把结果移回主机是三件可分别计时的事。"
+     ]
+    },
+    {
+     "heading": "把一万乘一万缩成二乘二",
+     "paragraphs": [
+      "第 17 页的第二个例子有个容易忽略的细节。对方阵 X 和 X 的转置调用 np.tensordot，没有显式指定 axes。默认值 2 会把两个轴都配对相乘后求和。二维输入的轴用完了，输出形状为 ()。若读成平常的矩阵乘法，连输出的维数都会判断错。",
+      "令两行分别为 (1,2)、(3,4)。双轴收缩给出 1×1+2×3+3×2+4×4＝29。普通 X@X.T 保留两轴，两行是 (5,11)、(11,25)。另一个常见误读是直接累加 X 的元素平方，得到 30。三种运算涉及的元素相同，配对关系不同。",
+      "按论文后续步骤先加 1，再取对数和均值。单个标量的均值仍是自身，所以结果为 log(30)≈3.40119738。用 NumPy 2.3.5 核对了 29、形状 () 和这个最终值。原文用方阵，恰好满足双轴长度匹配。若换成 2×3 表和其转置，默认双轴条件就不成立，不能把方阵上能运行当作一般性检查。"
+     ]
+    },
+    {
+     "heading": "第 17 页中段，一个随机对象里原来装着哪些工作",
+     "paragraphs": [
+      "接下来作者谈到旧接口 RandomState。过去它同时负责初始状态、生成底层随机数、转换成各种分布所需的样本，还通过模块入口暴露一个可共享实例。一个函数私下多抽一次，后面的函数就可能从更新后的状态继续取数。只看到脚本开头写着同一个种子，还不足以判断两份实验调用了同样的数字。",
+      "文章解释旧接口对相同种子与相同调用序列有较强的兼容承诺。改进一个采样算法即使不改变目标分布，也可能改变具体输出和状态推进次数。这让改进与精确复现之间发生冲突。NEP 19 进一步讨论了这个取舍，以及为什么精确重跑需要记录软件环境。"
+     ]
+    },
+    {
+     "heading": "第 17 页末至第 18 页，分开记录三层状态",
+     "paragraphs": [
+      "按文章介绍的新接口，SeedSequence 组织初始输入及派生关系，BitGenerator 保管底层生成状态，Generator 把这些输出变成用户要的整数、正态等样本。设定底层发生器只确定了其中一层。上层分布算法、每次请求数量和调用顺序改变时，逐项数字也可能变化。",
+      "第 18 页用 spawn 派生子对象。独立核对时取根种子 2026，第一次 spawn(2) 给出的两条子路径是 (0,) 与 (1,)。仍在同一父对象上再次调用，路径变成 (2,) 与 (3,)。它延续计数。要重放第一组，从同一根输入按原顺序重建，或者复用已登记的子路径。",
+      "在 NumPy 2.3.5 中，给第一对子对象分别配 PCG64 和 Generator，取四个从 0 到 99 的整数，得到 [62,38,17,2] 与 [74,67,64,15]。这些是小范围的实测核对值。不同路径可以产生高概率相互独立的流，但抽出的第一个整数仍可能碰巧相同。比较四个数只能查运行条件，不能据此证明独立性。"
+     ]
+    },
+    {
+     "heading": "落地项目，一万次重抽该怎样编号",
+     "paragraphs": [
+      "任务是对 1、3、5 这三个模拟观测有放回抽三次，记录平均值，重复一万轮。先算出一条独立的精度标准。单次抽取的期望为 3，方差为 (4+0+4)/3＝8/3。三次相互独立，平均数方差为 (8/3)/3＝8/9，标准差约为 0.942809。",
+      "附件只用 Python 标准库模拟任务派发。用一个根生成器提前创建长度为 10,000 的种子表，按固定任务号登记，每项是一个 128 位整数。代码检查本次登记值互异。每一轮只使用本轮种子重建生成器。这个做法用于演示任务和状态的对应关系，没有实现 NumPy 的 SeedSequence 算法，两边的具体数字不应拿来对比。",
+      "先按编号顺序运行，再打乱调度顺序，拆成四条队列，以 2、3、0、1 的顺序处理。最后故意重做任务 0、2、7、7。每次写回以任务号为键，已完成且结果相同的任务不增加样本量，若结果互相矛盾就立即报错。汇总前要求编号集合恰好为 0 到 9,999，按编号还原顺序。"
+     ]
+    },
+    {
+     "heading": "为什么均值对了也得逐行比",
+     "paragraphs": [
+      "实跑前五个均值为 13/3、7/3、3、5/3、11/3。两次运行的 10,000 项逐一相等，均值约 2.995667，样本标准差 0.936389。它接近理论值，却没有因为成功重放而恰好等于理论值。重放检查验证的是两次计算是否一致，理论检查才关心与目标分布的距离。",
+      "再把种子交给工作进程，按任务号对进程数取余分配。任务 2 在双进程时去 0 号队列，接着任务 0 的状态抽取。四进程时去 2 号队列，从该队列起点抽取。根种子未变，实跑却有 8,044 项均值不同。两个均值相同也可能源自不同样本，不能把余下 1,956 项当成必然用了同一组底层抽样。",
+      "另一种错误更隐蔽。每轮都从固定种子 2026 开始，200 次输出的标准差恰为零。它能通过“重跑两次相同”的检查，却无法通过理论参照检查。项目另外故意漏交结果、给已完成任务写入矛盾值，两种情况都被拒绝。"
+     ]
+    },
+    {
+     "heading": "变式一，重试能把估计带偏多少？",
+     "paragraphs": [
+      "三个任务依次交回 1、3、5。最后一个任务因确认信息丢失又交回两次。如果按到达顺序追加，均值和按任务去重后的均值各为多少？",
+      "解。直接追加得到 (1+3+5+5+5)/5＝3.8。按任务号只保留三条得到 3。如果重试概率又和计算难度或结果相关，重复计票就可能系统性地放大某类任务。不能只按数值去重，因为两个独立任务完全可能都得到 5。"
+     ]
+    },
+    {
+     "heading": "变式二，任务数从四个增到五个",
+     "paragraphs": [
+      "旧任务按甲乙丙丁依次领取第 0 至 3 个子对象。新增任务排到最前，其余人重新按队列领取。旧任务能原样重跑吗？",
+      "解。旧任务改领了第 1 至 4 个子对象，状态对应关系已经改变。可让旧任务沿用登记的编号，新增任务分配新号 4。附件验证同一根生成器顺序生成 10,001 个登记值时，前 10,000 个与旧表一致。若旧任务本身更换了数据或代码，还应另记实验版本，防止把不同工作误当成同一次重试。"
+     ]
+    },
+    {
+     "heading": "迁移到自己的实验",
+     "paragraphs": [
+      "直接运行附件即可看到双轴收缩、重放次数、错误调度的差异和两种失败检查。它模拟队列顺序，没有启动真实进程，也没有测 GPU 或多机速度。改为实际计算时，至少保存输入版本、任务编号、根输入和派生关系、生成器类型、抽样函数及形状、程序与依赖版本。需要从一轮中间续算时，还应保存该轮进度和匹配的生成状态。",
+      "延伸阅读可先查 NEP 18 的派发顺序，问一遍混合两类数组时由谁处理。再读 NEP 19 的兼容性边界和官方并行随机数指南，用三条任务在手边环境里验证子路径随调用顺序怎样变化。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原文 · Harris 等 2020 年预印本第一版",
+     "href": "https://arxiv.org/abs/2006.10256v1"
+    },
+    {
+     "label": "NumPy · 双轴收缩规则",
+     "href": "https://numpy.org/doc/stable/reference/generated/numpy.tensordot.html"
+    },
+    {
+     "label": "NEP 18 · 高层函数派发",
+     "href": "https://numpy.org/neps/nep-0018-array-function-protocol.html"
+    },
+    {
+     "label": "NEP 19 · 随机数兼容政策",
+     "href": "https://numpy.org/neps/nep-0019-rng-policy.html"
+    },
+    {
+     "label": "NumPy · 并行随机数与子路径",
+     "href": "https://numpy.org/doc/stable/reference/random/parallel.html"
+    },
+    {
+     "label": "前篇 · 数组形状与视图",
+     "href": "#numpy-shapes-and-views"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"Replay a Monte Carlo job by task ID, even with a changed queue.\nStandard library only. Simulates scheduling, not actual parallel execution.\nRandom() is a demonstration and does not reproduce NumPy's bit streams.\n\"\"\"\nfrom math import isclose, log, sqrt\nfrom random import Random\nfrom statistics import mean, stdev\n\n\ndef batch_seeds(root, n):\n    # Build this table before distributing work. Reuse the table on retries.\n    master = Random(root)\n    keys = [master.getrandbits(128) for _ in range(n)]\n    assert len(set(keys)) == n\n    return keys\n\n\ndef sample_mean(rng, data):\n    return sum(data[rng.randrange(len(data))] for _ in data) / len(data)\n\n\ndef execute(data, jobs, seeds, report):\n    for i in jobs:\n        if not 0 <= i < len(seeds):\n            raise ValueError(\"unknown job\")\n        result = sample_mean(Random(seeds[i]), data)\n        # A retry must not receive a second vote.\n        if i in report and report[i] != result:\n            raise ValueError(\"inconsistent retry\")\n        report[i] = result\n\n\ndef ordered(result, n):\n    if set(result) != set(range(n)):\n        raise ValueError(\"incomplete batch\")\n    return [result[i] for i in range(n)]\n\n\ndef worker_streams(data, n, workers):\n    # Counterexample: streams are attached to workers, not jobs.\n    worker_seeds = batch_seeds(2026, workers)\n    generators = [Random(s) for s in worker_seeds]\n    return [sample_mean(generators[i % workers], data) for i in range(n)]\n\n\ndef main():\n    # Page 17 contraction check: sum_ij X[i,j] * X[j,i], no NumPy needed.\n    x = [[1, 2], [3, 4]]\n    scalar = sum(x[i][j] * x[j][i] for i in range(2) for j in range(2))\n    assert scalar == 29 and not isclose(scalar, sum(t*t for row in x for t in row))\n    print(\"two-axis contraction\", scalar, \"log(1+y)\", log(1+scalar))\n\n    data = [1, 3, 5]\n    n = 10000\n    seeds = batch_seeds(2026, n)\n    plan = list(range(n))\n    normal = {}\n    execute(data, plan, seeds, normal)\n    baseline = ordered(normal, n)\n    retry = {}\n    Random(81).shuffle(plan)\n    # Start with a shuffled list, split into four queues, repeat a failed batch.\n    for worker in (2, 3, 0, 1):\n        execute(data, plan[worker::4], seeds, retry)\n    execute(data, [0, 2, 7, 7], seeds, retry)\n    assert ordered(retry, n) == baseline\n    assert batch_seeds(2026, n+1)[:n] == seeds\n    print(\"first 5 means\", baseline[:5])\n    print(\"completed jobs\", len(retry), \"replay mismatches\", 0)\n    exact = sqrt(8/9)\n    print(\"mean, sample SD, exact reference SD\", mean(baseline), stdev(baseline), exact)\n    assert abs(stdev(baseline) - exact) < .04 and abs(mean(baseline)-3) < .04\n\n    two = worker_streams(data, n, 2)\n    four = worker_streams(data, n, 4)\n    changes = sum(a != b for a, b in zip(two, four))\n    assert changes > 0\n    print(\"different task results after changing worker count\", changes)\n    repeated = [sample_mean(Random(2026), data) for _ in range(200)]\n    assert stdev(repeated) == 0\n    print(\"bad reset on every task: sample SD\", stdev(repeated))\n    for bad, want in [({1: 1}, \"incomplete batch\"), ({0: -1}, \"inconsistent retry\")]:\n        try:\n            if 0 in bad:\n                execute(data, [0], seeds, bad)\n            else:\n                ordered(bad, n)\n        except ValueError as exc:\n            assert str(exc) == want\n            print(\"caught\", want)\n        else:\n            raise AssertionError(\"expected rejection\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "two-axis contraction 29 log(1+y) 3.4011973816621555\nfirst 5 means [4.333333333333333, 2.3333333333333335, 3.0, 1.6666666666666667, 3.6666666666666665]\ncompleted jobs 10000 replay mismatches 0\nmean, sample SD, exact reference SD 2.9956666666666667 0.9363890538786749 0.9428090415820634\ndifferent task results after changing worker count 8044\nbad reset on every task: sample SD 0.0\ncaught incomplete batch\ncaught inconsistent retry"
+  },
+  {
+   "slug": "pandas-panel-effects",
+   "title": "少一家公司的一年，双向去均值为什么失灵？",
+   "category": "数据工程",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0018"
+   ],
+   "scope": "Wes McKinney（2010）《Data Structures for Statistical Computing in Python》，会议论文集 59—60 页，PDF 第 4—5 页。由分组变换读至 Manipulating panel (3D) data、Implementing statistical models。双向固定效应推导和五行模拟项目为独立拓展，原文无编号习题。",
+   "exerciseCount": 0,
+   "variationCount": 2,
+   "summary": "给五行模拟数据预埋一个等于 2 的斜率。合并回归得到 3.85，扣除公司差异得到 2.98，再扣一遍年度差异仍有 2.49。手算每一步，查出哪个平均数又跑了回来。",
+   "sections": [
+    {
+     "heading": "第 59 页，先辨认两种分组结果",
+     "paragraphs": [
+      "Wes McKinney 在 2010 年 SciPy 会议论文里给出按股票代码求均值的例子。八个价格、两个代码，汇总后只剩两个数，分别为 210.77 和 621.245。随后按行业统计规模，汽车、金融和科技三组分别有 1、4、4 条记录。这两步都把每个组压成一个结果。",
+      "下一段把每个观测减去所属行业的均值。九个输入仍对应九个结果，行业标签负责找到要减的数，原始公司标签负责让结果回到正确位置。汽车组唯一的 VW 得到 0，表明这组里没有别的样本提供组内差异。后面遇到只有一个公司的年份，还会再看到这个现象。"
+     ]
+    },
+    {
+     "heading": "第 59 页下半，长表的一行代表什么",
+     "paragraphs": [
+      "作者用 Grunfeld 企业投资数据解释面板。所示版本有 10 家企业、1935 至 1954 年共 20 年，字段为 capital、inv、value。长表里每个公司和年份组合对应一行，每一行放三个字段。若要定位其中一个数，还得加上字段名。完整情况下共有 200 个公司年份位置、600 个字段位置。",
+      "文中把长表转成 3×20×10 的宽表示，主轴为年份。沿年份求均值后，每家企业每个字段留一个数。先数轴，便能知道结果应有 10×3 个位置。原文的 LongPanel、WidePanel 和后文的 ols 是对 2010 年设计的描述。附件只用复合键和列表表达同一层关系，不依赖这些历史接口。",
+      "注意 200 个可能位置与实际拥有多少条可回归记录的区别。有的公司缺一整年，有的公司有这一年但少一个字段。若回归需要 x 和 y，应先取两个字段同时有效的公司年份，再在这份共同样本里算所有均值。若两列各对各的可用行中心化，得到的就不是同一个设计矩阵下的残差。"
+     ]
+    },
+    {
+     "heading": "第 60 页开头，模型会替我们完成哪一步",
+     "paragraphs": [
+      "作者讨论了如何利用现成标签构建公司和日期的虚拟变量，再讲如何将各公司的观测堆叠起来进行回归。堆叠只说明记录怎样排列。模型是否允许公司各有截距、是否扣除年度冲击，仍取决于研究者指定了什么。把表堆在一起不会自动消除公司差异。",
+      "同页还有一个 250 期滚动回归，输出含 1,103 个日期的系数序列。滚动回归改变每个估计时点使用的观察窗口，固定效应则改变同一窗口里允许哪些水平差异。一个研究可以同时使用两者。每移动一次窗口，若公司集合或缺失状态变化，组内均值也必须在新窗口重算。",
+      "以下是从这段建模提示出发的独立推导。原文没有报告下面的系数，也没有在这两页展开交替投影算法。方法依据见文末 Gaure 的延伸阅读。"
+     ]
+    },
+    {
+     "heading": "五行项目，把答案预先写进数据",
+     "paragraphs": [
+      "按公司、年份、解释变量 x、响应 y 的顺序记录。公司 A 两行是 (1,1,5)、(2,2,9)。公司 B 三行是 (1,1,11)、(2,4,19)、(3,5,23)。A 的第 3 年未知，不能擅自补成 (3,0,0)。脚本先检查公司年份键唯一，列出缺口，再将保留下的五行按 A1、A2、B1、B2、B3 排序。",
+      "刻意让 yᵢₜ＝2xᵢₜ+αᵢ+τₜ。两家公司水平 α 分别为 3 和 9，三年的共同变化 τ 分别为 0、2、4。例如 B2 满足 2×4+9+2＝19。预埋斜率 2，目的是检查算法能否找回它，无须凭拟合优度猜测哪一个结果正确。",
+      "先不运行代码，用两家公司都在场的前两年做交叉检查。B 的 y 增加 8，A 增加 4，两者相差 4。B 的 x 增加 3，A 增加 1，两者相差 2。先按时间差分消去不变的公司水平，再取公司间差消去共同年度变化，故斜率为 4/2＝2。这里借两次差分验算代数，没有据此主张因果关系。"
+     ]
+    },
+    {
+     "heading": "只扣公司均值，斜率为什么仍有偏离",
+     "paragraphs": [
+      "先拟合 y＝a+bx。对五个观测同时减总体均值，得到斜率 Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²≈3.848485。此时较高的公司水平和年度变化也随 x 一同改变。",
+      "允许各公司有自己的截距，目标变成最小化 Σ(yᵢₜ−aᵢ−bxᵢₜ)²。固定 b 后，对 aᵢ 求导为零，得到 aᵢ＝ȳᵢ−bx̄ᵢ。把它代回原式，恰好等于把 x 和 y 各自减掉公司均值，再做不带截距的回归。两列要一起变换，这由代数直接决定。",
+      "公司 A 的 x 均值为 3/2，B 的为 10/3。去掉公司均值后，x 依次为 −1/2、1/2、−7/3、2/3、5/3。y 对应为 −2、2、−20/3、4/3、16/3。内积除以 x 的平方和得到约 2.981818。每家公司均值已经为零，但本例还有共同年度效应。"
+     ]
+    },
+    {
+     "heading": "按年份再减一次，亲手检查哪边出了问题",
+     "paragraphs": [
+      "承接上一段的 x。第 1 年两家公司均值为 (−1/2−7/3)/2＝−17/12，第 2 年均值为 (1/2+2/3)/2＝7/12，第 3 年只有 B，均值为 5/3。逐行减去相应年份均值后得到 11/12、−1/12、−11/12、1/12、0。",
+      "现在每一年的均值都是零。但重新按公司分组，A 均值为 5/12，B 均值为 −5/18。第二次扣除把第一次刚刚清掉的公司差异带了回来。对 y 同样操作后，按这两列算出的斜率约为 2.491803。只核对最后一次处理的年份均值会放过这个错误。",
+      "若每家公司都有相同年份且每格等权，扣公司均值后，所有年份均值的等权平均为零。每家公司再减去同一整组年份均值，其公司均值仍为零。此时结果等于原值减公司均值、减年份均值、加总均值。这里 A 只减前两年，B 减了三年，那个保证已经失效。"
+     ]
+    },
+    {
+     "heading": "怎样同时消除两类水平",
+     "paragraphs": [
+      "把公司指示列和年度指示列合在矩阵 D 中。对任意向量 v，去掉 D 能拟合的部分，留下残差 Mv。最小二乘的正交条件是 DᵀMv＝0。由于每个指示列只挑出一个组，这等价于每家公司和每一年残差和都为零。",
+      "固定斜率 b 时，先让公司与年度水平尽量解释 y−bx，余下 M(y−bx)＝My−bMx。对这个残差的平方和求导，得到 b＝(Mx)ᵀ(My)/[(Mx)ᵀ(Mx)]。只有分母严格大于零，数据中才有足够的独立变化来估这个斜率。",
+      "对一类分组减均值是向组内零和空间做正交投影。两类投影未必可交换，但在有限维空间中，轮流投影并持续迭代，会收敛到两个零和空间的交集上的正交投影。直观检查是每一步都只移除一组指示列可表示的部分，已经同时满足两类条件的分量不会被改变。"
+     ]
+    },
+    {
+     "heading": "项目验收，斜率相等之外还要看什么",
+     "paragraphs": [
+      "每一轮先按公司再按年份减均值，检查所有组均值绝对值的最大值，低于 10⁻¹² 才停止，500 轮上限仍未达到就报错。实跑 x 用 16 轮，y 用 17 轮。保留八位后 Mx＝(0.5,−0.5,−0.5,0.5,0)，My＝(1,−1,−1,1,0)。内积 2，分母 1，斜率为 2。",
+      "第 3 年只有 B，年度指示列可以单独解释那一行，因此最终两列在 B3 都为零。强行填入 A3 的 x＝0、y＝0，凭空创造了这一年的组间对照，斜率变成约 3.473684。若明确写成 A3 的 x 缺失、y＝17，项目仍按共同样本排除它，斜率保持 2。",
+      "附件还倒排行序、给 B 的所有 y 加 20、给每年的 y 减去三倍年份编号。斜率都不变，因为附加项都在 D 的列空间里。本例总共五行，两个公司与三个年度指示列共占四个独立方向，再加一列有效 x 后就用满五个方向。没有残差自由度可估随机噪声，不能从这个精确拟合推断显著性。"
+     ]
+    },
+    {
+     "heading": "变式一，只有时间变化的指标能估吗？",
+     "paragraphs": [
+      "若把每家公司在同一年份的 x 都改成年份编号，仍保留公司和年份效应，为什么程序拒绝返回斜率？",
+      "解。x 已经是三列年份指示变量分别乘以 1、2、3 后的和。对任意候选斜率 b，都可以把 b 乘年份编号吸收到各年的截距中，拟合值不变。因此 Mx＝0，斜率公式的分母为零。正确的报告是无法单独识别该斜率。"
+     ]
+    },
+    {
+     "heading": "变式二，多一条同年记录怎么办？",
+     "paragraphs": [
+      "若把 A1 完整复制一次，再给两条记录一模一样的公司和年份，是否可以直接送去回归？",
+      "解。先判断观测单位。若是重复导入，保留一份并记录原因。若它们代表同一公司不同业务线，就应加入业务线键，或按研究目标先汇总到公司年份。直接保留相当于让 A1 的平方损失获得两倍权重。本例恰好无噪声，斜率可能仍为 2，不能靠斜率不变证明重复安全。附件遇到重复键会明确停止。"
+     ]
+    },
+    {
+     "heading": "沿着两条线继续读",
+     "paragraphs": [
+      "Kleiber 和 Zeileis 的《The Grunfeld Data at 50》对多个流传版本做了核对。若准备复算企业投资回归，先确认企业名单、年份和字段定义，尤其不要只凭数据集名称认定两份输入完全相同。",
+      "Gaure 的《lfe: Linear Group Fixed Effects》写出单组去均值和多组交替投影的联系，也讨论多组虚拟变量的识别问题。可把附件的 B3 去掉，得到完整二乘二表，观察两列现在一轮就同时归零。再把它放回去，查哪一类均值率先失效。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原文 · McKinney 2010 年会议论文",
+     "href": "https://proceedings.scipy.org/articles/Majora-92bf1922-00a.pdf"
+    },
+    {
+     "label": "Gaure · 多组固定效应与交替投影",
+     "href": "https://journal.r-project.org/articles/RJ-2013-031/"
+    },
+    {
+     "label": "Kleiber 与 Zeileis · Grunfeld 数据版本",
+     "href": "https://ideas.repec.org/a/bpj/germec/v11y2010i4p404-417.html"
+    },
+    {
+     "label": "前篇 · 标签与缺失值",
+     "href": "#pandas-labels-and-missing-values"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"Synthetic unbalanced panel: matching, demeaning and two fixed effects.\nStandard library only. No historical market or Grunfeld data are loaded.\n\"\"\"\nfrom math import fsum, isclose\nfrom statistics import mean\n\n\ndef checked(rows):\n    data = {}\n    for firm, time, x, y in rows:\n        key = firm, time\n        if key in data:\n            raise ValueError(\"duplicate key\")\n        data[key] = (x, y)\n    keep = sorted(k for k, pair in data.items() if None not in pair)\n    if not keep:\n        raise ValueError(\"no complete pairs\")\n    missing = {(i, t) for i, _ in data for _, t in data} - set(keep)\n    return keep, [data[k][0] for k in keep], [data[k][1] for k in keep], missing\n\n\ndef groups(values, keys, axis):\n    result = {}\n    for v, key in zip(values, keys):\n        result.setdefault(key[axis], []).append(v)\n    return {k: mean(block) for k, block in result.items()}\n\n\ndef center(values, keys, axis):\n    mu = groups(values, keys, axis)\n    return [v - mu[k[axis]] for v, k in zip(values, keys)]\n\n\ndef imbalance(values, keys):\n    return max(abs(v) for axis in (0, 1) for v in groups(values, keys, axis).values())\n\n\ndef residual(values, keys):\n    z = values[:]\n    for k in range(1, 501):\n        z = center(center(z, keys, 0), keys, 1)\n        if imbalance(z, keys) < 1e-12:\n            return z, k\n    raise ArithmeticError(\"not converged\")\n\n\ndef slope(x, y):\n    # Inputs have already been centered against the requested intercepts.\n    den = fsum(v*v for v in x)\n    if den < 1e-18:\n        raise ValueError(\"no within-design variation\")\n    return fsum(a*b for a, b in zip(x, y)) / den\n\n\ndef both(rows, verbose=False):\n    keys, x, y, missing = checked(rows)\n    once = center(center(x, keys, 0), keys, 1)\n    rx, nx = residual(x, keys)\n    ry, ny = residual(y, keys)\n    if verbose:\n        print(\"order\", keys, \"missing keys\", sorted(missing))\n        print(\"one pass X\", once)\n        print(\"one pass firm means\", groups(once, keys, 0))\n        print(\"cycles for X and Y\", nx, ny)\n        print(\"residual X\", [round(t, 8) for t in rx])\n        print(\"residual Y\", [round(t, 8) for t in ry])\n        print(\"pooled\", slope([v-mean(x) for v in x], [v-mean(y) for v in y]))\n        print(\"firm only\", slope(center(x, keys, 0), center(y, keys, 0)))\n        print(\"after one pass\", slope(once, center(center(y, keys, 0), keys, 1)))\n        print(\"two effects\", slope(rx, ry))\n    return slope(rx, ry)\n\n\ndef main():\n    rows = [(\"A\",1,1,5), (\"A\",2,2,9), (\"B\",1,1,11),\n            (\"B\",2,4,19), (\"B\",3,5,23)]\n    b = both(rows, verbose=True)\n    did = ((19-11)-(9-5))/((4-1)-(2-1))\n    assert isclose(b, did) and isclose(b, 2)\n    assert isclose(both(rows[::-1]), b)\n    assert isclose(both(rows + [(\"A\",3,None,17)]), b)\n    # Add an arbitrary firm effect and a calendar effect. Slopes should not move.\n    shifted = [(f,t,x,y+20*(f==\"B\")-3*t) for f,t,x,y in rows]\n    assert isclose(both(shifted), b)\n    print(\"after adding an invented zero row\", both(rows + [(\"A\",3,0,0)]))\n    for bad, msg in [(rows+[rows[0]], \"duplicate key\"),\n                     ([(f,t,t,y) for f,t,x,y in rows], \"no within-design variation\")]:\n        try:\n            both(bad)\n        except ValueError as exc:\n            assert str(exc) == msg\n            print(\"caught\", exc)\n        else:\n            raise AssertionError(\"expected rejection\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "order [('A', 1), ('A', 2), ('B', 1), ('B', 2), ('B', 3)] missing keys [('A', 3)]\none pass X [0.9166666666666667, -0.08333333333333326, -0.9166666666666667, 0.08333333333333326, 0.0]\none pass firm means {'A': 0.41666666666666674, 'B': -0.27777777777777785}\ncycles for X and Y 16 17\nresidual X [0.5, -0.5, -0.5, 0.5, 0.0]\nresidual Y [1.0, -1.0, -1.0, 1.0, 0.0]\npooled 3.848484848484848\nfirm only 2.9818181818181815\nafter one pass 2.4918032786885256\ntwo effects 2.0000000000000004\nafter adding an invented zero row 3.4736842105263155\ncaught duplicate key\ncaught no within-design variation"
+  },
+  {
+   "slug": "qlib-search-shift",
+   "title": "沿用上次的最佳窗口，四次搜索会漏掉什么？",
+   "category": "数据工程",
+   "date": "2026-12-26",
+   "sourceIds": [
+    "R0023"
+   ],
+   "scope": "Yang 等《Qlib: An AI-oriented Quantitative Investment Platform》2020 年预印本第一版，第 3.4 节及第 4.1 节，PDF 第 5 页末至第 6 页，核对调参分布公式、图 4 所在段及表 1 的实验边界。离散化、混合分布和两种模拟环境为独立拓展。原文无编号习题。",
+   "exerciseCount": 0,
+   "variationCount": 2,
+   "summary": "在同样四次试验预算下，围绕旧参数搜索，命中最佳窗口的机会既可能超过 96%，也可能降到千分之一以下。手推概率并用一万轮模拟验证。",
+   "sections": [
+    {
+     "heading": "第 5 页末，数据准备完以后还要做什么",
+     "paragraphs": [
+      "Xiao Yang、Weiqing Liu、Dong Zhou、Jiang Bian 和 Tie-Yan Liu 在 Qlib 论文第 3.4 节先提到典型数据集、预处理方法和学习目标。上一篇讨论怎样复用已计算的特征。这一节多问一步，拿到同一版数据以后，要把有限的训练次数花在哪些超参数上？",
+      "设要用过去若干期的均值预测下一个响应。窗口长度 w 决定使用多少历史数据。它在计算本期平均值之前就要设定，可以用验证期表现挑选。这里待选的是 w，评价它的是预测误差。把某一次得到的平均值误当成待搜索的超参数会把两个层次混在一起。"
+     ]
+    },
+    {
+     "heading": "第 6 页，为什么上一次的结果会进入公式",
+     "paragraphs": [
+      "作者指出时间序列研究经常随新数据到来而周期性重训。上一轮的优良超参数有时仍在新一轮好解的附近。第 3.4 节据此提出调整候选参数的抽取分布。这里需要特别标出前提。若新旧最优位置接近，把更多预算投在旧值附近就可能有帮助。若目标关系突然变化，同一动作会让远处的新解很难被抽到。",
+      "原文的公式可改写为 q(x)＝p(x)φ(x)/Eₚ[φ(X)]。p 是原搜索分布，φ 是以上轮最优值 θ₀ 为中心、方差 σ² 的正态密度。q 是本轮提议参数时使用的分布。式中的 x 只是待选参数的位置，不是某只股票的观测值。",
+      "分母是把 p 与 φ 的乘积在全搜索域上积分得到的常数。若候选只有几个离散值，就改成逐项求和。只要这个常数有限且大于零，所有 q 相加就恰好为 1。若只把两个数相乘而没有归一化，得到的是相对权重。"
+     ]
+    },
+    {
+     "heading": "从密度比看 σ 的作用",
+     "paragraphs": [
+      "对于两个原本都有机会被抽到的候选 a、b，取 q(a)/q(b)，分母正好消掉，剩下 p(a)/p(b) 乘 exp{−[(a−θ₀)²−(b−θ₀)²]/(2σ²)}。原分布相同时，距旧点两倍远，指数中的距离惩罚会变成四倍。",
+      "σ 越大，距离差对比例的影响越弱。在固定有限候选集上，σ 趋向无穷时，各点的指数权重趋于相同，q 回到 p。σ 很小时，质量集中到原分布支持范围内距离最近的点。若两个点距中心一样近，它们之间仍按原概率比例分配。",
+      "原文说搜索范围不变。数学上，正态密度在任一有限位置都为正，原先允许的候选仍有正概率，原先概率为零的点也不会凭空出现。计算机中极小的指数可能下溢成零。范围没有改变与有限预算能看见所有候选，是两件要分开检查的事。"
+     ]
+    },
+    {
+     "heading": "手算五个窗口的提议概率",
+     "paragraphs": [
+      "取候选 1、2、3、4、5，原概率各 0.2。上轮最优是 1，令 σ＝1。去掉每个候选共有的常数，权重为 1、exp(−0.5)、exp(−2)、exp(−4.5)、exp(−8)。加在一起约 1.75331。各自除以这个总和，得到 0.57034966、0.34593456、0.07718843、0.00633601、0.00019133。",
+      "取第 5 个窗口为例。它比窗口 1 远四格，权重比为 exp(−8)，单次被抽到的概率约 0.01913%。它仍然在搜索范围中，实际得到一次试验的机会却很小。这是按原文连续密度的相对权重做的离散教学实现，没有假定平台内部也逐个枚举这五个点。"
+     ]
+    },
+    {
+     "heading": "四次预算能看见最优点吗？",
+     "paragraphs": [
+      "假设每次独立有放回地提出一个候选，重复也消耗一次预算。给定一个唯一最优候选，它的单次提议概率为 p，四次全都没提到的概率为 (1−p)⁴。因此四次至少命中一次的概率为 1−(1−p)⁴。这个推导还要求验证分数在本次搜索中固定，命中后能按分数选到它。",
+      "均匀分布下，任何一个指定窗口的命中率都是 1−0.8⁴＝59.04%。围绕旧点搜索，若最优仍是 1，命中率约 96.5923%。若最优变成 5，命中率只有约 0.07651%。前后差异完全由提议概率带来，单次计算一个候选的代价没有改变。",
+      "当每轮训练本身带噪声时，抽到真正最优的候选也可能因评分误差被放弃。若缓存命中的重复候选不计预算，或使用不放回搜索，四次未命中的乘法式也需要修改。先给预算下定义，才知道这个数适用于哪项实验。"
+     ]
+    },
+    {
+     "heading": "落地项目，两种可以逐点算清的时间序列",
+     "paragraphs": [
+      "附件构造 65 期输入，按 0、0、0、0、5 的顺序循环。编号从 0 开始。第 t 期候选预测为前 w 期输入的平均值，即从 t−w 到 t−1。两个环境都加上交替的 ±0.1 扰动。前 5 期只提供历史，编号 5—24 是上一轮验证期，25—44 是新验证期，45—64 为留出的评分期。",
+      "环境甲从头到尾把上期输入加扰动作为目标。环境乙在第 25 期之前与甲相同，从第 25 期起改成前五期均值加扰动。于是两个环境在旧验证期都会选中 1。新时期的甲依旧应选 1，乙则应选 5。故意给两个环境相同的过去，才能单独看清沿用老经验的收益与风险。",
+      "先验算乙。任意连续五个输入的和都为 5，所以五期均值总是 1，预测误差只剩扰动，均方误差为 0.01。若改用上期输入，五个位置中四次预测 0、一次预测 5。相对无噪声目标 1，平方误差平均为 (4×1²+4²)/5＝4。20 期恰含完整周期，扰动每隔五期反号，交叉项抵消，总分为 4.01。"
+     ]
+    },
+    {
+     "heading": "先穷举算真值，再限制搜索者只能试四次",
+     "paragraphs": [
+      "程序先用五个候选全部计算验证误差，作为独立核对表。环境甲的五个分数依次为 0.01、2.51、3.343333、3.76、4.01。环境乙为 4.01、1.51、0.676667、0.26、0.01。模拟搜索者在每轮只能从提议的四个候选中选验证误差最低者，选定后才读该候选在留出段的误差。",
+      "各方案用标准库 Random(2026) 重复 10,000 轮。环境甲中，均匀搜索有 5,908 轮选中窗口 1，局部搜索有 9,689 轮。两者平均留出均方误差分别为 1.148467、0.087833。环境乙中，均匀搜索有 5,847 轮选中窗口 5，局部搜索只选中 6 轮，平均留出误差分别为 0.196283、1.526558。",
+      "理论命中率在乙的局部搜索中约为 0.0007651，乘 10,000 得约 7.65 次，实测 6 次并无矛盾。不要把 6/10000 当作精确的理论概率。另一个容易漏掉的事实是，本项目的输入与扰动刻意周期化，验证和留出段的各候选均方误差相同。它能隔离搜索分布的影响，却没有模拟真实市场中的估计噪声。"
+     ]
+    },
+    {
+     "heading": "自己加一道保护，留出五分之一的广域搜索",
+     "paragraphs": [
+      "作为独立改动，设 q混＝0.8q+0.2p。每次有两成机会沿用原分布，其余按旧点附近的分布提议。五个点的原概率均为 0.2，每个点因此至少分到 0.04。窗口 5 的实际单次概率约 0.04015306，四次命中约 15.1195%。这个 20% 是人为设置的比较条件。",
+      "环境甲的混合方案实测 9,394 轮命中，平均留出误差 0.162458。环境乙有 1,460 轮命中，平均误差 1.050250。它在甲落后于局部搜索，在乙仍落后于均匀搜索。保留少量探索能减轻特定失误，不能保证同时胜过两种方法。"
+     ]
+    },
+    {
+     "heading": "回到第 4.1 节，怎样保存一次可复算的搜索",
+     "paragraphs": [
+      "第 6 页第 4.1 节和图 4 介绍通过配置组织研究流程，也允许用代码逐个组合模块。若实际研究要复算这次选择，至少保存时间切分、特征版本、目标定义、上轮最优值、候选原权重、σ、提议预算、重复计费方式、随机种子、每次提议及其验证分数。留出分数应在选择规则固定之后再读取。",
+      "紧邻的表 1 对照的是数据加载、表达式计算和结果组合的耗时。它没有报告上述调参分布的命中率，也无法证明把概率集中到旧点附近会降低真实预测损失。附件没有运行 Qlib、训练交易模型或估计收益，数字只说明指定合成任务中的搜索代价。"
+     ]
+    },
+    {
+     "heading": "变式一，预算需要增加到多少？",
+     "paragraphs": [
+      "仍然均匀有放回地抽五个窗口，希望指定最优窗口至少出现一次的概率达到 90%。最小预算是多少？若改为均匀不放回呢？",
+      "解。有放回时要求 0.8ᴮ≤0.1。取对数，由于 log(0.8) 为负，得到 B≥log(0.1)/log(0.8)≈10.32，最小整数为 11。不放回时，抽 B 个不同候选命中指定候选的概率为 B/5，抽四个只有 80%，五个全试才能达到标准。"
+     ]
+    },
+    {
+     "heading": "变式二，零权重点怎样救回来？",
+     "paragraphs": [
+      "若在最初设定中直接排除了窗口 5，原权重改成 (0.25,0.25,0.25,0.25,0)。仍然按 0.8q+0.2p 混合，窗口 5 能重新获得机会吗？",
+      "解。局部权重中 p₅×φ(5)＝0，归一化仍是零。再混回同一份 p，0.8×0+0.2×0 仍是零。附件对此有断言。若确认该窗口业务上允许，可将探索部分换为覆盖五点的均匀分布，单次概率才变为 0.04，四次命中率为 1−0.96⁴≈15.07%。"
+     ]
+    },
+    {
+     "heading": "下一步读什么",
+     "paragraphs": [
+      "Bergstra 与 Bengio 的随机搜索论文解释了为什么高维问题中只有少数超参数重要时，固定网格可能浪费试验。读时把“各维怎样分配预算”和“是否向上轮最优值集中”分开，这篇研究没有替当前时序任务证明后一条。",
+      "Cawley 和 Talbot 讨论有限验证样本上反复选择造成的过拟合。可把项目中的周期扰动换成独立噪声，再记录三个量。真正最佳候选是否出现、它是否被验证分数选中、选中后留出误差是多少。三个答案就有机会不再同步。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原文 · Qlib 2020 年预印本第一版",
+     "href": "https://arxiv.org/abs/2009.11189v1"
+    },
+    {
+     "label": "Bergstra 与 Bengio · 随机搜索基准",
+     "href": "https://jmlr.org/papers/v13/bergstra12a.html"
+    },
+    {
+     "label": "Cawley 与 Talbot · 模型选择的过拟合",
+     "href": "https://www.jmlr.org/papers/v11/cawley10a.html"
+    },
+    {
+     "label": "前篇 · 缓存与数据版本",
+     "href": "#qlib-cache-and-data-vintages"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"Finite-grid interpretation of the search law in Qlib, section 3.4.\nSynthetic forecast task only. No Qlib installation, real prices or trades.\n\"\"\"\nfrom math import exp, fsum, isclose\nfrom random import Random\nfrom statistics import mean\n\nWINDOWS = (1, 2, 3, 4, 5)\nPRIOR = (.2,)*5\nBUDGET = 4\n\n\ndef local_law(center, sigma, prior=PRIOR, mix=0.0):\n    if sigma <= 0 or not 0 <= mix <= 1 or not isclose(fsum(prior), 1):\n        raise ValueError(\"bad search law\")\n    if len(prior) != len(WINDOWS) or any(p < 0 for p in prior):\n        raise ValueError(\"invalid prior\")\n    weights = [p*exp(-.5*((w-center)/sigma)**2) for w, p in zip(WINDOWS, prior)]\n    z = fsum(weights)\n    if z <= 0:\n        raise ArithmeticError(\"all weights vanished\")\n    law = [(1-mix)*a/z + mix*p for a, p in zip(weights, prior)]\n    assert isclose(fsum(law), 1)\n    return law\n\n\ndef forecasts(x, t):\n    # Information available strictly before t.\n    return [mean(x[t-w:t]) for w in WINDOWS]\n\n\ndef scores(x, y, start, stop):\n    return [mean((forecasts(x, t)[w-1]-y[t])**2\n                 for t in range(start, stop)) for w in WINDOWS]\n\n\ndef study(law, valid, future, repeats=10000):\n    winner = min(range(5), key=lambda i: (valid[i], i))\n    success = 1-(1-law[winner])**BUDGET\n    rng = Random(2026)\n    hits = 0\n    losses = []\n    for _ in range(repeats):\n        # With replacement: duplicate draws still consume a proposal slot.\n        indices = rng.choices(range(5), weights=law, k=BUDGET)\n        selected = min(indices, key=lambda i: (valid[i], i))\n        hits += selected == winner\n        # The future is scored only after the window is frozen.\n        losses.append(future[selected])\n    assert abs(hits/repeats - success) < .02\n    print(\"p(hit), observed, average holdout MSE\", round(success, 8),\n          hits/repeats, round(mean(losses), 6))\n    return success\n\n\ndef main():\n    x = [0, 0, 0, 0, 5]*13\n    # Target rule switches at t=25. The error term alternates +/-0.1.\n    same = [0]*5\n    shift = [0]*5\n    for t in range(5, 65):\n        f = forecasts(x, t)\n        noise = .1 if t%2 else -.1\n        same.append(f[0]+noise)\n        shift.append((f[0] if t < 25 else f[4])+noise)\n    old = scores(x, shift, 5, 25)\n    previous = WINDOWS[old.index(min(old))]\n    assert previous == 1 and isclose(old[0], .01)\n    local = local_law(previous, 1)\n    mix = local_law(previous, 1, mix=.2)\n    print(\"previous validation\", old)\n    print(\"local probabilities\", [round(p, 8) for p in local])\n    print(\"mixed probabilities\", [round(p, 8) for p in mix])\n    for label, y, optimal in ((\"stable\", same, 1), (\"changed\", shift, 5)):\n        valid = scores(x, y, 25, 45)\n        test = scores(x, y, 45, 65)\n        print(label, \"new validation errors\", valid)\n        assert WINDOWS[valid.index(min(valid))] == optimal\n        assert isclose(min(valid), .01)\n        results = []\n        for name, law in ((\"uniform\", PRIOR), (\"local\", local), (\"20% uniform\", mix)):\n            print(name, end=\" \")\n            results.append(study(law, valid, test))\n        assert isclose(results[0], .5904)\n        if label == \"stable\":\n            assert results[1] > results[2] > results[0]\n        else:\n            assert results[1] < results[2] < results[0]\n    zero = local_law(1, 1, prior=(.25, .25, .25, .25, 0), mix=.2)\n    assert zero[4] == 0\n    assert forecasts(x, 25) == forecasts(x[:25] + [999]*40, 25)\n    print(\"weight of a point excluded by the original prior\", zero[4])\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "previous validation [0.009999999999999988, 2.51, 3.343333333333333, 3.7600000000000002, 4.01]\nlocal probabilities [0.57034966, 0.34593456, 0.07718843, 0.00633601, 0.00019133]\nmixed probabilities [0.49627973, 0.31674765, 0.10175075, 0.04506881, 0.04015306]\nstable new validation errors [0.009999999999999988, 2.51, 3.343333333333333, 3.7600000000000002, 4.01]\nuniform p(hit), observed, average holdout MSE 0.5904 0.5908 1.148467\nlocal p(hit), observed, average holdout MSE 0.96592306 0.9689 0.087833\n20% uniform p(hit), observed, average holdout MSE 0.935619 0.9394 0.162458\nchanged new validation errors [4.01, 1.5100000000000002, 0.6766666666666667, 0.26, 0.010000000000000005]\nuniform p(hit), observed, average holdout MSE 0.5904 0.5847 0.196283\nlocal p(hit), observed, average holdout MSE 0.0007651 0.0006 1.526558\n20% uniform p(hit), observed, average holdout MSE 0.151195 0.146 1.05025\nweight of a point excluded by the original prior 0.0"
+  },
+  {
+   "slug": "erc-log-constraint",
+   "title": "等风险组合续读｜为什么加一条对数约束，就能让风险贡献相等？",
+   "category": "投资组合",
+   "sourceIds": [
+    "R0326"
+   ],
+   "date": "2026-12-26",
+   "scope": "Maillard、Roncalli 与 Teïletche（2010），印刷页 63–64（PDF 第 4–5 页）式（5）至（8）的数值求解与波动排序部分，及印刷页 68–69（PDF 第 9–10 页）附录 A、B 全部证明和尾注 6。未覆盖第 64 页最优性讨论及历史检验。无原文习题，附四道自编变式。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "从等风险条件变到一个凸优化问题，最容易漏掉的是先不把权重加总为一。先证明未归一化解的存在和唯一，再用一个三维模拟矩阵检验两套约束、三种方差及风险预算变化。",
+   "sections": [
+    {
+     "heading": "第 63 页式（5） · 右边已经偷偷用了待求权重",
+     "paragraphs": [
+      "若一张表给出三个分量的 β，直接按它们的倒数归一化，能求出等风险贡献组合吗？先问这些 β 相对于谁计算。若相对于某个固定的外部指数，它们一般不满足本题的方程。论文中的参照物恰是我们尚未求出的组合。",
+      "本篇续读 Sébastien Maillard、Thierry Roncalli 与 Jérôme Teïletche 的《The Properties of Equally Weighted Risk Contribution Portfolios》。前篇从现成权重反推各项贡献，这次反向求解。所有数字均为无单位的模拟矩阵运算，目的是核对 2010 年论文的数学结论。",
+      "设 Σ 为对称正定协方差矩阵，x 非负且总和为 1。记 V＝xᵀΣx，σ＝√V，qᵢ＝xᵢ(Σx)ᵢ。把所有 qᵢ 加起来恰得 V，所以等风险贡献要求每个 qᵢ＝V/n。对组合本身的 βᵢ＝(Σx)ᵢ/V，因此 xᵢβᵢ＝1/n。这时 βᵢ 全为正，才能把 xᵢ 写成与 1/βᵢ 成比例。换一个 x，Σx 和 V 都会改变，式（5）提供的是自洽条件。"
+     ]
+    },
+    {
+     "heading": "第 63 页式（6） · 对称求和到底在惩罚什么",
+     "paragraphs": [
+      "式（6）把所有分量两两比较，最小化 D＝ΣᵢΣⱼ(qᵢ−qⱼ)²。展开平方，两个纯平方项各出现 n 次，交叉项加总为 −2(Σqᵢ)²。若记 q̄＝V/n，则 D＝2nΣᵢ(qᵢ−q̄)²。因而最小值若等于零，就同时满足全部等贡献方程。",
+      "这里 qᵢ 自己已经是权重的二次式，D 通常为四次式。数值算法停下，不足以说明 D 已降到零。再看尺度，若把权重全部乘 t，qᵢ 乘 t²，D 乘 t⁴。去掉加总约束又没有其他尺度限制时，只要把权重全缩小，就能把目标值压得很低。论文提到的替代写法给权重之和设置正下界，正是为了挡住零向量。",
+      "自编变式一。设某次模拟解的 q＝(1,2,3)。原目标有六个非零有序差，D＝2×(1＋4＋1)＝12。把向量缩为原来的 1/10 后，D 变为 0.0012，三项份额却仍是 1/6、1/3、1/2。若用最大份额偏差 max|qᵢ/V−1/3| 检查，两次都为 1/6。这个反例说明核验应当同时看归一化约束和相对残差。"
+     ]
+    },
+    {
+     "heading": "第 63 页式（7）、第 68 页附录 A · 为什么先让权重和自由变化",
+     "paragraphs": [
+      "暂时另用 y 表示未经归一化的正向量。最小化 σ(y)＝√(yᵀΣy)，约束 Σln yᵢ≥c，c 为有限实数。这个写法没有要求 Σyᵢ＝1。对数定义域已迫使每个 yᵢ＞0。把约束改写成 Πyᵢ≥eᶜ，就能看出它阻止某个坐标在其余坐标有限时掉到零。",
+      "为什么一定有解？取每个 yᵢ 都等于 exp(c/n＋1)，可严格满足约束。把搜索限制在不比这个可行点更差的区域。正定性给出 yᵀΣy≥λ最小‖y‖²，故每个坐标都不超过某个有限 M。再由乘积下界，每个坐标至少为 eᶜ/Mⁿ⁻¹。这样搜索区域闭且有界，连续目标能取到最小值。",
+      "为什么解唯一？Σln yᵢ 是凹函数，所以它的上水平集是凸集。若两个可行点都达到最小值，它们的中点也可行。将目标等价改写成 yᵀΣy/2，正定性使该二次函数严格凸，两个不同解的中点将给出更小的值，矛盾。这里使用平方目标是为了严格凸性，保留原波动率目标时，沿同一射线它对尺度是线性的。"
+     ]
+    },
+    {
+     "heading": "附录 A 的一阶条件 · 为什么每项都等于同一个乘子",
+     "paragraphs": [
+      "最优点必满足 Σln yᵢ＝c。否则令 t＝exp[(c−Σln yᵢ)/n]，此时 0＜t＜1。把 y 换成 ty 后，对数和刚好为 c，波动率却乘了 t，和原点最优相矛盾。",
+      "沿用原文的波动率目标，拉格朗日函数写成 σ(y)−λ(Σln yᵢ−c)。正坐标下非负约束不起作用。已有严格可行点，凸优化的一阶条件可用。对第 i 项求导得到 (Σy)ᵢ/σ(y)−λ/yᵢ＝0。两边乘 yᵢ，恰好出现每一项对组合波动率的贡献。",
+      "把 n 个等式相加，左边的贡献总和为 yᵀΣy/σ(y)＝σ(y)，故 λ＝σ(y)/n＞0。乘子为正的原因可由这个求和直接得到，单靠约束碰到边界一般不能断定乘子严格为正。最后令 S＝Σyᵢ，x＝y/S。所有 qᵢ 同除以 S²，份额不变，等贡献条件完整保留。",
+      "反方向也可核对唯一性。若某个归一化 x 等贡献，则每项 qᵢ＝V/n＞0，因此各坐标全正。把它放大或缩小到对数和等于 c，所得向量满足刚才的一阶条件。由于这是凸问题，条件已充分，且未归一化解唯一，所以也不会有第二个不同的归一化等贡献解。"
+     ]
+    },
+    {
+     "heading": "第 64 页式（8）与附录 B · 同一个字母 c，归一化前后取值不同",
+     "paragraphs": [
+      "式（8）加回总和为 1 的约束。若式（7）求得 y，令 S＝Σyᵢ，那么 x＝y/S 满足 Σln xᵢ＝c−n ln S。把右边记为 c*。假如在总和为 1、对数和至少为 c* 的范围里能找到波动率更低的 z，那么 Sz 在原问题里也可行，且优于 y，矛盾。这证明应该把 c* 代回式（8）。",
+      "随着式（8）的对数下界提高，可行集合只会缩小，最小波动率不可能下降。去掉这条约束就是同样非负、加总为 1 的最小方差问题。另一端由凹函数的 Jensen 不等式，Σln xᵢ≤n ln(Σxᵢ/n)＝−n ln n，等号只在全部相等时取得。故阈值升到 −n ln n 时只剩等权点，再高就无解。",
+      "在 c* 处取等风险解，就证明了 σ最小方差≤σ等贡献≤σ等权。这个顺序只针对同一个 Σ、同一组可选分量和文中给定的约束。它没有声称各坐标权重逐个介于另两种解之间，也没有给出未来样本的收益排序。",
+      "尾注 6 提到的熵为 −Σxᵢln xᵢ。式（8）的对数和没有 xᵢ 这个权重。若一个坐标趋零，它自身对熵的贡献趋零，未加权的 ln xᵢ 却趋向负无穷。两种目标即使都在等权处取到最大，也不能直接互换。"
+     ]
+    },
+    {
+     "heading": "手算三维例子 · 把尺度、方差和风险份额逐一对齐",
+     "paragraphs": [
+      "模拟 Σ 的三行依次是 (4,1,0)、(1,4,0)、(0,0,5/4)。前两维的特征值为 5 和 3，第三维为 5/4，故矩阵正定。交换前两维不改变问题，唯一解必形如 (a,a,b)。此时 Σx＝(5a,5a,5b/4)，贡献分子分别为 5a²、5a²、5b²/4。",
+      "等贡献给出 b＝2a，再由 2a＋b＝1 得 (1/4,1/4,1/2)。每个 qᵢ＝5/16，故 V＝15/16。若在式（7）取 y＝(1,1,2)，则对数和 c＝ln 2，S＝4，归一化后 c*＝ln 2−3ln 4＝−ln 32，约为 −3.465736。这个负数才能放进式（8），直接把正数 ln 2 填进去会超过允许的最大值。",
+      "最小方差时，把 b＝1−2a 代入 V＝10a²＋5b²/4，得到 V＝15a²−5a＋5/4。导数 30a−5 等于零时 a＝1/6，b＝2/3，落在允许区间，方差为 5/6。等权时则有 V＝(10＋5/4)/9＝5/4。三个数满足 5/6＜15/16＜5/4，开平方保持顺序。"
+     ]
+    },
+    {
+     "heading": "自编变式二、三 · 改变尺度与改变矩阵条件的后果",
+     "paragraphs": [
+      "变式二。把式（7）的下界从 c 改为 c＋3ln 2。原解乘 2 后每个对数增加 ln 2，恰好可行。若新问题另有更优解，全部除以 2 就会打败旧解，故新解正是 (2,2,4)。归一化权重不变。若把同样的增量施加到式（8）的 c*，就得到 −ln 4，高于 −3ln 3，根本没有可行点。两种尺度的区别因而可直接检验。",
+      "变式三。把矩阵改成两维对角阵 diag(1,0)，约束 y₁y₂≥1。令 y＝(1/t,t)，t＞0，波动率为 1/t，能逼近零，却不能在任何可行点达到零。矩阵仅半正定时，坐标不一定能被目标值控制。这个反例说明正定性在存在性证明里承担了实际工作。"
+     ]
+    },
+    {
+     "heading": "论文延伸和变式四 · 将等贡献改成指定份额",
+     "paragraphs": [
+      "Théophile Griveau-Billion、Jean-Charles Richard 与 Thierry Roncalli 在 2013 年《A Fast Algorithm for Computing High-dimensional Risk Parity Portfolios》第 3 页第 2.1 节讨论怎样逐个坐标更新风险预算。论文式（3）以波动率为目标。配套程序为便于手算，另取二次目标 H(y)＝yᵀΣy/2−Σbᵢln yᵢ，所有 bᵢ＞0。两种写法固定的尺度不同，归一化后的方程可直接比较。",
+      "令 H 的偏导为零，得 yᵢ(Σy)ᵢ＝bᵢ。加总后得 yᵀΣy＝Σbᵢ，所以归一化风险份额正是 bᵢ/Σbⱼ。固定其他坐标，仅更新第 i 个数 t，令 d＝Σⱼ≠ᵢΣᵢⱼyⱼ，则 t 满足 Σᵢᵢt²＋dt−bᵢ＝0。两根乘积为负，取唯一正根。程序按顺序更新，逐轮检查目标不升和一阶残差，而非仅凭权重变化很小就停下。",
+      "变式四。若把 b 从 (1,1,1) 改为 (4,4,4)，未归一化解全部乘 2，份额不变。若改成 (1,1,4)，则第三项与第一项的贡献比应为 4。设新的权重为 (a,a,z)，方程就是 z²/(4a²)＝4，故 z＝4a，2a＋z＝1 给出 (1/6,1/6,2/3)。这次恰与本例最小方差点重合，是当前参数所致。程序得到三种方差 0.833333、0.937500、1.250000，并独立检查两种份额目标。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原论文 · Maillard、Roncalli 与 Teïletche（2010）",
+     "href": "https://doi.org/10.3905/jpm.2010.36.4.060"
+    },
+    {
+     "label": "延伸论文 · 逐坐标求解风险预算（第 3 页）",
+     "href": "https://arxiv.org/pdf/1311.4057#page=3"
+    },
+    {
+     "label": "前篇 · 怎样计算各项的波动贡献",
+     "href": "#equal-risk-contributions"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"用纯模拟正定矩阵验证 ERC 约束与归一化，不读取真实投资数据。\n横向比较三种解的二次型值。变式将等额风险份额改为 1:1:4。\n收敛检查基于一阶方程残差，独立核对解析结果和目标函数值。\n\n运行结果\nvariance MV,ERC,equal=0.833333,0.937500,1.250000\nlog_sum=-3.465736\ntarget=[1, 1, 1] x=0.250000,0.250000,0.500000\ntarget=[4, 4, 4] x=0.250000,0.250000,0.500000\ntarget=[1, 1, 4] x=0.166667,0.166667,0.666667\n\"\"\"\n\nfrom math import isclose, log, sqrt\n\n\nMATRIX = ((4, 1, 0), (1, 4, 0), (0, 0, 1.25))\n\n\ndef pieces(x):\n    return [xi * sum(a * z for a, z in zip(row, x))\n            for xi, row in zip(x, MATRIX)]\n\n\ndef objective(y, target):\n    return sum(pieces(y))/2 - sum(b*log(t) for t, b in zip(y, target))\n\n\ndef solve(target):\n    y = [1.0] * len(target)\n    for _ in range(100):\n        before = objective(y, target)\n        for i, row in enumerate(MATRIX):\n            d = sum(a * y[j] for j, a in enumerate(row) if i != j)\n            root = sqrt(d*d + 4 * row[i] * target[i])\n            y[i] = 2 * target[i] / (root + d) if d >= 0 else (root - d)/(2*row[i])\n        assert objective(y, target) <= before + 1e-12\n        if max(abs(a-b) for a, b in zip(pieces(y), target)) < 1e-12:\n            return [t / sum(y) for t in y]\n    raise ArithmeticError(\"一阶残差未达到要求\")\n\n\ndef verify():\n    mv, equal = [1/6, 1/6, 2/3], [1/3] * 3\n    erc = solve([1, 1, 1])\n    assert all(isclose(u, v) for u, v in zip(erc, [1/4, 1/4, 1/2]))\n    assert all(isclose(part, 5/16) for part in pieces(erc))\n    variances = [sum(pieces(x)) for x in (mv, erc, equal)]\n    assert all(isclose(u, v) for u, v in zip(variances, [5/6, 15/16, 5/4]))\n    print(\"variance MV,ERC,equal=\" + \",\".join(f\"{v:.6f}\" for v in variances))\n    print(f\"log_sum={sum(map(log, erc)):.6f}\")\n    for b in ([1, 1, 1], [4, 4, 4], [1, 1, 4]):\n        x = solve(b)\n        rc = pieces(x)\n        assert all(isclose(p / sum(rc), t / sum(b)) for p, t in zip(rc, b))\n        expected = mv if b[-1] != b[0] else erc\n        assert all(isclose(p, q) for p, q in zip(x, expected))\n        print(f\"target={b} x=\" + \",\".join(f\"{v:.6f}\" for v in x))\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "variance MV,ERC,equal=0.833333,0.937500,1.250000\nlog_sum=-3.465736\ntarget=[1, 1, 1] x=0.250000,0.250000,0.500000\ntarget=[4, 4, 4] x=0.250000,0.250000,0.500000\ntarget=[1, 1, 4] x=0.166667,0.166667,0.666667"
+  },
+  {
+   "slug": "sharpe-skewness-error",
+   "title": "夏普比率续读｜同样是 0.5，为什么估计误差能相差一倍多？",
+   "category": "金融计量",
+   "sourceIds": [
+    "R0443"
+   ],
+   "date": "2026-12-26",
+   "scope": "Andrew W. Lo（2002）第 37–39 页式（1）至（12）与表 1，附录 A 第 46 页式（A1）至（A4）、第 49 页式（A27）左上角矩阵，分别对应 PDF 第 3–5、12、15 页。补读 Ledoit 与 Wolf（2008）第 2 节和备注 3.1。限于单期抽样误差，未重读时间聚合段。无书面留题，附四道自编变式。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "从 Lo 第 1 张表的 0.188 和 0.303 出发，逐步推导样本均值与方差怎样一起影响夏普估计量。再造出两组均值、方差和峰度相同的独立样本，单独翻转偏度，检验常见简式的适用范围。",
+   "sections": [
+    {
+     "heading": "第 37 页式（1）至（4） · 先把三种波动分开",
+     "paragraphs": [
+      "设同一个统计实验可以反复重来，每次都抽 100 个观测值，再算一个夏普比率。每次得到的数字会有多分散？这个问题问的是估计量的标准误。它和原始观测值的标准差不同，也和把单期指标换算到更长周期的问题不同。",
+      "Andrew W. Lo 在《The Statistics of Sharpe Ratios》中先固定一个观测周期和常数基准 Rf。记 Y＝R−Rf，m＝E(Y)，v＝Var(Y)＝σ²，要求 σ＞0。总体夏普比率 S＝m/σ。将常数基准先减掉只改变均值，方差保持不变。若基准本身随时间随机变化，就需要重新计算差值的方差与协方差。",
+      "给定 T 个观测，记 m̂ 为样本均值，v̂＝Σ(Yₜ−m̂)²/T，Ŝ＝m̂/√v̂。这与原文第 37 页式（3b）采用的分母 T 一致。若改用 T−1，标准差会乘 √[T/(T−1)]，估计的比率反而乘 √[(T−1)/T]。两种写法的大样本一阶结果相同，小样本复算却会出现差异。若 v̂＝0，普通比率本身没有定义。"
+     ]
+    },
+    {
+     "heading": "第 38 页式（5）至（7） · 只有独立同分布，还缺哪一步",
+     "paragraphs": [
+      "主文这一节名为 IID Returns。它用到的简化矩阵要求三阶中心矩为零，四阶中心矩等于 3σ⁴。独立同分布的正态样本满足这两个条件。一般独立同分布样本只保证不同期之间没有依赖，无法保证单期分布对称，也无法指定四阶矩。以下先推导比较一般的情况，再回到原表。",
+      "令 Uₜ＝Yₜ−m，记 μ₃＝E(U³)、μ₄＝E(U⁴)。均值误差是 Uₜ 的平均。方差误差有一个精确分解，v̂−v＝Σ(Uₜ²−v)/T−(m̂−m)²。它来自把 Yₜ−m̂ 写成 Uₜ−(m̂−m) 后展开平方，并利用 ΣUₜ/T＝m̂−m。",
+      "在独立同分布且方差有限时，√T(m̂−m) 的量级保持有界。于是 √T(m̂−m)²＝[√T(m̂−m)]²/√T 依概率趋零。研究一阶误差时，只需联合考察每个观测给出的两个数 U 和 U²−v。第二个数的方差涉及 U⁴，因此对这一对变量直接使用通常的多元中心极限定理，需要四阶矩有限。"
+     ]
+    },
+    {
+     "heading": "第 46 页附录 A 与第 49 页式（A27） · 左上角的两个非对角项",
+     "paragraphs": [
+      "这对变量的协方差矩阵可逐格计算。左上角是 E(U²)＝σ²。非对角项是 E[U(U²−v)]＝μ₃，因为 E(U)＝0。右下角是 E[(U²−v)²]＝μ₄−σ⁴。将这三项写成矩阵，就与论文附录式（A27）左上角的二阶块一致。",
+      "若 U 正态，则 μ₃＝0、μ₄＝3σ⁴，矩阵简化为对角元 σ² 和 2σ⁴，正是较早的式（A1）用于简化计算的形式。此时联合极限为高斯分布，非对角项为零可推出极限中两坐标独立。这个判断并不允许把任意分布下的样本均值和方差都当成相互独立。",
+      "自编变式一。让 U 以相同概率取 −1 和 1。方差为 1，三阶矩为 0，四阶矩却只有 1。每次 U² 都等于 1，所以 v̂＝1−(m̂−m)²，方差估计的一阶随机项完全消失。代入一般矩阵得右下角 1−1＝0，代入正态简式却会给 2。由此可见，即便分布完全对称，也还要检查四阶矩。"
+     ]
+    },
+    {
+     "heading": "第 46 页式（A2）至（A4） · 把两种误差传给比率",
+     "paragraphs": [
+      "把 S 写成 g(m,v)＝m/√v。对均值求偏导得 1/σ。对方差求偏导得 −m/(2σ³)＝−S/(2σ²)。这是对 v 求导，不能把 v 和标准差 σ 混为同一个变量。第一阶泰勒展开给出 Ŝ−S 约等于 (m̂−m)/σ−S(v̂−v)/(2σ²)。",
+      "记标准化扰动 Z＝U/σ。一条观测对一阶误差的贡献可合写为 W＝Z−S(Z²−1)/2。它的期望为零。把 W 平方后取期望，第一项给 1，交叉项给 −S·E(Z³)，最后一项给 S²[E(Z⁴)−1]/4。于是 √T(Ŝ−S) 的渐近方差为 V＝1−γS＋(κ−1)S²/4，其中 γ 是偏度，κ 是普通峰度。",
+      "这里 κ 在正态分布下为 3。若软件报告的是超额峰度 κₑ＝κ−3，最后一项应写成 (κₑ＋2)S²/4。另一个常见错误是漏掉 √T。V 对应放大后的误差，Ŝ 本身的标准误近似为 √(V/T)。"
+     ]
+    },
+    {
+     "heading": "第 38 至 39 页表 1 与式（9）至（12） · 复算两个格子",
+     "paragraphs": [
+      "按正态情形，V＝1＋S²/2。取表中 T＝60、S＝1.5，V＝2.125，故标准误约为 √(2.125/60)＝0.188193。S 改为 3，V＝5.5，标准误为 0.302765。四舍五入得到表 1 的 0.188 和 0.303。两个格子的算术可以复现，适用条件仍需单独说明。",
+      "式（10）把未知 S 用样本估计替代，再用正态近似构造区间。以模拟观测 Ŝ＝1.5、T＝60 为例，半宽约 1.96×0.188193＝0.36886，区间约为 [1.131,1.869]。这是在模型与大样本近似成立时的重复抽样覆盖率解释。单次算出的区间不会给未来观测值提供同样的覆盖承诺。",
+      "式（11）比较的是相对误差。S＞0 时，标准误除以 S 得 √[(1/S²＋1/2)/T]。固定 T，让 S 增大，绝对误差变大，但相对误差趋向 1/√(2T)。S＝0 时这个相对指标没有定义。",
+      "自编变式二。表内两种误差贡献何时相等？在简化矩阵下，均值项贡献为 1，方差项贡献为 S²/2。相等需要 |S|＝√2。S＝2 时均值贡献占 1/(1＋2)＝1/3。S＝3 时只占 1/5.5，约为 18.2%。若 γ 不为零，还有交叉项 −γS，直接沿用这两项的百分比就无法加总到正确的 V。"
+     ]
+    },
+    {
+     "heading": "自编变式三 · 只翻转偏度，保持前三个设定不动",
+     "paragraphs": [
+      "构造 Z 以 4/5 的概率取 −1/2、以 1/5 的概率取 2，再令 Y＝1/2＋Z。镜像实验令 Y′＝1/2−Z。两组都只使用模拟数值，每次独立抽取同一分布。先算 E(Z)＝−2/5＋2/5＝0，E(Z²)＝1/5＋4/5＝1。故两组总体均值都为 1/2，标准差均为 1，夏普比率均为 0.5。",
+      "三阶矩为 (4/5)(−1/8)＋(1/5)8＝1.5，四阶矩为 (4/5)(1/16)＋(1/5)16＝3.25。镜像只把偏度从 1.5 变为 −1.5，四阶矩保持不变。正偏情形的 V 是 1−0.75＋2.25/16＝0.390625。负偏情形的 V 是 1＋0.75＋2.25/16＝1.890625。",
+      "当 T＝100，一阶标准误分别为 0.0625 和 0.1375，后者是前者的 2.2 倍。若统一套用正态简式，两者都会得到 0.106066。差别来自分子分母会一起变化。S 为正时，均值升高会抬高估计比率，方差升高会压低它。两种估计误差若正相关，部分影响相互抵消，负相关时则可能互相加强。"
+     ]
+    },
+    {
+     "heading": "自编变式四 · 不靠随机抽样，算出有限样本的条件标准差",
+     "paragraphs": [
+      "令 K 为 T 次抽取中出现 Z＝2 的次数，K 服从参数 T、1/5 的二项分布。给定 K＝k，令 r＝k/T，样本扰动均值为 2.5r−0.5。两点相距 2.5，用分母 T 计算的样本标准差等于 2.5√[r(1−r)]。将分子写成 0.5±(2.5r−0.5)，即可列出两组样本比率在每个 k 下的值。",
+      "当 k＝0 或 k＝T 时，样本标准差为零。两端的总概率是 (4/5)ᵀ＋(1/5)ᵀ。T＝100 时约为 2.037×10⁻¹⁰。概率虽小，仍要报告。程序只在 1≤k≤T−1 上用二项概率重新归一化，算的是给定样本方差为正时的条件标准差。",
+      "逐项枚举得到 T＝100 时正偏组为 0.063182，负偏组为 0.145166。T＝400 时对应 0.031333 和 0.069607。与一阶公式在 T＝400 给出的 0.03125 和 0.06875 对比，可看出近似误差仍在，尤其不能把标准误公式当成小样本恒等式。"
+     ]
+    },
+    {
+     "heading": "延伸论文 · 要比较两条序列，还缺一项协方差",
+     "paragraphs": [
+      "Olivier Ledoit 与 Michael Wolf 在《Robust Performance Hypothesis Testing with the Sharpe Ratio》（2008）第 2 节和备注 3.1 明确讨论了 Lo 的简化估计在非正态情形下的限制。他们进一步处理两个比率之差。若两组数据来自相同日期，差的方差要在两项方差之和里减去两倍协方差。令两条序列完全相同，差应恒为零，恰好可以用来检查是否漏掉这一项。",
+      "原文还讨论了时间依赖和学生化时间序列自助法。本文的偏度、峰度修正只处理独立同分布情形。若跨期相关，要处理 W 在不同日期之间的协方差及相应正则条件。前篇研究跨期收益聚合，这一篇研究单期比率的抽样误差，二者分别回答不同的问题。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原论文 · Lo（2002）",
+     "href": "https://doi.org/10.2469/faj.v58.n4.2453"
+    },
+    {
+     "label": "延伸论文 · Ledoit 与 Wolf（2008）",
+     "href": "https://www.ledoit.net/Robust_Sharpe_2008.pdf#page=1"
+    },
+    {
+     "label": "前篇 · 时间聚合怎样影响夏普比率",
+     "href": "#sharpe-time-aggregation"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"单期夏普估计量的精度。复核历史论文表 1 的两个数。\n构造两个镜像二点分布，枚举每种计数的二项概率，无随机误差。\n当整列都相同时样本方差为零，单列概率报告并条件化后求标准差。\n\n运行结果\ntable_1=0.188193,0.302765\nskew=1.5 iid_se=0.0625 normal_se=0.106066\nT=100 zero_sd=2.037e-10 conditional_sd=0.063182\nT=400 zero_sd=1.722e-39 conditional_sd=0.031333\nskew=-1.5 iid_se=0.1375 normal_se=0.106066\nT=100 zero_sd=2.037e-10 conditional_sd=0.145166\nT=400 zero_sd=1.722e-39 conditional_sd=0.069607\n\"\"\"\n\nfrom math import comb, fsum, isclose, sqrt\n\n\ndef normal_se(s, size):\n    return sqrt((1 + s*s/2)/size)\n\n\ndef exact_conditional(s, sign, n):\n    # K 是绝对值为 2 的标准化扰动出现的次数。\n    pairs = []\n    for k in range(1, n):\n        p = comb(n, k) * 4**(n-k) / 5**n\n        r = k/n\n        mean = s + sign*(2.5*r-0.5)\n        sd = 2.5 * sqrt(r*(1-r))\n        pairs.append((p, mean / sd))\n    mass = fsum(p for p, _ in pairs)\n    excluded = (4**n + 1) / 5**n\n    assert isclose(mass + excluded, 1)\n    avg = fsum(p*z for p, z in pairs) / mass\n    spread = sqrt(fsum(p*(z-avg)**2 for p, z in pairs)/mass)\n    return excluded, spread\n\n\ndef verify():\n    table = [normal_se(s, 60) for s in (1.5, 3)]\n    assert [round(x, 3) for x in table] == [0.188, 0.303]\n    print(\"table_1=\" + \",\".join(f\"{x:.6f}\" for x in table))\n    s = 0.5\n    for sign in (1, -1):\n        z = [-0.5*sign]*4 + [2*sign]\n        moments = [fsum(x**r for x in z)/len(z) for r in range(1, 5)]\n        assert moments == [0, 1, sign * 1.5, 3.25]\n        skew, kurt = moments[2:]\n        var = 1 - skew*s + (kurt-1)*s*s/4\n        direct = fsum((x-s*(x*x-1)/2)**2 for x in z)/len(z)\n        assert isclose(var, direct)\n        se = sqrt(var/100)\n        assert se == (0.0625 if sign == 1 else 0.1375)\n        print(f\"skew={skew} iid_se={se:.4f} normal_se={normal_se(s,100):.6f}\")\n        for n in (100, 400):\n            omitted, exact = exact_conditional(s, sign, n)\n            print(f\"T={n} zero_sd={omitted:.3e} conditional_sd={exact:.6f}\")\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "table_1=0.188193,0.302765\nskew=1.5 iid_se=0.0625 normal_se=0.106066\nT=100 zero_sd=2.037e-10 conditional_sd=0.063182\nT=400 zero_sd=1.722e-39 conditional_sd=0.031333\nskew=-1.5 iid_se=0.1375 normal_se=0.106066\nT=100 zero_sd=2.037e-10 conditional_sd=0.145166\nT=400 zero_sd=1.722e-39 conditional_sd=0.069607"
+  },
+  {
+   "slug": "intramonth-selection-bias",
+   "title": "家庭账户研究续读｜一笔交易多赚 49.6 个基点，全部持仓为何只多了 0.49？",
+   "category": "行为金融",
+   "sourceIds": [
+    "R0386"
+   ],
+   "date": "2026-12-26",
+   "scope": "Barber 与 Odean（2000），印刷页 781–783 的收益计量段及式（2）至（6）、第 802 页图 A1 的时点解释、第 803–804 页附录 B 全文与表 BI（PDF 第 10–12、31–33 页）。只复核论文公开汇总及模拟案例，没有原始账户流水。原文无习题，配四道原创变式。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "月末持仓快照会漏掉月内买完又卖完的交易。沿附录 B 重算它们对全部持仓的影响，用一笔分批买入的模拟成交说明配对方式为何会改变已实现盈亏，再追问只观察已卖出的股票会漏掉谁。",
+   "sections": [
+    {
+     "heading": "第 781–782 页收益计量段 · 哪两种信息会从月度快照消失",
+     "paragraphs": [
+      "假设月初与月末都看不到某只股票。可能整月没有持有，也可能月初买入、月中全部卖出。两份持仓表完全相同，却无法回答月内发生了什么。Brad M. Barber 与 Terrance Odean 在《Trading Is Hazardous to Your Wealth》中用两个附录分别检查月度数据遗漏的两类信息。",
+      "第一类是日期错位。若买入后持有到月末，月度方法把交易视作发生在月底，漏掉了买入至月底的持有期。若月中卖掉一笔月初持仓，又可能多算卖出后到月底的表现。第 802 页图 A1 先画实际买卖日，再画对应月末，直观说明为何要补买入后的那一段、扣掉卖出后的那一段。",
+      "第二类是整次往返交易都消失。买入和卖出发生在同一日历月内，下一月的期初表里没有这笔仓位。即使两笔交易只隔几天，若恰好跨过月末，处理方式也会不同。因此附录 B 的筛选条件是是否在同一个日历月内完成配对，不能改写成持有不满三十天。"
+     ]
+    },
+    {
+     "heading": "第 782–783 页式（2）至（6） · 每层加权都对应一个问题",
+     "paragraphs": [
+      "式（2）先在家庭内部用各股票月初市值占比对毛收益加权。式（3）把一笔持仓的毛收益变成扣费后的收益。若毛收益为 r，买入端费用按买价的比例记作 b，卖出端费用按卖价的比例记作 s，则净增长倍数为 (1＋r)(1−s)/(1＋b)。买入费用增加最初付出的金额，卖出费用减少最终拿到的金额，分母和分子由此各占一侧。",
+      "式（4）按同样的月初持仓权重汇总每笔净收益。若只买卖部分股份，成本只落到相应部分。式（5）在家庭之间继续按月初持仓市值加权，式（6）则对有持仓的家庭按户数平均。前者让每一单位资金权重相同，后者让每个家庭权重相同。附录 B 要求估计交易对所有持仓的整体影响，所以还得追踪交易金额。",
+      "自编变式一。模拟一笔毛收益 4% 的交易，买卖费率各为 1%。直接相减得到 2%，按式（3）却是 1.04×0.99/1.01−1＝1.940594%。两者差约 5.94 个基点。这里用一笔交易演示计价口径，尚未扣市场指数表现，因此算出的仍是净收益，不能直接填进表 BI 的净异常收益列。"
+     ]
+    },
+    {
+     "heading": "第 803 页附录 B 前两段 · 如何确定哪一批买入对应哪一次卖出",
+     "paragraphs": [
+      "作者在各账户内识别同月先买后卖的记录，遇到多次买卖时按先进先出配对。1991 年 1 月至 1996 年 12 月共 72 个月，样本识别出 87,095 次月内往返。此类交易平均每月买入金额约 2,700 万美元，与月初持仓超过 27 亿美元相比，大约只占百分之一。笔数多和金额占比低可以同时出现。",
+      "自编变式二。模拟同月、同一股票、期初无持仓。先以 10 买 60 股，再以 12 买 40 股，后来以 11 卖 70 股。忽略费用。先进先出时，已卖部分成本为 60×10＋10×12＝720，卖出收入为 770，已实现盈利 50。剩下 30 股成本为 360，若以 11 估值，未实现亏损 30。",
+      "若故意倒过来配对，卖出部分成本改成 40×12＋30×10＝780，已实现亏损 10。剩余 30 股成本为 300，按相同价格估值则浮盈 30。两种记账的总盈亏都是 20，但只截取已卖部分时，连正负号都翻转了。这个例子说明复核月内交易子样本必须同时记录批次和剩余库存。"
+     ]
+    },
+    {
+     "heading": "第 803 页中段 · 为什么 2.08% 和 0.87% 都能代表佣金",
+     "paragraphs": [
+      "论文先按买卖日收盘价考察持有期毛收益，再从中扣除成本影响。表 BI 的毛异常收益比较买入日收盘之后至卖出日收盘这段时间的个股复合收益与对应市场指数复合收益。若日收益序列分别为 rₜ、mₜ，便可写成 Π(1＋rₜ)−Π(1＋mₜ)。这与逐日超额收益直接相加一般不同。",
+      "正文报告平均每笔往返佣金成本 2.08%，按金额汇总后是 0.87%。价差估计对应为 0.30% 和 0.27%。逐笔平均让小单与大单权重相同，按金额汇总则提高了大单的影响。作者特别提醒，成交价到当日收盘价之间的日内价格变化也会进入相关估计。因此不能把这项估计简单解释成同一时点买卖报价之差。",
+      "表 BI 全样本一行中，毛异常收益 1.636% 减去净异常收益 0.496%，差为 1.140 个百分点。按金额汇总的佣金和价差估计合计 0.87%＋0.27%＝1.14%。这是按已印出数字做的一致性检查。缺少逐笔数据，无法由此恢复每笔费用或各户的收益分布。"
+     ]
+    },
+    {
+     "heading": "第 803–804 页表 BI 的 A 栏 · 把成交收益放回全部持仓",
+     "paragraphs": [
+      "表中净异常收益率 0.496% 等于 49.6 个基点。它的分母是已经配对的月内交易金额。要换成全部持仓的影响，还需乘以月内买入金额相对于月初全部持仓的比例 0.99%。用小数相乘，0.00496×0.0099＝0.000049104，折成百分数是 0.0049104%，折成基点是 0.49104。表末列保留到 0.0049%，正文约写 0.49 个基点。",
+      "可用一张纯模拟账单复核。若全部持仓为 100 万，按上述比例，月内交易对应 9,900。将 9,900 乘 0.00496，得 49.104 个货币单位。再除以 100 万，正好得到 0.49104 个基点。若把 49.6 个基点直接放到整体，就等于错把每一单位持仓都当成完成了这种月内往返。",
+      "自编变式三。若按表中的同一毛、净差额重算，费用对全部持仓的影响是多少？交易层面相差 114 个基点，乘 0.0099 得 1.1286 个基点。毛异常收益折到整体为 163.6×0.0099＝1.61964 个基点，再减去 1.1286，正好回到 0.49104。"
+     ]
+    },
+    {
+     "heading": "表 BI 的 B、C 栏 · 看哪一列才能确定排序",
+     "paragraphs": [
+      "B 栏按期初持仓规模分组。最小规模组的净异常收益约为 0.904%，金额占比 1.42%，两数直接按百分数的数值相乘，得到整体影响约 1.28368 个基点。之所以这次可以省去百分号，是因为两个百分数相乘所带来的 1/10000 正好是一个基点。若表里一列已是小数，必须先统一单位。",
+      "C 栏按换手率分组。第四组的净异常收益为 1.378%，占比仅 0.36%，折得 0.49608 个基点。最高组的净异常收益只有 0.451%，占比却达到 6.92%，折得 3.12092 个基点。由此可见，在交易子样本中排在前面的一组，换到全部持仓的分母后可能落到后面。",
+      "附录 A 和 B 也要分开看。第 802 页报告按实际时点修正会让总样本表现下降约 2.42 个基点，附录 B 把漏记的月内交易补回则上升约 0.49 个基点。若只作同口径的一阶加法对照，方向仍为负，约 −1.93 个基点。这是一项量级核对，不能当成重建逐笔现金流后的精确净值。"
+     ]
+    },
+    {
+     "heading": "第 804 页最后一段 · 只看卖出的股票会漏掉谁",
+     "paragraphs": [
+      "作者提醒，已完成的月内往返获得正净异常收益，不足以证明短期选股能力。如果盈利的交易更容易被提前卖出，亏损的交易更容易留到下个月，能被识别为同月往返这个条件就与盈亏有关。筛选后的均值可能偏高。",
+      "自编变式四。模拟八笔等金额买入，同一评价日相对市场的收益依次为 4%、−4%、3%、−3%、2%、−2%、1%、−1%。整组平均为零。若只在评价日卖出四个正收益头寸，已卖组的均值是 10%/4＝2.5%，未卖组为 −2.5%。合并后仍为零。这里没有赋予任何一笔买入更好的事前信息，单靠事后的入样条件就产生了正数。",
+      "若有完整流水，可以按买入日建立样本，为所有买入规定同样长度的观察窗。固定日期估值尚未卖出的部分，另外记录何时真实卖出，再分别比较全部买入、月内闭合和跨月持有三组。这样可以检查入样差异。若要识别心理动机，还需排除税收、资金流和其他卖出原因。"
+     ]
+    },
+    {
+     "heading": "延伸论文与程序 · 风险来自漏掉分母里的机会",
+     "paragraphs": [
+      "Terrance Odean 在 1998 年《Are Investors Reluctant to Realize Their Losses?》第 1782–1783 页定义了已实现盈利比例与已实现亏损比例。前者用已实现盈利笔数除以已实现和账面盈利机会总数，后者在亏损一侧作对应计算。与只看卖出的收益相比，这种设计还把当时有机会卖出却继续保留的头寸放进分母。它提供了检验选择机制的另一种思路。",
+      "配套程序先用表 BI 的三行公开数字核对单位，再用模拟批次、模拟费用与八笔对称收益验证四个变式。它不含论文使用的个人账户数据，不重现论文的样本清洗或统计显著性。全部结论限于历史研究方法与计算口径。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "原论文 · Barber 与 Odean（2000）",
+     "href": "https://onlinelibrary.wiley.com/doi/10.1111/0022-1082.00226"
+    },
+    {
+     "label": "延伸论文 · Odean（1998）实现盈亏的机会分母",
+     "href": "https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/AreInvestorsReluctant.pdf#page=9"
+    },
+    {
+     "label": "前篇 · 换手率和费用如何改变组间差异",
+     "href": "#turnover-after-costs"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"附录 B 的表内数值按已印出的百分数输入。其余均为模拟。\n只对一个月、一只证券、无期初仓位的例子做先进先出配对。\n批次成本为买入金额，示例不含费用、分红、拆股和市场变化。\n\n运行结果\nA monthly_bp=0.491040\nC4 monthly_bp=0.496080\nC5 monthly_bp=3.120920\nFIFO closed=50 open=-30 total=20\nreverse closed=-10 open=30 total=20\nclosed_mean_pct=2.5 full_mean_pct=0\nnet_pct=1.940594\n\"\"\"\n\nfrom fractions import Fraction as Q\n\n\ndef match(buy_lots, sold, price):\n    gain = cost = 0\n    for size, entry in buy_lots:\n        matched = min(size, sold)\n        gain += matched * (price - entry)\n        cost += matched * entry\n        sold -= matched\n    assert sold == 0\n    return cost, gain\n\n\ndef verify():\n    for group, net, share in [\n            (\"A\", \"0.496\", \"0.99\"), (\"C4\", \"1.378\", \"0.36\"),\n            (\"C5\", \"0.451\", \"6.92\")]:\n        basis_points = Q(net) * Q(share)\n        assert basis_points == (Q(net)/100) * (Q(share)/100) * 10000\n        print(f\"{group} monthly_bp={float(basis_points):.6f}\")\n\n    lots = [(60, 10), (40, 12)]\n    first = match(lots, 70, 11)\n    reverse = match(lots[::-1], 70, 11)\n    assert first == (720, 50) and reverse == (780, -10)\n    for name, (cost, gain) in [(\"FIFO\", first), (\"reverse\", reverse)]:\n        residual = 30 * 11 - (1080 - cost)\n        assert gain + residual == 20\n        print(f\"{name} closed={gain} open={residual} total={gain + residual}\")\n\n    # 同期、等额、零市场变化的模拟购入组。\n    outcomes = [4, -4, 3, -3, 2, -2, 1, -1]\n    closed = [r for r in outcomes if r > 0]\n    assert sum(outcomes) == 0 and sum(closed) / len(closed) == 2.5\n    print(\"closed_mean_pct=2.5 full_mean_pct=0\")\n    net = (1 + Q(4, 100)) * (1 - Q(1, 100)) / (1 + Q(1, 100)) - 1\n    assert net == Q(49, 2525)\n    print(f\"net_pct={float(100 * net):.6f}\")\n\n\nif __name__ == \"__main__\":\n    verify()\n",
+   "result": "A monthly_bp=0.491040\nC4 monthly_bp=0.496080\nC5 monthly_bp=3.120920\nFIFO closed=50 open=-30 total=20\nreverse closed=-10 open=30 total=20\nclosed_mean_pct=2.5 full_mean_pct=0\nnet_pct=1.940594"
+  },
+  {
+   "slug": "prime-residues-and-digits",
+   "sourceIds": [
+    "R0632"
+   ],
+   "category": "数学竞赛",
+   "date": "2026-12-26",
+   "title": "任取三个，和都得是质数，最多能选几个数？",
+   "scope": "《精英数学大视野·七年级》第 1 讲《质数、合数与因数分解》，印刷第 3 页例 5、6 和例 7 前半，第 4 页例 7 后半、例 8。接续第 2 页例 2–4。本篇覆盖例 5–8，不含第 4 页下方的刻意练习。",
+   "exerciseCount": 4,
+   "variationCount": 4,
+   "summary": "从相差 2 的质数开始，把长整数拆成因子，再给所有可能的前缀找一个能被 7 整除的排列。最后用余数分类同时证明上限和构造答案。四道例题各有一道完整变式。",
+   "sections": [
+    {
+     "heading": "先换一种提问 · 为什么只看余数就够了？",
+     "paragraphs": [
+      "一个整数除以 3 后，只可能剩 0、1、2。把每个数写成 3 的倍数加余数，两个数相加时，那两份 3 的倍数仍是 3 的倍数。所以要判断和是否能被 3 整除，只看余数的和就够了。后面把 3 换成 7，原因仍然一样。",
+      "判断质数时还要补一句。找到了一个除数 d，只有在 1<d<原数时，才证明原数是合数。3 能被 3 整除，7 能被 7 整除，它们自己仍是质数。下面的四道题都会遇到这个边界。"
+     ]
+    },
+    {
+     "heading": "例 5 · 两个相隔 2 的质数夹着什么？",
+     "paragraphs": [
+      "已知 p 和 p+2 都是大于 3 的质数，证明中间的 p+1 能被 6 整除。先把 6 拆成 2×3，分别找出偶数和 3 的倍数在哪里。大于 3 的质数一定是奇数，否则有因子 2。所以 p+1 为偶数。",
+      "连续三个整数 p、p+1、p+2 除以 3 的余数依次循环，三者中必有且仅有一个是 3 的倍数。两端都是大于 3 的质数，不能被 3 整除，只剩正中间的 p+1。既然它是偶数且是 3 的倍数，写成 3k 后 k 必为偶数，于是 p+1=6m。",
+      "这样还能读出两端一定形如 6m−1 和 6m+1。若去掉大于 3 的限制，3 和 5 中间的 4 就给出反例。也不能把箭头倒过来，23 和 25 中间的 24 虽能被 6 整除，25 却是 5×5。"
+     ]
+    },
+    {
+     "heading": "例 5 变式 · 改成相隔 4 的两个质数",
+     "paragraphs": [
+      "设 p 和 p+4 都是大于 3 的质数。中间的 p+2 能否被 6 整除？若 p 除以 3 余 0，p 自己不合要求。若余 2，则 p+4 除以 3 余 0，同样矛盾。只可能余 1，因此 p+2 能被 3 整除。",
+      "但 p 为奇数，加 2 后仍是奇数。故 p+2 是 3 的奇数倍，除以 6 余 3。比如 7 与 11 中间是 9。两端仍是质数，间距改变了正中间的奇偶性。"
+     ]
+    },
+    {
+     "heading": "例 6 · 数字 1 和 0 交替出现，首尾都是 1",
+     "paragraphs": [
+      "把有 k 个 1 的数记为 Nₖ，依次得到 1、101、10101、1010101 等。题目要数出其中有几个质数。k=1 时是 1，既非质数也非合数。k=2 时是 101。因为 10²<101<11²，若它是合数，至少有一个质因数不超过 10，否则两因数相乘就大于 101。逐一试 2、3、5、7，均除不尽，所以 101 是质数。",
+      "难点是一次排除所有 k≥3。先观察 10101×11=111111。乘 11 等于原数加上它左移一位的结果。两排 1 分别占据偶数次幂和奇数次幂的位置，恰好没有重叠，也没有进位。",
+      "令 Rₖ 表示 k 个连续的 1，例如 R₃=111。刚才的观察写成 11Nₖ=R₂ₖ。再将连续的 2k 个 1 分成前后等长的两块，得到 R₂ₖ=10^k Rₖ+Rₖ=Rₖ(10^k+1)。为证明 Nₖ 是合数，必须把左边多乘的 11 消去，并保证剩下两个因子都大于 1。"
+     ]
+    },
+    {
+     "heading": "例 6 续 · 11 究竟从哪一边消掉？",
+     "paragraphs": [
+      "若 k 是奇数，10 除以 11 与 −1 同余，因为两者相差 11。将 10 换成 −1 后，10^k+1 的余数与 (−1)^k+1 相同，恰为零。于是 Nₖ=Rₖ×[(10^k+1)/11]。当 k≥3，两因子都大于 1。例如 10101=111×91。",
+      "若 k 是偶数，Rₖ 可每两位分成一组 11，故 Rₖ=11(1+100+⋯+100^(k/2−1))。消去这个 11 得 Nₖ=(Rₖ/11)(10^k+1)。在所研究的 k≥3 中，偶数实际从 4 开始，所以 Rₖ/11 至少是 101。比如 1010101=101×10001。",
+      "到此所有长度都已处理，唯一的质数是 101。回看 k=2，第二个分解仍成立，但 R₂/11=1。因子分解里出现了 1，正是短数必须单独检验的理由。"
+     ]
+    },
+    {
+     "heading": "例 6 变式 · 把相同数字串按二进制读",
+     "paragraphs": [
+      "若 101 按二进制读，数值是 2²+1=5。设新数 Mₖ=1+2²+⋯+2^(2k−2)，且 Sₖ=1+2+⋯+2^(k−1)。左移一位再加原数，得到 3Mₖ=Sₖ(2^k+1)。",
+      "k 为奇数时，2 除以 3 与 −1 同余，所以 3 整除 2^k+1。k≥3 时 Sₖ≥7，(2^k+1)/3≥3。k 为偶数时，Sₖ=3(1+4+⋯+4^(k/2−1))，k≥4 时 Sₖ/3≥5，另一因子也大于 1。因此 k≥3 时，Mₖ 都是合数。k=1 给出 1，k=2 给出 5，仍然只有一项是质数。",
+      "代码将两种进制都检查到 k=80，用整数乘法检验因子，避免对极长的数逐个试除。任意更大 k 的结论来自上面的奇偶分类。"
+     ]
+    },
+    {
+     "heading": "例 7 · 怎样用一次不合格排列推翻所有排列都合格？",
+     "paragraphs": [
+      "若一个质数的数字无论怎样排列仍都是质数，称它为绝对质数。要证这类数不能同时含 1、3、7、9。先反设它含有这四种数字。若它还有 0、2、4、6、8 或 5，将这个数字放在个位并让 1 开头，便得到大于 5 且能被 2 或 5 整除的数。故其余数字也只能来自 1、3、7、9。",
+      "各抽出一个 1、3、7、9 放到末四位，其他数字任选一个固定顺序，前面这段记为 L。如果刚好只有四位，就取 L=0。整个数等于 10000L+t，t 是抽出四个数字的某个排列。前面一段除以 7 的余数未知，但总共只有七种。",
+      "要把未知的余数抵消，末四位只需能提供 0 至 6 每种余数各一次。下面按余数从小到大各选一个排列。1379=7×197，1793=7×256+1，3719=7×531+2，1739=7×248+3，1397=7×199+4，1937=7×276+5，1973=7×281+6。这一组由依次检查不同排列得到，读者也可换用自己的七个数。",
+      "例如当前缀为 1，10000=7×1428+4，就选择余 3 的 1739，得 11739=7×1677。一般地若 10000L 余 r，r=0 就选余 0 的尾数，否则选余 7−r 的尾数。这样必有一种排列能被 7 整除，而且它至少有四位，当然大于 7。与所有排列都为质数矛盾。"
+     ]
+    },
+    {
+     "heading": "例 7 变式 · 抽出的四个数字允许重复",
+     "paragraphs": [
+      "若数字里至少有两个 1、一个 3、一个 7，还能否成为绝对质数？同样先排除其他会使末位为偶数或 5 的数字。抽出 1、1、3、7，固定前缀。不同的四位排列数减少到 4×3=12 种，因为只需决定 3 和 7 的位置。",
+      "逐一试除，按余数 0 至 6 可取 3171、1317、1731、1137、1173、1713、1371。它们减去对应余数再除以 7，商依次为 453、188、247、162、167、244、195。每种余数仍可选到，故无论留下什么前缀，总有一种排列是大于 7 的 7 的倍数。结论仍不可能。",
+      "只统计 12 大于 7 不能代替这一步。不同的排列可能恰好具有相同余数，必须实际证明七种余数都出现。"
+     ]
+    },
+    {
+     "heading": "例 8 · 任意三个不同成员相加都得是质数",
+     "paragraphs": [
+      "题目要找一组互不相同的正整数，使任取三个的和都是质数，问最多有几个成员。先找不可能的规模。因为最小的三数和为 1+2+3=6，所以一旦某组三数和被 3 整除，就一定是合数，不会等于质数 3。",
+      "将成员按除以 3 的余数分到 0、1、2 三类。若三类都有成员，各取一个，余数之和 0+1+2=3，矛盾。若只有一类或两类，五个数中至少有一类包含三个数，否则两类最多合计四个。取出同类的三个数，余数之和是 0、3 或 6，仍然矛盾。",
+      "所以任选五个不同正整数都不行。更大的集合也不行，只需从中先选五个。至此仅证明最多四个，还没有证明四个确实能行。"
+     ]
+    },
+    {
+     "heading": "例 8 续 · 按余数和奇偶性反推一个例子",
+     "paragraphs": [
+      "要装下四个数，只能选两种余数，各取两个。再想三数和都大于 2 且为质数，故必须全是奇数。比较分别漏掉 a 和 b 的两组三数和，它们的差为 b−a，必须是偶数。因此四个数同奇偶，且不能全偶，只能全奇。",
+      "试从余 0 的奇数中选 3、9，从余 1 的奇数中选 1、7。排好顺序为 1、3、7、9，总和为 20。逐个漏掉一个数，四个三数和依次为 19、17、13、11。这些数都小于 25，且不被 2 或 3 整除，因而都是质数。四个确实可行，最大值为 4。",
+      "求最大值时，这两部分承担不同任务。反证排除了所有五元组，构造提供了一组四元组。若只枚举出若干成功的四元组，仍无法知道五个是否可能。"
+     ]
+    },
+    {
+     "heading": "例 8 变式 · 被选的成员本身也必须是质数",
+     "paragraphs": [
+      "再要求每个成员本身也是质数。额外限制不会推翻上界 4。若想达到 4，仍须两种余数各两个，且全是奇数。余 0 的质数只有 3，凑不出两个。故应从余 1 和余 2 的质数中各选两个。",
+      "选 7、19 和 5、17，总和为 48，四个三数和为 41、29、43、31。逐一检查，它们均小于 49，且不被 2、3、5 整除，所以都是质数。新要求下最大值依然为 4。",
+      "程序还把五个数的余数从小到大排列。若余 0 的有 j 个，余 1 的个数可取 0 到 5−j，余 2 的个数随之确定。共有 6+5+4+3+2+1=21 种，逐一检查均有三个余数相加被 3 整除。这里穷尽的是全部余数组合，覆盖任意大小的五个正整数。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "上篇 · 例 2–4 的质数与因数分解",
+     "href": "#seventh-prime-puzzles"
+    },
+    {
+     "label": "拓展 · 从构造反例到对角线法",
+     "href": "#mit-countability-diagonal"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"七年级第 1 讲例 5 至 8，有限枚举与代数恒等式核验。\"\"\"\nfrom itertools import combinations, permutations\nfrom math import isqrt\n\n\ndef prime(n):\n    return n >= 2 and all(n % d for d in range(2, isqrt(n) + 1))\n\n\ndef twin_pairs():\n    pairs = [(p, p+2) for p in range(5, 100) if prime(p) and prime(p+2)]\n    assert all((p+1) % 6 == 0 for p, q in pairs)\n    assert prime(3) and prime(5) and (3+1) % 6 != 0\n    assert (23+1) % 6 == 0 and prime(23) and not prime(25)\n    assert all((p+2) % 3 == 0 and (p+2) % 2 == 1\n               for p in range(5, 100) if prime(p) and prime(p+4))\n    print(\"例 5　5≤p<100 的孪生质数对\", pairs)\n\n\ndef alternating(base, k):\n    \"\"\"由左到右读入 k 个 1 和 k−1 个 0。\"\"\"\n    value = 1\n    for _ in range(k-1):\n        value = base**2 * value + 1\n    return value\n\n\ndef factor(base, k):\n    # (b+1)N = R_k (b^k+1)，R_k=1+b+...+b^(k−1)。\n    r = sum(base**j for j in range(k))\n    if k % 2 == 0:\n        assert r % (base+1) == 0\n        return r//(base+1), base**k+1\n    assert (base**k+1) % (base+1) == 0\n    return r, (base**k+1)//(base+1)\n\n\ndef lengths():\n    for b in (2, 10):\n        assert alternating(b, 1) == 1 and prime(alternating(b, 2))\n        for k in range(3, 81):\n            u,v = factor(b, k)\n            assert u > 1 and v > 1 and u*v == alternating(b, k)\n        for k in (3, 4):\n            u,v = factor(b,k)\n            print(f\"例 6　底数 {b}，{k} 个 1，按十进制计 {u*v} = {u} × {v}\")\n\n\ndef suffixes(digits):\n    matches = {}\n    for t in sorted(set(permutations(digits))):\n        value = int(\"\".join(t))\n        matches.setdefault(value % 7, value)\n    assert set(matches) == set(range(7))\n    for prefix in range(0, 100):\n        tail = matches[-10000*prefix % 7]\n        number = 10000*prefix + tail\n        assert number > 7 and number % 7 == 0\n    print(\"例 7　末四位\", digits, \"按余数 0 至 6 排列\", [matches[r] for r in range(7)])\n\n\ndef three_sums(group):\n    return [sum(t) for t in combinations(group, 3)]\n\n\ndef triples():\n    for group in ((1,3,7,9), (5,7,17,19)):\n        values = three_sums(group)\n        assert len(group) == len(set(group)) == 4 and all(map(prime, values))\n        print(\"例 8　四个数\", group, \"三数和\", values)\n    assert all(map(prime, (5,7,17,19)))\n    # 每种五元余数多重集都迫使某三项之和被 3 整除。\n    from itertools import combinations_with_replacement\n    cases = list(combinations_with_replacement(range(3), 5))\n    assert len(cases) == 21\n    assert all(any(s % 3 == 0 for s in three_sums(row)) for row in cases)\n    print(\"例 8　核验了全部\", len(cases), \"种五元余数多重集\")\n\n\nif __name__ == \"__main__\":\n    twin_pairs()\n    lengths()\n    suffixes(\"1379\")\n    suffixes(\"1137\")\n    triples()\n",
+   "result": "例 5　5≤p<100 的孪生质数对 [(5, 7), (11, 13), (17, 19), (29, 31), (41, 43), (59, 61), (71, 73)]\n例 6　底数 2，3 个 1，按十进制计 21 = 7 × 3\n例 6　底数 2，4 个 1，按十进制计 85 = 5 × 17\n例 6　底数 10，3 个 1，按十进制计 10101 = 111 × 91\n例 6　底数 10，4 个 1，按十进制计 1010101 = 101 × 10001\n例 7　末四位 1379 按余数 0 至 6 排列 [1379, 1793, 3719, 1739, 1397, 1937, 1973]\n例 7　末四位 1137 按余数 0 至 6 排列 [3171, 1317, 1731, 1137, 1173, 1713, 1371]\n例 8　四个数 (1, 3, 7, 9) 三数和 [11, 13, 17, 19]\n例 8　四个数 (5, 7, 17, 19) 三数和 [29, 31, 41, 43]\n例 8　核验了全部 21 种五元余数多重集"
+  },
+  {
+   "slug": "projectors-rank-and-norm",
+   "sourceIds": [
+    "R0484"
+   ],
+   "category": "线性代数",
+   "date": "2026-12-26",
+   "title": "投影只留下平面内的分量，为什么长度还能变大？",
+   "scope": "Lloyd N. Trefethen、David Bau III《Numerical Linear Algebra》第 6 讲 Projectors 印刷第 47 页，习题 6.3、6.4（a、b）、6.5 全解。接续 6.1、6.2，回用第 44–46 页的正交投影条件与公式。",
+   "exerciseCount": 3,
+   "variationCount": 3,
+   "summary": "从复矩阵的零空间证明投影公式何时有意义，手算两个平面上的最近点，再用一个极小化问题证明正交投影与斜投影的长度差别。附精确分数计算与舍入误差实验。",
+   "sections": [
+    {
+     "heading": "先固定符号 · 三维向量为何只需要两个系数？",
+     "paragraphs": [
+      "设 A 有 m 行 n 列，a₁ 到 aₙ 是它的列。所有 Ax 构成的集合记为 range(A)，也叫列空间。若 A 是 3 行 2 列且两列线性无关，Ax 就是过原点的一个平面。输入向量 y 可以有三个坐标，在平面里定位则只需给出两列的组合系数。",
+      "记 A* 为共轭转置。实矩阵时它就是转置。复向量的长度平方为 x*x=Σ|xⱼ|²，每项都是非负实数。以下把坐标横排写出，涉及矩阵乘法时均视为列向量。向量 u 与 v 垂直，写作 u*v=0。",
+      "投影矩阵满足 P²=P。若 u=Px，则 Pu=P²x=Px=u，所以像空间里的每个向量都不再移动。每个 x 又能拆成 u=Px 和 v=x−Px，其中 Pv=Px−P²x=0。被留下的 u 属于像空间，被去掉的 v 属于零空间。若这两个空间彼此垂直，就称 P 为正交投影。"
+     ]
+    },
+    {
+     "heading": "习题 6.3 · 从一个平方长度读出两个零空间",
+     "paragraphs": [
+      "给定复矩阵 A，m≥n。证明方阵 A*A 可逆当且仅当 A 满秩。这里 A 最多有 n 个独立列，所以满秩就是 n 列线性无关，也等价于 Ax=0 只允许 x=0。A 本身未必是方阵，不能直接对 A 取行列式。",
+      "先证明两个零空间相同。若 Ax=0，显然 A*Ax=0。反过来，若 A*Ax=0，在左边乘 x*，得到 0=x*A*Ax=(Ax)*(Ax)=‖Ax‖₂²。一个向量长度为零只可能是零向量，所以 Ax=0。",
+      "现在 A*A 是 n 阶方阵，可逆当且仅当其零空间只有 0。用刚得到的零空间相等将条件换成 Ax=0 只有零解，恰好就是 A 的列满秩。这个论证也说明，对满列秩 A 和任何非零 x，x*A*Ax>0，称 A*A 为正定矩阵。",
+      "若把共轭漏掉，取单列 A=(1,i)，普通转置得到 AᵀA=1+i²=0，而共轭转置得到 A*A=1+(−i)i=2。这列向量显然非零。复数情形的关键一步是把等式变成绝对值平方之和。"
+     ]
+    },
+    {
+     "heading": "习题 6.3 变式 · 两列几乎一样时，计算机会看到什么？",
+     "paragraphs": [
+      "令 A 的两行为 [1,1]、[0,t]，t 为实数。它的两列之差是 (0,t)。直接计算 AᵀA 的两行为 [1,1]、[1,1+t²]，行列式为 t²。所以恰在 t≠0 时可逆。沿系数方向 x=(−1,1) 也有 Ax=(0,t)，‖Ax‖₂²=t²，直接看出了哪一个方向快被压扁。",
+      "取 t=10⁻⁸。精确分数给出行列式 1/10¹⁶。常用双精度浮点数在 1 上方的相邻间距为 2⁻⁵²，约 2.22×10⁻¹⁶。t² 小于其一半，计算 1+t² 时舍入回 1。若先构造这个矩阵再相减，算出的行列式就是 0。",
+      "原矩阵依然满秩。变化发生在构造 AᵀA 的加法中，已经丢掉的差别无法由随后更精细的求逆恢复。程序将同一个 t 分别按精确分数和浮点数处理，能直接看到两个结果。"
+     ]
+    },
+    {
+     "heading": "习题 6.4 准备 · 只要两条检验就能认证最近点",
+     "paragraphs": [
+      "题目给定输入 y=(1,2,3)，要求分别求出两个列空间的正交投影矩阵和投影结果。若候选点 p 在列空间内，且 y−p 与每一列垂直，那么任意另一个列空间内的点 z 都有 ‖y−z‖₂²=‖y−p‖₂²+‖p−z‖₂²。因为两段垂直，平方展开时的交叉项为零。只有 z=p 才达到最小值。",
+      "写 p=Ac，剩余部分垂直于各列就是 A*(y−Ac)=0，移项得 (A*A)c=A*y。若各列独立，用 6.3 得 c=(A*A)⁻¹A*y。代回 p=Ac，得到对任意 y 都可用的 P=A(A*A)⁻¹A*。下面还会用法向量独立核对。"
+     ]
+    },
+    {
+     "heading": "习题 6.4（a）· 把第一和第三个读数调成一样",
+     "paragraphs": [
+      "矩阵 A 的两列是 a=(1,0,1) 和 b=(0,1,0)。任一组合 sa+tb=(s,t,s)，所以平面方程是第一坐标等于第三坐标。两列互相垂直，长度平方分别为 2 和 1。因此 AᵀA 为对角矩阵 diag(2,1)，逆矩阵为 diag(1/2,1)。",
+      "对任意输入 (u,v,w)，先算 Aᵀ(u,v,w)=(u+w,v)，再由逆矩阵得到系数 ((u+w)/2,v)。乘回 A，得到投影 ((u+w)/2,v,(u+w)/2)。读出 Pₐ 三行依次为 [1/2,0,1/2]、[0,1,0]、[1/2,0,1/2]。",
+      "代入 y 得 (2,2,2)。剩余向量为 (−1,0,1)，与 a、b 的内积分别为 −1+1=0 和 0。投影长度平方为 12，剩余长度平方为 2，总和 14 正好是 y 的长度平方。"
+     ]
+    },
+    {
+     "heading": "习题 6.4（b）· 两个不垂直的方向为什么不能各算各的？",
+     "paragraphs": [
+      "矩阵 B 的两列是 a=(1,0,1)、d=(2,1,0)。现在 aᵀd=2。若照搬上一问分别取系数 (aᵀy)/(aᵀa)=2、(dᵀy)/(dᵀd)=4/5，所得点的剩余向量与 a 的内积为 4−2×2−2×(4/5)=−8/5，不垂直。沿第二个方向移动时，也改变了第一个方向的分量。",
+      "正解要一起解两个方程。BᵀB 的两行为 [2,2]、[2,5]，行列式 10−4=6，逆矩阵为 [5,−2]、[−2,2] 组成的矩阵整体除以 6。又 Bᵀy=(4,4)，左乘逆矩阵得 ((20−8)/6,(−8+8)/6)=(2,0)。因此投影点是 2a=(2,0,2)。",
+      "要给出完整矩阵，先算 B(BᵀB)⁻¹，三行依次为 [1,2]、[−2,2]、[5,−2]，整体除以 6。再乘 Bᵀ，得到 Pᵦ 的三行 [5,2,1]、[2,2,−2]、[1,−2,5]，仍整体除以 6。代入 y，三行的分子分别为 12、0、12，与上一步相符。",
+      "再独立检查。n=(1,−2,−1) 同时垂直于 a、d，所以沿法线的分量为 n(nᵀy)/(nᵀn)=−n。扣掉这个分量得到 y+n=(2,0,2)。剩余长度平方为 6，投影长度平方为 8，仍然加成 14。两个不同的平面给出两个不同的最近点。"
+     ]
+    },
+    {
+     "heading": "习题 6.4 变式 · 换一组基，投影会跟着变吗？",
+     "paragraphs": [
+      "将 B 的两列换成 a+d 和 a−d，得到 C。新列是旧列的组合，旧列又能由新列相加或相减再除以 2 得到，因此两个列空间完全相同。由最近点唯一性，投影矩阵不变。",
+      "但系数会变。原题的投影是 2a，要令 s(a+d)+t(a−d)=2a，就有 s+t=2、s−t=0，解得 s=t=1。原来在 B 下的系数是 (2,0)，在 C 下则为 (1,1)。用两列 (3,1,1)、(−1,−1,1) 相加，所得仍为 (2,0,2)。",
+      "若换成两列 a、2a，变换不可逆，列空间缩成一条直线。对上一个 y 恰好仍得到 2a，这一个输入无法暴露变化。换用 y=d，原平面会留下 d，直线却只留下 (aᵀd)/(aᵀa) 倍的 a，即 a。判断两个算子相同不能只测一个向量。"
+     ]
+    },
+    {
+     "heading": "习题 6.5 · 每个非零投影至少保住一个方向",
+     "paragraphs": [
+      "设 P 是复方阵，P²=P 且 P≠0。这里 ‖P‖₂ 是所有非零 x 的长度比 ‖Px‖₂/‖x‖₂ 的上确界。先证它至少为 1。因为 P≠0，可取 y 使 u=Py≠0。于是 Pu=P²y=u，在 x=u 处比值恰为 1。若允许零投影，这个方向便不存在。",
+      "若 P 是正交投影，对每个 x 有 ‖x‖₂²=‖Px‖₂²+‖x−Px‖₂²，因而比值不超过 1。与下界合并，得到 ‖P‖₂=1。",
+      "反过来，设 ‖P‖₂=1，任选像空间中的 u 和零空间中的非零 v。对任意复数 t，P(u+tv)=u，所以 ‖u‖₂≤‖u+tv‖₂。特别取 t=−(v*u)/(v*v)，使 u+tv 恰好去掉 u 在 v 方向上的投影。此时 v*(u+tv)=0。",
+      "利用垂直分解，‖u+tv‖₂²=‖u‖₂²−|v*u|²/‖v‖₂²。若 v*u≠0，右边严格小于 ‖u‖₂²，与前一段相反。故所有这样的 u 和 v 都垂直。v=0 时自动垂直，所以像空间与零空间正交，P 就是正交投影。若只让 t 取实数，通常只能查到复内积的实部，这里选择复系数避免了遗漏。"
+     ]
+    },
+    {
+     "heading": "习题 6.5 变式 · 一台放大器的精确倍率",
+     "paragraphs": [
+      "定义 Pₜ(a,b)=(a+tb,0)，所有量取实数。再投一次得到 (a+tb,0)，所以它是投影。像空间是横轴，零空间由 (−t,1) 张成，只有 t=0 时才垂直。",
+      "展开恒等式 (1+t²)(a²+b²)−(a+tb)²=(ta−b)²≥0，得到长度比至多为 √(1+t²)。取 (a,b)=(1,t) 即取到等号，所以 ‖Pₜ‖₂=√(1+t²)。例如 t=2 时，(1,2) 变成 (5,0)，长度从 √5 增至 5，倍率为 √5。",
+      "这解释了标题中的疑问。输入的两部分可能在某个方向互相抵消，删掉其中一部分反而使剩余长度增加。程序既检查两个投影矩阵的对称性、幂等性和剩余向量的垂直性，也检查这个倍率的取等向量。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "上篇 · 第 6.1、6.2 题与镜面对称",
+     "href": "#mirror-projection-and-reflection"
+    },
+    {
+     "label": "原书 · Trefethen 与 Bau 的 Numerical Linear Algebra",
+     "href": "https://people.maths.ox.ac.uk/trefethen/text.html"
+    },
+    {
+     "label": "拓展 · 习题 6.5 的长度估计与柯西–施瓦茨不等式",
+     "href": "#mit-series-and-fixed-points"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"《数值线性代数》第 6 讲续篇。实矩阵用分数精确计算。\"\"\"\nfrom fractions import Fraction as F\n\n\ndef T(a):\n    return list(map(list, zip(*a)))\n\n\ndef mul(a,b):\n    assert len(a[0]) == len(b)\n    return [[sum(x*y for x,y in zip(r,c)) for c in T(b)] for r in a]\n\n\ndef minus(a,b):\n    return [[x-y for x,y in zip(r,c)] for r,c in zip(a,b)]\n\n\ndef inverse2(a):\n    (p,q),(r,s) = a\n    d = p*s-q*r\n    if d == 0:\n        raise ValueError(\"两列线性相关，不能直接套逆矩阵公式\")\n    return [[F(s,d),F(-q,d)],[F(-r,d),F(p,d)]]\n\n\ndef projector(a):\n    gram = mul(T(a),a)\n    return mul(mul(a,inverse2(gram)),T(a))\n\n\ndef norm2(col):\n    return mul(T(col), col)[0][0]\n\n\ndef rank_demo():\n    for t in (F(0),F(1,10),F(1,10**8)):\n        a = [[1,1],[0,t]]\n        gram = mul(T(a),a)\n        assert gram[1][1] - 1 == t*t\n        x = [[-1],[1]]\n        assert norm2(mul(a,x)) == mul(T(x),mul(gram,x))[0][0] == t*t\n        if t:\n            assert projector(a) == [[1,0],[0,1]]\n        print(f\"6.3　t={t}，Gram 行列式 {t*t}，浮点数 1+t² 为 {1+float(t)**2!r}\")\n    assert 1 + 1j**2 == 0 and abs(1)**2+abs(1j)**2 == 2\n\n\ndef projections():\n    a = [[1,0],[0,1],[1,0]]\n    b = [[1,2],[0,1],[1,0]]\n    x = [[1],[2],[3]]\n    for name, c, expected in ((\"A\",a,[2,2,2]),(\"B\",b,[2,0,2])):\n        p = projector(c)\n        y = mul(p,x)\n        residual = minus(x,y)\n        assert mul(p,p) == p == T(p)\n        assert mul(p,c) == c\n        assert mul(T(c),residual) == [[0],[0]]\n        assert norm2(x) == norm2(y)+norm2(residual)\n        assert y == [[u] for u in expected]\n        changed = mul(c,[[1,1],[1,-1]])\n        assert projector(changed) == p\n        print(\"6.4　\", name, \"投影\", expected, \"平方残差\", norm2(residual))\n\n\ndef oblique():\n    for t in (0,2,-3):\n        p = [[1,t],[0,0]]\n        assert mul(p,p) == p\n        x = [[1],[t]]\n        assert norm2(mul(p,x)) == (1+t*t)*norm2(x)\n        for a in range(-3,4):\n            for b in range(-3,4):\n                assert (1+t*t)*(a*a+b*b) - (a+t*b)**2 == (t*a-b)**2\n        print(f\"6.5　t={t}，最大长度比的平方 {1+t*t}\")\n\n\nif __name__ == \"__main__\":\n    rank_demo()\n    projections()\n    oblique()\n",
+   "result": "6.3　t=0，Gram 行列式 0，浮点数 1+t² 为 1.0\n6.3　t=1/10，Gram 行列式 1/100，浮点数 1+t² 为 1.01\n6.3　t=1/100000000，Gram 行列式 1/10000000000000000，浮点数 1+t² 为 1.0\n6.4　 A 投影 [2, 2, 2] 平方残差 2\n6.4　 B 投影 [2, 0, 2] 平方残差 6\n6.5　t=0，最大长度比的平方 1\n6.5　t=2，最大长度比的平方 5\n6.5　t=-3，最大长度比的平方 10"
+  },
+  {
+   "slug": "companion-reading-coloring",
+   "sourceIds": [
+    "R0481"
+   ],
+   "category": "数学导读",
+   "date": "2026-12-26",
+   "title": "从一张四色地图出发，怎样沿着交叉引用读数学？",
+   "scope": "《普林斯顿数学指南》中文本，高尔斯主编、齐民友译。序印刷第 vii 页第 3 节余下两段，第 vii–ix 页第 4 节全节，第 ix 页末至第 x 页第 5 节全节。接续前篇读到的第 vi 页。原段落没有编号习题，下文三道图着色题均为自编，未将四色定理条目本身计入精读。",
+   "exerciseCount": 0,
+   "variationCount": 3,
+   "summary": "八个部分为什么采用不同的排列规则？读到一个没见过的概念时，应当马上翻页，还是把眼前的证明先读完？以序中提及的四色定理为线索，沿同一张四点图练习辨认定义、命题和例子各自能回答的问题。",
+   "sections": [
+    {
+     "heading": "第 vii 页 · 目录的空白能告诉我们多少？",
+     "paragraphs": [
+      "上篇读到第 3 节开头，编辑会用数学领域的分类来检查覆盖面。接着，编者把读者带到一本书实际成形的过程。某个主题最终占几页，除了学科上的考虑，还取决于能否找到适合的作者、约稿能否完成，以及篇幅是否容得下。",
+      "这给检索带来一个限制。假如想查地图着色，翻过目录没看见你熟悉的术语，最多可以说这个词没有以预期的形式出现在眼前。可能是词不同，可能是概念在一篇大文章中顺带讲过，也可能确实没有收录。仅凭篇幅还无法给数学问题排出重要性次序。",
+      "本节最后一个自然段把视角转向阅读顺序。按主题安排的文章可以各自成篇，也能接起来读。假如只想弄清一个术语，就先找定义。若好奇同一问题怎样与其他问题发生联系，就沿主题相邻的文章读下去。这两种读法对同一本书提出了不同的编排要求。"
+     ]
+    },
+    {
+     "heading": "第 vii 页第 4 节开头 · 第一、二部分分别解决什么问题？",
+     "paragraphs": [
+      "第一部分为不同训练背景的读者准备共同的数学语言。编者举群和向量空间为例。判断一个概念是否适合放进来，要看它是否会在许多领域反复出现。一个定义很初等，却可能属于非常专门的题材，另一个定义较抽象，却可能是跨领域阅读绕不过去的前提。",
+      "第二部分从历史变化解释现代数学如何形成。这里有一道值得追问的分界。一个图形看上去没有反例，与一个命题已经得到证明，两者之间还缺哪些环节？历史文章可以解释不同时代的数学家怎样理解严密性，进而帮助读者判断今天一段证明究竟负担着什么。",
+      "试把问题写成两句话。第一句问什么叫两个地区相邻，第二句问为什么给很多地图上过色仍不足以证明一个对所有地图成立的断言。前者需要约定，后者需要理解全称命题。两者都可以从同一幅图出发，但要补的知识不同。"
+     ]
+    },
+    {
+     "heading": "第 vii–viii 页 · 第三部分怎样把一个术语讲活？",
+     "paragraphs": [
+      "第三部分是较短的概念条目。编者说到一个常见场景，读者听过一个名词，却并不准备先学完这个领域。此时一个明确定义可以解决眼前的困惑，但只给定义很难让人记住它为什么出现。",
+      "跨页的下一段解释了例子的分量。一个太简单的例子把所有限制都自动满足了，一个过于复杂的例子又会把注意力引向计算。好的例子要让定义中的每个限制都有机会被看见。下文选四个点围成的环，恰好可以改变一对点是否相邻，并立即看出答案变化。",
+      "第四部分收纳较长的领域文章。编者希望作者既熟悉本领域，又能挑出典型问题，让读者看到一个领域习惯怎样提问。遇到已经在长文里解释过的概念，短条目可以先给一段可独立阅读的说明，再把需要细节的人引向长文。这样既避免整段重复，也让只想查一个词的人不用先读完几十页。"
+     ]
+    },
+    {
+     "heading": "第 viii–ix 页 · 定理、人物、应用和研究生活",
+     "paragraphs": [
+      "第五部分聚焦定理与未解问题。编者提到四色定理，并说明选题可能同时考虑重要性、可讲述性、特别之处和与其他文章的联系。一个命题容易说清，不代表证明也短。读完它的表述，首先应能辨认它允许哪些对象、保证什么结果。",
+      "第六部分的传记还附带时间范围的取舍，编者主要选已经去世且成名工作主要在 1950 年前完成的人物。若一位近现代研究者没有独立条目，仍可能在其他主题文章及索引中出现。寻找人物贡献时，除了按人名查，也可以沿其工作涉及的概念或问题反查。",
+      "第七部分把数学放到其他学科和实际问题中，第八部分收进对数学及数学生活的反思。若我们把地图换成考试排期，每个点代表一场考试，有共同考生的两场不能同时进行。着色语言仍可用，但这张冲突图未必能画成不交叉的平面图，因此不能据地图问题就宣布四个时段一定够。迁移模型时，原定理的前提也要一同检查。"
+     ]
+    },
+    {
+     "heading": "第 ix 页 · 为什么同一本书里同时有字母序、年代序和主题序？",
+     "paragraphs": [
+      "到第 4 节后半，编者从八个部分写什么转到每部分怎样排列。概念、定理与问题的短条目适合检索，人物传记按生年先后可以让读者看出哪些人处在同一时期。较长的领域文章则尽量让相近的题材相邻，也尽量把有助于理解后文的内容放到前面。",
+      "这两条目标并不总是一致。某个主题既可放到它使用的方法旁边，也可放到它研究的对象旁边。一本纸书只能给一篇文章安排一个位置，其他同样有意义的联系便交给索引和交叉引用。",
+      "第 4 节结尾把全书顺序解释为一种自然的学习路径。先接触普遍使用的语言，再理解一个领域如何看待问题，随后才容易看出某个定理的意义、某个人物的贡献及其应用。若问题已经很具体，完全可以反向走。读一道着色题，发现不清楚相邻的含义，就先退回定义。"
+     ]
+    },
+    {
+     "heading": "第 ix 页末至第 x 页 · 引用编号究竟指向哪里？",
+     "paragraphs": [
+      "第 5 节先解释位置标记。以序中出现的 [III.88] 为例，罗马数字 III 指第三部分，后面的 88 是该部分的条目编号。再看 [IV.1 §7]，应先定位第四部分第一篇，再看那一篇内部的第 7 节。若把末尾数字当作印刷页码，就会翻到完全不同的位置。",
+      "下一段谈到阅读被频繁打断的代价。碰到陌生术语先做一个判断，去掉这句话后，我还能不能解释下一步为什么成立？若不能，就立即查。若暂时只需要知道它是一种对象，可以先把引用位置写在边上，等读完当前论证再回查。若几乎每一页都卡在基本用语，就值得从第一部分补起。",
+      "随后编者解释术语如何在正文中被标记。中文本的译注提示了排版习惯的调整，读者应同时看上下文有没有真正解释对象。最后一段还区分了继续学习的书目建议和完整的研究出处。想入门时可以依建议继续读。若要确认某个结论最早由谁证明，还需追溯原始文献。",
+      "下面三题借用序中提到的着色主题。所有图形、问法和计算均为本文自编，只验证有限图上的具体结论，不承担四色定理的一般证明。"
+     ]
+    },
+    {
+     "heading": "自编变式一 · 四个地区围成一圈，有多少种着色？",
+     "paragraphs": [
+      "把一张正方形地图沿水平与竖直中线分成四块，按顺时针标为 A、B、C、D。约定只有共享一段正长度边界才算相邻，仅在中心点相碰不算。于是相邻对是 AB、BC、CD、DA。给红、黄、蓝三种有名称的颜色，相邻处异色，无需用完三色，四个位置固定。问有多少种涂法。",
+      "先看对角的 A 和 C。若它们同色，共有 3 种选择。B 只需避开那一种颜色，有 2 种选择。D 与 B 不相邻，也有 2 种。因此这一类共有 3×2×2=12 种。",
+      "若 A 与 C 不同色，A 有 3 种选择，C 余 2 种。B 和 D 都须避开这两种颜色，故各只剩 1 种。这一类共有 3×2=6 种。两类互斥且穷尽，总计 18 种。",
+      "容易算成 3×2×2×2=24 的原因在最后一步。若先沿环依次给 A、B、C 上色，D 除了与 C 相邻还与 A 相邻。它究竟有一个还是两个选择，正取决于前面对角点的颜色。"
+     ]
+    },
+    {
+     "heading": "自编变式二 · 只改一条限制，为什么有些地图需要四种颜色？",
+     "paragraphs": [
+      "继续使用四个固定顶点，在环的基础上额外规定 A、C 也不能同色。原来两类里第一类全部被删掉，第二类全部保留，所以三色方案降至 6 种。现在 A、B、C 两两相邻，至少需要三种颜色，这 6 个方案说明三种也足够。",
+      "若再要求 B、D 不同色，四个点便两两相邻。任意三种颜色分给四点，至少有两点同色，违反相邻限制。四种颜色则可一人一种，总计 4×3×2×1=24 种。这证明这个图的最少用色数恰为 4。",
+      "把四个点放在正方形顶点并连接两条对角线，线段会交叉。能不能重新摆放，让边不交叉？可以。把 A、B、C 放在三角形的三个顶点，D 放在内部，分别连接到三个顶点，再保留三角形的三边。六对关系全在，边只在端点相遇。图的连接关系和眼前某一种画法必须分清。",
+      "这个例子证明若想统一覆盖所有平面图，三种颜色不够。它没有证明四种对所有平面图都够。前一个结论只需找出一张图，后一个需要处理每一张满足前提的图。"
+     ]
+    },
+    {
+     "heading": "自编变式三 · 再加一个中心地区，能有几种方案？",
+     "paragraphs": [
+      "回到原始四边形，去掉全部对角线，增加中心点 E，让它和 A、B、C、D 都相邻。若有三种颜色，问方案总数和最少用色数。先给 E 上色，有 3 种选法。外圈所有点都必须避开这种颜色，只剩两种颜色可用。",
+      "A 可任选剩余两色之一，B 被迫取另一色，C 只能和 A 同色，D 只能和 B 同色。此时 D 和 A 的颜色刚好不同，环能闭合。故总数为 3×2=6。由于 E、A、B 构成三角形，两种颜色不可能够，最少用色数为 3。",
+      "再把颜色数记成 q。第一题的同色分支有 q(q−1)² 种，异色分支有 q(q−1)(q−2)² 种。令两者之和为 C(q)。中心选好后，外围可以使用其余 q−1 种，所以总数为 qC(q−1)。代入 q=4 得 4×18=72。程序不使用分支推导来枚举，直接试遍每个顶点的颜色，再用邻接关系筛选，得到同样的答案。",
+      "读完后可以按第 5 节的方法写一张回查卡。概念页记录什么是相邻和合法着色。问题页分开记最少颜色数与固定颜色下的方案总数。证明页标明哪些结论只针对一张图、哪些需要覆盖所有图。下一次碰到相似命题，就知道缺的是哪一块信息。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "上篇 · 从编辑选题到一笔画问题",
+     "href": "#euler-trails-and-postman"
+    },
+    {
+     "label": "原书 · 普林斯顿大学出版社 The Princeton Companion to Mathematics",
+     "href": "https://press.princeton.edu/books/hardcover/9780691118802/the-princeton-companion-to-mathematics"
+    },
+    {
+     "label": "拓展 · 构造例子和证明上界有什么不同？",
+     "href": "#prime-residues-and-digits"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"《普林斯顿数学指南》序的自编阅读练习。枚举有名字的颜色，不对颜色置换去重。\"\"\"\nfrom itertools import combinations, product\n\n\ndef valid(coloring, edges):\n    return all(coloring[u] != coloring[v] for u, v in edges)\n\n\ndef count(n, edges, q):\n    return sum(valid(colors,edges) for colors in product(range(q), repeat=n))\n\n\ndef cycle4_count(q):\n    same = q*(q-1)**2\n    distinct = q*(q-1)*(q-2)**2\n    return same + distinct\n\n\nif __name__ == \"__main__\":\n    cycle = [(0,1),(1,2),(2,3),(3,0)]\n    complete = list(combinations(range(4),2))\n    one_diagonal = cycle+[(0,2)]\n    wheel = cycle+[(j,4) for j in range(4)]\n    for q in range(2,6):\n        values = [count(n,e,q) for n,e in\n                  [(4,cycle),(4,one_diagonal),(4,complete),(5,wheel)]]\n        assert values[0] == cycle4_count(q)\n        assert values[1] == q*(q-1)*(q-2)**2\n        assert values[2] == q*(q-1)*(q-2)*(q-3)\n        assert values[3] == q*cycle4_count(q-1)\n        print(f\"{q} 种颜色，四边形、添一条对角线、四个点两两相连、四边形加中心的方案数分别为 {values}\")\n    assert count(4,cycle,3) == 18 and count(4,one_diagonal,3) == 6\n    assert count(4,complete,3) == 0 and count(4,complete,4) == 24\n    assert count(5,wheel,3) == 6\n",
+   "result": "2 种颜色，四边形、添一条对角线、四个点两两相连、四边形加中心的方案数分别为 [2, 0, 0, 0]\n3 种颜色，四边形、添一条对角线、四个点两两相连、四边形加中心的方案数分别为 [18, 6, 0, 6]\n4 种颜色，四边形、添一条对角线、四个点两两相连、四边形加中心的方案数分别为 [84, 48, 24, 72]\n5 种颜色，四边形、添一条对角线、四个点两两相连、四边形加中心的方案数分别为 [260, 180, 120, 420]"
+  },
+  {
+   "slug": "constrained-null",
+   "title": "把信号删掉，为什么随机组合还能跑得很好？",
+   "category": "量化研究",
+   "sourceIds": [
+    "R0021"
+   ],
+   "scope": "Daniel、Sornette、Wohrmann（2009）刊页 127–128，Constrained Random Portfolios 一节及结论起段。正文无编号习题。用四资产四期的完整枚举替代原文未披露全部细节的随机程序，不复算原历史路径。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "先剥离择时和选股信号，保留投入比例、换手与持有约束。穷举 108 条合法路径，再把股票池偷换成期末赢家，看一个没有预测能力的程序如何得到漂亮结果。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "第 127 页　随机到底去掉了什么",
+     "paragraphs": [
+      "前篇已经发现，回到过去使用测试期末的指数成分会把未来信息带入最初的候选池。这一节再往前走一步。假若买入谁、何时买都由随机过程决定，结果看起来仍然出色，究竟是哪一步在替研究者做选择？",
+      "把决策写成两层。第一层规定允许买谁，第二层规定从中如何选。随机化第二层只会消除这一步的主动判断。如果第一层事先排除后来落选的公司，随机抽签仍然永远抽不到这些公司。随机过程没有消除候选集自带的偏差。"
+     ]
+    },
+    {
+     "heading": "第 127 页　为什么要给随机组合加约束",
+     "paragraphs": [
+      "原文用测试期末的指数成分构造十个仅做多的随机组合，平均投入水平为 0.8，单笔平均持续约九天。选谁与何时交易随机。作者报告的历史结果包括约 9.1% 的平均复合年化回报及约 2 的夏普比率。它们属于该论文特定时期、特定污染池的演示，不能解释为随机投资的普遍收益。",
+      "这里真正可移用的是比较设计。一个长期只投入一半资金的信号若与满仓随机组相比，差异会混入市场暴露。一个每天交易的程序若与全年不换仓的对照组相比，手续费和持有时间都不同。应先说清要隔离的贡献，再匹配其余条件。"
+     ]
+    },
+    {
+     "heading": "第 127–128 页　两个对照各自回答什么",
+     "paragraphs": [
+      "对照一，在同一个候选池里保留研究策略的资金暴露、持有时长和换手，换掉信号。它回答在既定候选池里，信号是否超出了受约束的随机结果。对照二，保持选择机制不变，只把候选池换回当时可知的版本。它回答股票池本身带来了多少变化。",
+      "若只做对照一，策略和随机组可能共享同一个有偏池。两者相减有助于发现共同抬升，但不保证偏差完全抵消。比如信号更偏好后来进入指数的大市值股票，它与名单之间的交互就会留下来。因此两组对照都值得保留。"
+     ]
+    },
+    {
+     "heading": "项目第一步　明确一个可以穷举的小世界",
+     "paragraphs": [
+      "设四个虚构资产 A、B、C、D，每期收益依次固定为 5%、3%、−4%、−4%，共四期。每期开始时重新配置财富的 80% 到一个资产，余下现金收益为 0。示例把每期视为一个交易段，不等同于论文的九天。规定相邻两期不得选同一个资产，以固定换仓次数。",
+      "在完整池里，第一期有 4 种选择，此后三期各剩 3 种，共 4×3³＝108 条路径。若先看完四期再只保留表现最好的 A 和 B，第一期有 2 种选择，之后每次只有 1 种，所以只剩 ABAB、BABA 两条。随机的自由已经被删得很少。"
+     ]
+    },
+    {
+     "heading": "项目第二步　只靠乘法算出虚假的优势",
+     "paragraphs": [
+      "不计费用时，选 A 的单期财富因子为 1＋0.8×0.05＝1.04，选 B 为 1.024。两条受污染路径都拿到两次 A、两次 B，终值相同。四期收益为 1.04²×1.024²−1≈13.414%。在这两条路径之间优化信号，连一点额外收益都拿不到。",
+      "完整池 108 条路径等权平均的四期收益约为 −0.0860%，其中也存在达到 13.414% 的路径。两池的均值差约 13.50 个百分点。这个差来自人为设定的事后选池机制。完整池里最好的路径恰好等于污染池的全部路径，最能暴露选择偏差的来源。"
+     ]
+    },
+    {
+     "heading": "项目第三步　平均单期收益为零，为什么平均终值略低",
+     "paragraphs": [
+      "完整池的四个收益加总为零。每期边际上每只资产仍等可能，但指定本期选了 A，下一期就不能再选 A。选择不独立，不能把四期财富因子期望的乘积当作乘积的期望。",
+      "取消相邻不得相同的约束，并让每期独立均匀抽选，路径变成 4⁴＝256 条。这次每个单期因子期望都为 1，四期乘积的期望确实为 1。程序用有理数枚举核对，平均收益恰为零。这一步是对程序的独立检验，也解释了为何约束不能随便换。"
+     ]
+    },
+    {
+     "heading": "项目第四步　把交易成本说完整",
+     "paragraphs": [
+      "另设一个简化的成本模型。按本期初财富计，第一次从现金建仓，名义成交为 0.8。以后每次按目标权重卖 0.8 再买 0.8，合计 1.6，单边费率设为 0.001。这个模型按目标权重近似，略去持仓价格漂移和期末清算。每期都从财富因子中扣当期成本。",
+      "ABAB 的费前四期收益约 13.4140%，按此规则扣费后约 12.7991%。BABA 略有不同，因为第一期只有建仓成本，后续换仓成本较高。即使两条路径拿到完全相同的资产次数，收费时点也能改变最终结果。"
+     ]
+    },
+    {
+     "heading": "变式一　把四期都选 A 算入对照",
+     "paragraphs": [
+      "若被检验的策略四期都持有 A，拿它与 108 条路径直接比较不公平，因为研究策略不受每期换股限制。应构造第一期从四只里选一个、其后不换的四条路径，或让研究策略也按原约束换股。前者回答一次选股有没有价值，后者回答频繁换股有没有价值。"
+     ]
+    },
+    {
+     "heading": "变式二　两个资产中随机选，怎样报告并列",
+     "paragraphs": [
+      "若只看污染池的费前结果，两条合法路径完全同值。某个策略即使宣称位于最大值，也只是和全部基准打平。严格胜出的比例为 0，并列比例为 100%。报告最大值而不报告并列，容易把没有区分度的实验写成获胜。"
+     ]
+    },
+    {
+     "heading": "变式三　把投入改为 40%",
+     "paragraphs": [
+      "污染池每次选到 A 或 B，财富因子变成 1.02 与 1.012，四期收益为 1.02²×1.012²−1，约 6.55%。资金暴露减半，复合收益不会恰好等于原结果的一半。应在路径层面重算，不能仅把最终百分数除以二。"
+     ]
+    },
+    {
+     "heading": "变式四　如何反驳“只是运气好”",
+     "paragraphs": [
+      "先固定比较之前就写下的路径生成规则，报告全体路径分布和并列数，再把候选池按每个时点重新构建。若信号在旧数据上的额外优势只出现在期末名单中，而在当时名单与留出时期消失，至少不能再把原结果单独归功于预测能力。相反，若条件改变后仍有差异，还要继续核实费用、可交易性和重复筛选。"
+     ]
+    },
+    {
+     "heading": "最后核对　原论文没有提供的部分",
+     "paragraphs": [
+      "论文没有逐步列出产生十条路径的全部程序和随机种子。这里保留原文关注的暴露与交易约束，另造一个所有结果都能独立算清的例子。因此脚本的 13.414% 只描述四期玩具数据，不是年化值，也不是对文中历史均值的复现。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前篇 · 指数成员的选择",
+     "href": "#benchmark-membership"
+    },
+    {
+     "label": "继续 · 退市事件怎样改变两种累计方法",
+     "href": "#delisting-aggregation"
+    },
+    {
+     "label": "Daniel 等 · 原论文",
+     "href": "https://doi.org/10.3905/JPM.2009.36.1.121"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"对照实验，人工的四个资产、四期。每期持有一个，暴露固定 0.8。\n遍历全部满足条件的路径。不能把这里的分位数解释成真实市场概率。\n\"\"\"\nfrom fractions import Fraction as F\nfrom itertools import product\nfrom statistics import mean\nfrom math import prod\nr = {'A':[5,5,5,5], 'B':[3,3,3,3], 'C':[-4,-4,-4,-4], 'D':[-4,-4,-4,-4]}\nw=F(4,5)\ndef wealth(path,fee):\n    previous=None\n    account=F(1)\n    for i,asset in enumerate(path):\n        turn=(w if previous is None else 2*w if previous!=asset else 0)\n        account *= 1+w*F(r[asset][i],100)-turn*fee\n        previous=asset\n    return account\n\ndef null(universe,fee,lock=True):\n    paths=[p for p in product(universe,repeat=4)\n           if not lock or all(x!=y for x,y in zip(p,p[1:]))]\n    values=[wealth(p,fee)-1 for p in paths]\n    return len(paths),mean(values),min(values),max(values)\ndef pct(x):\n    return f'{float(x):.4%}'\n\nfor fee in (F(0),F(1,1000)):\n    full = null('ABCD',fee)\n    selected = null('AB',fee)\n    assert (full[0],selected[0])==(108,2)\n    assert selected[1]>full[1]\n    for label,t in [('初始全池',full),('按末期筛选',selected)]:\n        print('费率',float(fee),label,'路径',t[0],'均值/最小/最大',*(pct(x) for x in t[1:]))\n    assert selected[2]==selected[3] if fee==0 else selected[2]<selected[3]\n\nassert null('ABCD',0,False)[1]==0\nexpected=(1+w*F(5,100))**2*(1+w*F(3,100))**2-1\nassert null('AB',0)[1]==expected\nprint('不限制换手时完整池共',null('ABCD',0,False)[0],'条，均值',pct(null('ABCD',0,False)[1]))\nprint('同路径费前费后',pct(wealth('ABAB',0)-1),pct(wealth('ABAB',F(1,1000))-1))\n",
+   "result": "费率 0.0 初始全池 路径 108 均值/最小/最大 -0.0860% -12.1986% 13.4140%\n费率 0.0 按末期筛选 路径 2 均值/最小/最大 13.4140% 13.4140% 13.4140%\n费率 0.001 初始全池 路径 108 均值/最小/最大 -0.6446% -12.7055% 12.8004%\n费率 0.001 按末期筛选 路径 2 均值/最小/最大 12.7997% 12.7991% 12.8004%\n不限制换手时完整池共 256 条，均值 0.0000%\n同路径费前费后 13.4140% 12.7991%"
+  },
+  {
+   "slug": "delisting-aggregation",
+   "title": "同一笔退市损失，为什么两种累计方法差了五倍？",
+   "category": "量化研究",
+   "sourceIds": [
+    "R0025"
+   ],
+   "scope": "Shumway（1997）刊页 337–338，表 VI、两种累积公式与围绕表 VI 的结果解释。无编号习题。标题中的五倍取自下文两只股票的自建算例。原表仅复核已发表的第 36 个月舍入值之差。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "先将退市当月与退市后月份分开，再分别按逐月平均后加总、逐股复合后平均两种顺序算账。用一个可手算的例子，找出哪种方法让已经跌去八成的股票重新占回一半权重。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "第 337 页　表 VI 在比较哪几件事",
+     "paragraphs": [
+      "原研究把每个形成期内累计表现最高与最低的股票分别组成赢家、输家组，然后观察两组后续表现之差。表格按输家减赢家报告。若数字为正，只说明在对应观察区间内前者累计结果更高。这个符号与“赢家减输家”正好相反，先写清方向再读表。",
+      "表格有三条独立维度。列改变观察时长，面板改变累计方式，行改变退市处理。研究一个因素时应固定另外两个。若同时从第一面板短期原记录跳到第二面板长期压力值，差异就无法归因。"
+     ]
+    },
+    {
+     "heading": "第 337 页　退市当月和退市之后要分开处理",
+     "paragraphs": [
+      "退市当月可能产生真实损失，最后收到多少钱决定那一笔回报。其后这只证券已经离开交易记录，如何处理剩余财富才是下一件事。把退市以后若干月设为零回报，意味着剩余资金不再增长，不代表退出当月也应当按零计算。",
+      "在原表的敏感性分析中，一行沿用原记录，一行利用场外报价补充，一行把特定经营表现相关的退市当作全部损失。最后一种是压力假设，不能泛化成所有原因的退出都损失 100%。合并换股与破产清算首先就不是同一种事件。"
+     ]
+    },
+    {
+     "heading": "第 338 页　方法一，先在每个月算两组的平均差",
+     "paragraphs": [
+      "设月 t 仍在观测的输家集合为 Lₜ，赢家集合为 Wₜ。先对各自当月回报做等权平均，得到 lₜ、wₜ。到 T 月的加总差为 Σₜ(lₜ−wₜ)。这里各月的分母可以变化。若退市月还存在一笔最终回报，必须在那个当月纳入。",
+      "这对应文中 CAR 的加法定义。每个月重新平均会让剩余股票重新等权。注意累计加法本身与把一元本金逐月再投资的复利终值并非同一个数。若另算等权再平衡的复利组合，应单独标为第三种算法。"
+     ]
+    },
+    {
+     "heading": "第 338 页　方法二，先让每一元初始投入走到最后",
+     "paragraphs": [
+      "对每只股票，先算所有月份 (1＋r) 的乘积再减一，得到这只股票的持有期收益。接着在最初那些股票中求平均，最后用输家组减赢家组。退市之后的回报取 0，相当于每个后续财富因子都是 1。退出时的损失已经留在乘积里。",
+      "一只跌去八成的股票只剩原投入的两成。若随后在退市时再损失一半，最后剩下原投入的一成。次月的损失基数已经缩小。方法一按当月等权重新分配，恰好会抹掉这部分自然缩小的权重。"
+     ]
+    },
+    {
+     "heading": "手算第一轮　先把缺失位置记为 d",
+     "paragraphs": [
+      "设赢家组两只股票连续三个月都为零。输家组甲首月跌 80%，次月退市回报记作 d，第三个月已退出。乙前两月不变，第三月涨 20%。因为赢家始终为零，以下输家结果也就是两组之差。",
+      "第一月等权平均为 −40%，第二月为 d/2，第三月只剩乙，因此为 20%。方法一合计 −0.2＋d/2。第三个月的分母是 1。若还把已经退出的甲作为当月一只零收益股票，就会错误地将 20% 除以二。"
+     ]
+    },
+    {
+     "heading": "手算第二轮　同一张表换个方向累积",
+     "paragraphs": [
+      "甲最后的财富因子为 0.2(1＋d)，持有回报为 −0.8＋0.2d。乙持有回报为 0.2。两只按初始等额投入平均，方法二给出 −0.3＋0.1d。这里的分母始终为初始两只。",
+      "将 d 从 0 改成 −0.5，方法一从 −20% 变成 −45%，少 25 个百分点。方法二从 −30% 变成 −35%，少 5 个百分点。敏感度之比为 0.5/0.1＝5。五倍来自首月剩余财富的倒数 1/0.2，与这两类方法之间的普遍比例无关。"
+     ]
+    },
+    {
+     "heading": "对照原表　一次只换一行",
+     "paragraphs": [
+      "固定第 36 个月。原表 CAR 面板在原记录下为 30.9%，换成场外报价处理后为 29.9%，相差 −1.0 个百分点。改成全损压力值为 26.2%，相对原记录下降 4.7 个百分点。买入持有面板的同两次改动分别下降 0.3 和 3.0 个百分点。",
+      "两个面板都朝同一方向变动，敏感度却不同。这只能说明该样本和分组在这些处理下的差异。人工例子的五倍没有出现在表中，也不应当期待相同。真实样本有不同退市时间、前期跌幅和并存股票数。",
+      "同一列 CAR 对应的 t 统计量也会变。压力设定下从 2.13 降到 1.94。精确检验还需要样本自由度、检验方向和估计方式。不能仅用四舍五入的累计差，反推一套新的标准误或断言某种机制已经得到证明。"
+     ]
+    },
+    {
+     "heading": "变式一　如果甲在退市前根本没跌",
+     "paragraphs": [
+      "首月令甲回报为 0，乙仍在第三月涨 20%。方法一是 0.2＋d/2，方法二是 0.1＋d/2。两条式子对 d 的斜率都为 1/2。两者仍差 0.1，原因变成第三月乙在第一种方法里独占全部当月权重。敏感度相等并不保证水平相等。"
+     ]
+    },
+    {
+     "heading": "变式二　如果甲首月上涨一倍",
+     "paragraphs": [
+      "方法二里，甲最终财富因子为 2(1＋d)。初始两只等权，所以总结果对 d 的斜率是 2/2＝1。方法一斜率仍为 1/2。此时买入持有法反而对退市损失更敏感。原文的经验倾向不能当成纯数学定理。"
+     ]
+    },
+    {
+     "heading": "变式三　全损之后，怎么还能给出零收益",
+     "paragraphs": [
+      "若 d＝−1，甲在第二月的财富已经是 0。后面再乘任何有限的财富因子都仍是 0。程序在乘积里跳过退出后的空位，效果等于乘 1。若反过来漏掉的是退出当月的 −1，就会把尚余的 20% 留在账户里，严重高估最终财富。"
+     ]
+    },
+    {
+     "heading": "变式四　把加法错误地当成复利会怎样",
+     "paragraphs": [
+      "取 d＝−0.5，等权月回报依次为 −40%、−25%、＋20%。加法累计是 −45%。如果每月按当月等权再投资，一元最后为 0.6×0.75×1.2＝0.54，复合收益 −46%。逐股买入持有则是 −35%。三个答案各自对应不同的计算问题。"
+     ]
+    },
+    {
+     "heading": "代码验收　把缺失标成一种独立状态",
+     "paragraphs": [
+      "程序约定 None 只用于退市之后的月份。它在逐月平均中不会进入分母，在个人财富路径上等价于不再变化。未知的退出回报必须另行给出场景 d。代码用三个 d 值同时核对手算公式，再对照原表已报告的末列差值。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前篇 · 最后一笔成交和退出回收",
+     "href": "#delisting-return"
+    },
+    {
+     "label": "对照 · 受约束的随机组合",
+     "href": "#constrained-null"
+    },
+    {
+     "label": "Shumway 1997 · 原论文",
+     "href": "https://doi.org/10.1111/j.1540-6261.1997.tb03818.x"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"两组持仓，单只退市。None 表示退市后的月份，不等于退市当月的回报。\"\"\"\nfrom fractions import Fraction as F\nfrom math import prod\nfrom statistics import mean\ndef evaluate(rows):\n    assert rows and all(len(r)==len(rows[0]) for r in rows)\n    car=0\n    for j in range(len(rows[0])):\n        active=[x[j] for x in rows if x[j] is not None]\n        assert active\n        car+=mean(active)\n    bh=mean([prod(1+x for x in row if x is not None)-1 for row in rows])\n    return car,bh\n\nwin=[[F(0),F(0),F(0)]]*2\nwc,wb=evaluate(win)\nfor d in (F(0),F(-1,2),F(-1)):\n    loss=[[F(-4,5),d,None],[F(0),F(0),F(1,5)]]\n    lc,lb=evaluate(loss)\n    assert lc-wc == F(-1,5)+d/2\n    assert lb-wb == F(-3,10)+d/10\n    print('退市日回报',float(d),'两组之差 CAR / BH',float(lc-wc),float(lb-wb))\nassert (1+F(-4,5))*(1+F(-1,2))-1 == F(-9,10)\n# 以下是原表第 36 个月的百分数，按公开舍入值作差，单位百分点。\nfor label,orig,otc,stress in [('CAR','30.9','29.9','26.2'),('BH','16.8','16.5','13.8')]:\n    print(label,'OTC 调整和全损压力相对原值',float(F(otc)-F(orig)),float(F(stress)-F(orig)))\n",
+   "result": "退市日回报 0.0 两组之差 CAR / BH -0.2 -0.3\n退市日回报 -0.5 两组之差 CAR / BH -0.45 -0.35\n退市日回报 -1.0 两组之差 CAR / BH -0.7 -0.4\nCAR OTC 调整和全损压力相对原值 -1.0 -4.7\nBH OTC 调整和全损压力相对原值 -0.3 -3.0"
+  },
+  {
+   "slug": "dominance-tail",
+   "title": "样本外平均分更高，为什么还不能说筛选有用？",
+   "category": "量化研究",
+   "sourceIds": [
+    "R0235"
+   ],
+   "scope": "Bailey 等《The Probability of Backtest Overfitting》资料版本第 16–19 页 §3.3，图 4、图 5 的文字说明与一二阶随机占优的定义。无编号原题。自建离散分布逐点验算，未从图形反推原始样本。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "把一条累计分布曲线拆成几个台阶，再求台阶之间的面积。通过三组两点分布，分清胜率、平均分、尾部损失和随机占优。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "第 16–18 页　被选中的是谁，又在何处评分",
+     "paragraphs": [
+      "前篇已经讨论了组合对称交叉验证。每一次切分，先在训练部分按预定指标挑出一个配置，再把这个配置放到对应的留出部分打分。把不同切分中选中者的留出得分收集起来，记其经验分布为 X。选择时看的是训练数据，以下比较用的是留出数据。",
+      "另一边记为 Y，表示对照程序的留出得分。一个容易被符号遮住的问题是，随机抽一个配置的得分与每折所有配置的平均分并不相同。前者保留折内分散程度，后者在入比较之前已经做了一次平均。原文同时讨论整体表现及均值写法，复核时要把实际使用的对照定义写清。"
+     ]
+    },
+    {
+     "heading": "第 18 页　一阶占优为何看“更低”的曲线",
+     "paragraphs": [
+      "把分数越高越好作为约定，定义 Fₓ(t) 为 X 不超过 t 的比例。若对所有 t 都有 Fₓ(t)≤Fᵧ(t)，且至少某处严格小于，则称 X 一阶随机占优于 Y。累计曲线越低，说明落在该低分门槛及以下的质量越少。",
+      "也可说 P(X＞t)≥P(Y＞t)。若用“大于等于”，互补事件就要换为“严格小于”。离散得分上恰好等于阈值的点有正质量，不能把这两种尾概率随手混写。对全体阈值作比较时，两套一致的定义会得到相同占优判定。",
+      "有限结果下可以将任意不减评分函数拆成常数加若干非负的台阶增量。每个增量都乘以跨过某一门槛的概率。若每一项 X 都不差，总的期望评分当然也不会更差。这就解释了为什么一阶条件只需单调偏好。常值评分函数仍然可能无差别。"
+     ]
+    },
+    {
+     "heading": "手算一　在所有门槛都没有吃亏",
+     "paragraphs": [
+      "让 X 在 1、3 上各取一半，Y 在 0、2 上各取一半。阈值低于 0 时两边都为 0。在 [0,1) 内，Y 已经累积一半，X 还是 0。在 [1,2) 内两者相同。在 [2,3) 内 Y 已累积全部，X 只有一半。再往右两边都为 1。因此 X 一阶占优。",
+      "这里不用先计算均值。逐段对照已经覆盖所有阈值。若只在 1.5 处看一次，会得到两边相同的错误印象。"
+     ]
+    },
+    {
+     "heading": "第 18 页　二阶条件为何允许交叉",
+     "paragraphs": [
+      "定义 D(t)＝从负无穷到 t 的 Fᵧ−Fₓ 的累计面积。若所有 t 上 D(t)≥0，并在某处为正，X 二阶占优。前面的一阶条件让每一小段面积都非负，所以自然推出二阶。反过来，某一段可以为负，只要以前累积的正面积足够抵消。",
+      "把每个观察值 z 看成一条从 z 开始高度为 1 的阶梯，它到 t 的面积正好是 max(t−z,0)。先对每个观察求面积再平均，得到 D(t)＝E[(t−Y)₊]−E[(t−X)₊]。换言之，在任意目标 t 下，X 的期望不足额不比 Y 大。",
+      "这对不减且凹的效用有含义。离散情形可以把这样的函数写成线性部分减去若干带非负权重的不足额惩罚。二阶条件兼顾均值与这些惩罚。不能据此推断偏爱高波动的任意评分规则也会偏好 X。"
+     ]
+    },
+    {
+     "heading": "手算二　两条曲线相交，面积始终没有跌破零",
+     "paragraphs": [
+      "令 X 恒为 1，Y 仍在 0、2 上各半。两边均值都是 1。区间 [0,1) 上 Fᵧ−Fₓ＝0.5，区间 [1,2) 上为 −0.5。前一段存下 0.5 面积，后一段恰好用完。D 在 0、1、2 分别为 0、0.5、0。",
+      "所以一阶不成立，二阶成立。取目标 t＝1，X 的不足额总为 0，Y 有一半机会短 1，期望不足额为 0.5。取目标 t＝3，两者分别短 2 和平均短 2，差又为 0。这个计算也可以用来核对积分的正负号。"
+     ]
+    },
+    {
+     "heading": "手算三　平均分提高，还可能两阶都不占优",
+     "paragraphs": [
+      "改成 X 在 −1、5 上各半，均值为 2，高于 Y 的 1。但在阈值 0 处，X 的期望不足额为 0.5，Y 为 0，所以 D(0)＝−0.5。二阶已经失败，一阶自然也不成立。最右端总面积为正，不能抹掉较早出现的负值。"
+     ]
+    },
+    {
+     "heading": "第 18–19 页　怎样复核图 4 和图 5",
+     "paragraphs": [
+      "文中图 4 对应选择后的留出表现没有取得所希望的优势，图 5 则展示相反方向。重画时先标清谁是训练胜者、谁是对照、横轴是何种留出指标，再看曲线整体相对位置和积分符号。颜色不能替代定义。",
+      "这些分布来自同一批观测的多次切分，切分之间可能共享大量日期。即使逐点的经验占优检查通过，也不能把每条切分当作独立实验去算非常窄的置信区间。独立的未来时期仍有验证价值。"
+     ]
+    },
+    {
+     "heading": "变式一　只检查有限多个横坐标够不够",
+     "paragraphs": [
+      "对有限离散分布，取两组所有不同得分的并集并排序。邻近两点间累计差恒定，面积差线性变化。线性函数在闭段上的最小值必在端点取得。最左以前两者都为零，最右以后差斜率为零。因此检查所有跳点及其相邻段就足够。若删去任意内部跳点，这个保证会消失。"
+     ]
+    },
+    {
+     "heading": "变式二　随机抽与折内平均有多大区别",
+     "paragraphs": [
+      "两折的两个候选分数都为 0 和 2。先在每折抽一个候选，池化后对照为 0、2 各半。先做折内平均，对照则恒为 1。让被选中者分数恒为 1，面对第一种对照它严格二阶占优，面对第二种对照两者完全相等。两组对照均值一样，判定却改变。"
+     ]
+    },
+    {
+     "heading": "变式三　只看最大阈值处的面积",
+     "paragraphs": [
+      "取 t 超过两组最大值，则每个不足额都是 t−z，故面积差恰为 E[X]−E[Y]。所以正均值差是最后一个点的信息。手算三已经出现末端面积正而中段为负的反例，正均值差不足以推出二阶占优。"
+     ]
+    },
+    {
+     "heading": "变式四　若分数改为越低越好的误差",
+     "paragraphs": [
+      "先统一方向，令新分数为负误差。若方案甲误差为 1、2，乙为 2、3，则新分数分别为 −1、−2 与 −2、−3。把跳点按 −3、−2、−1 排序，甲的累计曲线始终不高于乙，甲一阶占优。若直接用原始误差并沿用“越高越好”的程序，结论会反过来。"
+     ]
+    },
+    {
+     "heading": "实验复核　为什么代码独立算两遍",
+     "paragraphs": [
+      "程序沿跳点更新矩形面积，同时用正部不足额直接再算一遍。若把当前跳点的高度错用于上一个区间，两个结果会立刻不一致。最后还用均值差检查右端面积。完全相同的分布不会被判为严格占优，因为缺少任何严格改善的位置。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前篇 · 组合对称交叉验证",
+     "href": "#backtest-selection"
+    },
+    {
+     "label": "候选池与随机比较",
+     "href": "#constrained-null"
+    },
+    {
+     "label": "Bailey 等 · 论文原文",
+     "href": "https://escholarship.org/uc/item/4w1110bb"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"对有限离散分布精确检查整个实轴，无需人为选取扫描步长。\"\"\"\nfrom fractions import Fraction as F\nfrom statistics import mean\n\ndef test(choice,benchmark):\n    assert choice and benchmark\n    cuts=sorted(set(choice+benchmark))\n    def cdf(data,x):\n        return F(sum(z<=x for z in data),len(data))\n    def shortfall(data,x):\n        return F(sum(max(0,x-z) for z in data),len(data))\n    slopes=[]\n    areas=[]\n    prev=cuts[0]\n    area=F(0)\n    for x in cuts:\n        if slopes:\n            area+=slopes[-1]*(x-prev)\n        assert area==shortfall(benchmark,x)-shortfall(choice,x)\n        areas.append(area)\n        slopes.append(cdf(benchmark,x)-cdf(choice,x))\n        prev=x\n    assert area==F(sum(choice),len(choice))-F(sum(benchmark),len(benchmark))\n    return (min(slopes)>=0 and max(slopes)>0,min(areas)>=0 and max(areas)>0,\n            list(map(float,slopes)),list(map(float,areas)))\n\nfor chosen,base,answer in [([1,3],[0,2],(True,True)),\n                            ([1,1],[0,2],(False,True)),\n                            ([-1,5],[0,2],(False,False)),\n                            ([0,2],[2,0],(False,False))]:\n    row=test(chosen,base)\n    assert row[:2]==answer\n    print('候选',chosen,'对照',base,'一阶、二阶',row[:2],'分布差',row[2],'面积差',row[3])\n# 每折均值的分布与池化的候选得分分布有相同均值，但方差不同\npooled=[0,2,0,2]\nper_split=[1,1]\nassert mean(pooled)==mean(per_split)\nassert test([1,1],pooled)[1] and not test([1,1],per_split)[1]\n",
+   "result": "候选 [1, 3] 对照 [0, 2] 一阶、二阶 (True, True) 分布差 [0.5, 0.0, 0.5, 0.0] 面积差 [0.0, 0.5, 0.5, 1.0]\n候选 [1, 1] 对照 [0, 2] 一阶、二阶 (False, True) 分布差 [0.5, -0.5, 0.0] 面积差 [0.0, 0.5, 0.0]\n候选 [-1, 5] 对照 [0, 2] 一阶、二阶 (False, False) 分布差 [-0.5, 0.0, 0.5, 0.0] 面积差 [0.0, -0.5, -0.5, 1.0]\n候选 [0, 2] 对照 [2, 0] 一阶、二阶 (False, False) 分布差 [0.0, 0.0] 面积差 [0.0, 0.0]"
+  },
+  {
+   "slug": "huber-panel",
+   "title": "同一份样本，为什么能拟合出 4、2.5 和 0.5 三个常数？",
+   "category": "统计与机器学习",
+   "sourceIds": [
+    "R0260"
+   ],
+   "scope": "Gu、Kelly、Xiu（2020）刊页 2233–2234，§1.2 的式 (3)–(5)、§1.2.1 式 (6)、§1.3 起段与脚注 7、9、10。无编号习题。截距模型与反例均为自拟，未重新训练论文中的市场模型。",
+   "exerciseCount": 0,
+   "variationCount": 4,
+   "summary": "把股票与月份拼成一个只有五行的不平衡面板。先改样本权重，再改残差损失。手推 Huber 最优解，并用两个点演示凸目标为什么不一定有唯一最小值。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "刊页 2233　式 (3) 先约定可以学到哪类关系",
+     "paragraphs": [
+      "原文把 t 时点已知的预测变量写成向量 z，用 z 与参数 θ 的内积作为下一期收益预测。若 z 只有常数 1，预测就只有一个数 μ。这个最小模型足以让权重与损失的作用完全显现。",
+      "假设真关系需要“规模与流动性的乘积”，而原始向量只放了规模和流动性，两条斜率无法表达一个变量的边际作用随另一个变量变化。若主动增加乘积列，模型仍然对参数线性，却能表达这种交互。要区分对输入的形状和对待估系数的线性。"
+     ]
+    },
+    {
+     "heading": "刊页 2233　式 (4) 为什么得到算术平均",
+     "paragraphs": [
+      "给五条人工观测。第一个月只有一个 0，第二个月有 0、0、0、20。把这五行都看成一票，平方误差总和为 4μ²＋(20−μ)²。展开为 5μ²−40μ＋400，配方得 5(μ−4)²＋320。最小值在 μ＝4。",
+      "再用导数核对。总损失导数为 10μ−40，等于零给出 4，二阶导数 10 为正。若除以固定的正样本数，最小点不变。这里能放心忽略整体常数，是因为尚未额外加入有独立系数的惩罚项。"
+     ]
+    },
+    {
+     "heading": "刊页 2233　式 (5) 把每个月的总票数改成一样",
+     "paragraphs": [
+      "给月内每一行权重 1/Nₜ。第一个月的唯一一行权重为 1。第二个月每行权重为 1/4，四行加起来也为 1。加权目标是 μ²＋[3μ²＋(20−μ)²]/4。展开后为 2μ²−10μ＋100，导数为 4μ−10，所以 μ＝2.5。",
+      "还有一种核对方法。第一月均值 0，第二月均值 5，给两个月相同权重，得到 (0＋5)/2＝2.5。原来的 4 相当于第二月获得四倍话语权，这来自样本数，与第二月的经济重要性并无必然关系。"
+     ]
+    },
+    {
+     "heading": "同一式子下的三种权重目的",
+     "paragraphs": [
+      "按月内数量倒数加权，是控制月份贡献。按市值加权，是改变不同规模公司进入损失的相对比重。按估计误差方差的倒数加权，则试图让噪声较小的观测影响更大。最后一种还依赖方差估计是否可靠。不能见到加权两个字就认为三者在优化同一个目标。",
+      "例如两个公司收益分别为 0 和 20，市值分别为 9 和 1。等权常数预测是 10，市值加权为 2。若希望每月总权重也相同，还需将当月市值除以月内市值总和。只把所有公司的市值直接放入跨期回归，市值总和大的月份也会获得更大权重。"
+     ]
+    },
+    {
+     "heading": "刊页 2233–2234　式 (6) 如何把极端残差的拉力封顶",
+     "paragraphs": [
+      "沿原文约定，残差 u 的绝对值不超过 ξ 时损失为 u²，超过 ξ 后为 2ξ|u|−ξ²。把 u＝ξ 代进去，两段同为 ξ²。左右导数也同为 2ξ。在 −ξ 处同理。因此曲线在转折处没有跳跃，也没有尖角。",
+      "对 μ 求导时，每一行贡献为 2 倍的 μ−y 被截在 [−ξ,ξ] 后的值。观测越远，损失仍继续增长，但斜率绝对值最多为 2ξ。若把 y 本身先截成某个固定值，再算普通最小二乘，门槛便不会随 μ 移动，通常会得到不同答案。"
+     ]
+    },
+    {
+     "heading": "手推第三个数字　令 ξ＝2",
+     "paragraphs": [
+      "仍把五行等权。先猜最优点在 0 到 2 内。在这个区域，四个 0 的残差都落在二次段，合计导数为 8μ。20 那一行的 μ−20 小于 −2，导数固定为 −4。总导数等于 0 要求 8μ−4＝0，得到 μ＝0.5。",
+      "回到假设检查。0.5 距离四个 0 都不超过 2，距离 20 为 19.5，确实在外侧。总损失为 4×0.5²＋4×19.5−4＝75。各段导数不减，所以这是全局最小点。这个例子在最小点附近有四个二次项，故最小点唯一。"
+     ]
+    },
+    {
+     "heading": "阈值扫描　为什么拐点恰在 16",
+     "paragraphs": [
+      "保留同样的四个 0 和一个 20。若大残差在外侧，导数方程为 8μ−2ξ＝0，解为 μ＝ξ/4。要满足外侧条件，须 20−ξ/4≥ξ，即 ξ≤16。对四个 0，ξ/4≤ξ 始终满足。",
+      "当 ξ≥16 时，普通最小二乘解 4 距离任何观测都不超过 ξ，所有残差都进入二次区，所以最优点回到 4。完整答案是 μ＝min(ξ/4,4)。阈值不是由留出成绩反过来挑的常数。若要从数据中选，必须在训练和验证阶段完成。"
+     ]
+    },
+    {
+     "heading": "刊页 2234　函数稳健并没有自动解决维数问题",
+     "paragraphs": [
+      "Huber 损失限制大残差的影响，无法凭空增加独立信息。如果两列预测变量完全相同，任何预测都只依赖两系数之和。把第一条加 1，第二条减 1，残差与损失都不变。为此需要另行考虑特征约束或正则化。",
+      "脚注 10 解释了为什么原文强调时间长度。假设同一个月所有公司回报都由同一个冲击生成，把该月复制一千行不会获得一千个新的时间冲击。行数扩大与有效信息增加要分开判断。真实数据的依赖程度需要具体估计，不能把这个极端例子当成所有面板的固定有效样本量。"
+     ]
+    },
+    {
+     "heading": "变式一　把 20 改成 1000",
+     "paragraphs": [
+      "等权平方损失的最优截距变成 1000/5＝200，按月等权变成 (0＋250)/2＝125。Huber 阈值仍为 2 时，最大残差依然处在外段，导数仍是 −4，最优截距仍为 0.5。该结论只针对这组截距样本。加入极端自变量后，梯度还会乘上自变量值。"
+     ]
+    },
+    {
+     "heading": "变式二　把所有数从百分数换成小数",
+     "paragraphs": [
+      "将数据同除以 100，若还要保持同一个统计问题，阈值也要从 2 改为 0.02。新解为 0.005，恰好是 0.5/100。若忘记改阈值，新数据最大值只有 0.2，全部落入平方段，解会变成 0.04。单位错误能伪装成模型性能变化。"
+     ]
+    },
+    {
+     "heading": "变式三　凸函数也可能有一段最优点",
+     "paragraphs": [
+      "只保留 0 和 20 两个数，阈值为 2。对任何 2≤μ≤18，一项贡献 +4，另一项贡献 −4，总导数为 0。总损失为 (4μ−4)＋[4(20−μ)−4]＝72。故整个闭区间都最优。程序会核对两端和每个整数点，解析式则说明中间所有实数都成立。"
+     ]
+    },
+    {
+     "heading": "变式四　同时按月等权与使用 Huber",
+     "paragraphs": [
+      "阈值为 2。若 μ 在 0 与 2 之间，第一个月贡献 2μ，第二个月三个零值和一个极端值合计贡献 (6μ−4)/4。相加得 3.5μ−1＝0，故 μ＝2/7。它确实落在假设区间。这个答案既不同于 2.5 也不同于 0.5，因为两种调整可以同时生效。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前篇 · 样本外 R² 的分母",
+     "href": "#out-of-sample-r2"
+    },
+    {
+     "label": "相关 · 缺失值评分的样本权重",
+     "href": "#imputation-scorecard"
+    },
+    {
+     "label": "Gu、Kelly、Xiu · 原论文",
+     "href": "https://doi.org/10.1093/rfs/hhaa009"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"不平衡面板上的三个截距。演示样本权重和残差截尾是不同操作。\"\"\"\nfrom fractions import Fraction as F\nfrom statistics import mean\npanel=[[F(0)],[F(0),F(0),F(0),F(20)]]\ny=[z for month in panel for z in month]\ndef huber(u,limit):\n    assert limit>0\n    return u*u if abs(u)<=limit else 2*limit*abs(u)-limit*limit\ndef grad(mu,data,limit):\n    return 2*sum(max(-limit,min(limit,mu-v)) for v in data)\ndef loss(mu,data,limit):\n    return sum(huber(mu-v,limit) for v in data)\n\npooled=mean(y)\nby_month=mean(map(mean,panel))\nassert pooled==4 and by_month==F(5,2)\nprint('按行、按月等权',float(pooled),float(by_month))\nfor k in [F(2),F(4),F(16),F(25)]:\n    fit=min(k/4,F(4))\n    assert grad(fit,y,k)==0\n    assert all(loss(fit,y,k)<=loss(F(i,8),y,k) for i in range(-80,200))\n    print('阈值',float(k),'截距',float(fit),'最小总损失',float(loss(fit,y,k)))\nfor extreme in (20,100,1000):\n    assert grad(F(1,2),[0]*4+[extreme],2)==0\nassert all(grad(i,[0,20],2)==0 for i in range(2,19))\nprint('两点样本 [0,20] 在阈值 2 下的平坦区',loss(2,[0,20],2),loss(18,[0,20],2))\n",
+   "result": "按行、按月等权 4.0 2.5\n阈值 2.0 截距 0.5 最小总损失 75.0\n阈值 4.0 截距 1.0 最小总损失 140.0\n阈值 16.0 截距 4.0 最小总损失 320.0\n阈值 25.0 截距 4.0 最小总损失 320.0\n两点样本 [0,20] 在阈值 2 下的平坦区 72 72"
+  },
+  {
+   "slug": "imputation-scorecard",
+   "title": "少答最难的一格，为什么补全模型的 R² 反而变成 1？",
+   "category": "数据工程",
+   "sourceIds": [
+    "R0276"
+   ],
+   "scope": "missing_data_pub 项目 src/imputation_metrics.py 三个函数。按时间序列评分、跨特征汇总、缺失状态分类逐段核读。没有原编号习题。用纯 Python 独立实现单期评分与状态核查，不导入发布包，也不调用论文的原始数据。",
+   "exerciseCount": 0,
+   "variationCount": 5,
+   "summary": "同一张三行两列小表，先按特征平均和直接按格子平均会得到不同的误差。再拿掉一个预测，追踪分子、分母、有效样本与覆盖率各自发生了什么。",
+   "date": "2026-12-26",
+   "sections": [
+    {
+     "heading": "读源码第一步　给三个轴起名字",
+     "paragraphs": [
+      "输入可理解为 T×N×C。第一个下标是日期，第二个下标是公司，第三个下标是特征。真实值与估计值需要按这三套标签对齐。仅有相同形状还不够，如果两家公司的行顺序颠倒，程序仍会减出一组数字，但误差不再对应同一个对象。",
+      "评分掩码告诉我们哪些位置本应计分。人工遮住某个原来有值的格子，可以拿遮住前的真值检验模型。若一个位置在原始数据里就从未被观察，研究者没有答案，不能只因为模型给了预测就把它计入准确率。"
+     ]
+    },
+    {
+     "heading": "第一个函数　先看返回量到底有没有开平方",
+     "paragraphs": [
+      "时间序列评分函数先准备评分范围，把不参加计分的地方设为缺失，再算估计误差的平方。对公司轴求忽略缺失的平均，会为每个日期、每个特征留下一个数。然后再对特征轴平均，得到每期一个平均平方误差。",
+      "这个函数的说明提及 RMSE，但这段返回路径没有执行平方根。MSE 的单位是原单位的平方，RMSE 才回到原单位。读接口名和注释只是建立假设，还要检查返回值生成的最后一步。若上层代码后续开方，在报告中就不应该再开一次。",
+      "如果只选一个目标特征，原函数另走分支。此时必须检查掩码压缩后的轴是否真的对准日期与公司。假如 T 或 N 等于 1，随意删去所有长度为 1 的轴可能造成广播方向错误。一个有用的测试是只给一个月、两家公司，分别手算两个位置的得分。"
+     ]
+    },
+    {
+     "heading": "手算　同一份答案的两种平均",
+     "paragraphs": [
+      "只看一天。三家公司在特征甲上真值均为 0.5，估计也均为 0.5，三个平方误差为 0。特征乙只在第一家公司有可评分真值 0.5，估计为 −0.5，唯一平方误差为 1。其余两格没有真值，不参与计分。",
+      "先在每列平均，得到甲为 0、乙为 1，再在两列平均得到 0.5。若直接将全部有效格子合并，得到 (0＋0＋0＋1)/4＝0.25。前一种算法让甲乙各有一半权重，后一种让甲有四分之三权重。两者都可定义，回答的评估问题不同。",
+      "再对结果开方，分别约为 0.7071 和 0.5。若先把每列误差开方再取平均，本例为 (0＋1)/2＝0.5，恰好碰到后一种数值。这个巧合会掩盖计算顺序。把甲的 MSE 改成 0.25，乙仍为 1，先平均后开方为 √0.625，先开方后平均则为 0.75，两者就分开了。"
+     ]
+    },
+    {
+     "heading": "第一个函数　R² 的参照物是什么",
+     "paragraphs": [
+      "代码把单期有效位置上的平方残差加总，除以真值的平方和，再用 1 减去所得比例。分母没有减去样本均值，所以参照是每个位置都填零的模型。这里四个真值都是 0.5，真值平方和为 1，误差平方和也是 1，故 R² 为 0。",
+      "若换成围绕样本均值的版本，所有真值恰好相等，离均差平方和为零，分数没有定义。把这两种 R² 并排写成同一个名称，会让读者以为模型表现改变了，实际改变的是参照和分母。"
+     ]
+    },
+    {
+     "heading": "漏答实验　两种算法都会漏掉一个严重问题",
+     "paragraphs": [
+      "现在困难的乙特征不给预测，甲的三个仍然都准确。原来的缺失忽略逻辑可能使分子不再包含乙的误差，而分母仍包含它的真值。即便改成严格配对，分子和分母都只用三格，分数依然是 1。仅靠修复分母无法抵消模型选择性漏答的影响。",
+      "所以要同时报告应答格数 4、实际有效预测数 3、覆盖率 75%、每个特征的可评分数，以及未答如何处置。若比较两个模型，可以先固定共同样本比较误差，再单列各自覆盖。若任务要求必须填满，还可预先指定统一的后备预测。不能在看到答案以后专挑一种有利算法。"
+     ]
+    },
+    {
+     "heading": "第一个函数末段　越界与误差是两列诊断",
+     "paragraphs": [
+      "源码检查估计值的绝对值是否超过指定上限。没有明确给出上限时，使用真值的最大绝对值。这个检查的掩码和前面可选的误差掩码不一定相同。因此“几个越界”与“在哪些位置计分”应分别记录，避免拿一个样本范围的数量去除以另一个范围的总数。",
+      "若上限来自完整数据集，其中可能包含未来期的信息。事后诊断可以明确说明使用完整真值，但模拟历史预测中的截断规则应来自当时允许使用的信息或预先规定的理论范围。"
+     ]
+    },
+    {
+     "heading": "第二个函数　截断不仅改变分数，还会改变错误的可见性",
+     "paragraphs": [
+      "汇总函数可先将预测压到 [−0.5,0.5]。若真值为 0.5，原始预测 0.9，平方误差为 0.16。截断后恰好变成 0.5，误差为零。预测曾经越界这一事实并没有消失。程序因此在截断之前计数，同时输出截断前后的得分。",
+      "这个步骤只有在特征已经按对应的有界尺度处理时才有意义。若原单位为营业收入或股数，直接套用 0.5 的边界没有可比含义。默认损失函数是平方，若调用者另传绝对值，返回的平均量也随之改变。"
+     ]
+    },
+    {
+     "heading": "第二个函数　每月更新与非每月更新的频率",
+     "paragraphs": [
+      "源码按特征频率拆分结果。对非月频特征，若传入更新月份掩码，会再与评分掩码取交集。这样可避免把同一个季度值重复沿用的月份当成多次独立更新。名单里“不等于月频”的集合未必只含季度变量，解释结果前应看频率标签的实际取值。",
+      "另一个实现细节是该函数保留了名为 mask 的参数，但这段构造有效评分范围使用的是 net_mask 及更新掩码。若只传前一个参数却以为它控制了所有参与者，可能与真实计算不符。最小测试是故意把一格预测改得很差，只改变一个掩码，再检查分数是否随之改变。"
+     ]
+    },
+    {
+     "heading": "第三个函数　把缺失拆成不同的时间位置",
+     "paragraphs": [
+      "状态函数先定位每家公司每个特征的首次与末次有效观测，再定位每家公司的收益记录首末日。已观测位置标 1。在有收益、无特征时，若位于首次特征之前，则标 −1。若在首次与末次之间，则为 −2。若在末次之后，则为 −3。若整个样本都没有见过该特征，还要用 −4 覆盖普通位置分类。",
+      "若处在收益样本窗口内，当天全部特征与收益又一同缺失，另标 −5。其他没有被规则覆盖的位置会保留初始 0。这个 0 是代码的默认状态，不能直接解释成观察值为零。对整个收益序列都缺失的公司尤其要先检查是否存在有效起止日，不能把寻找首个真值时返回的默认下标当成真正的出现日期。",
+      "这些标记借助未来观测才能区分“中间缺口”和“最后消失”。它们适合事后分析各类缺失的误差。若把这样的全样本标签直接喂给历史预测模型，相当于告诉过去的模型该特征将来会不会回来，必须改用当时已经知道的状态。"
+     ]
+    },
+    {
+     "heading": "变式一　高覆盖的一列出错",
+     "paragraphs": [
+      "现在甲三格平方误差全为 1，乙唯一一格为 0。按列平均仍为 0.5，按格平均却变成 0.75。原例按格为 0.25。两模型按列打平，而按格可清楚排序。选用何种权重要看是否关心每个特征还是每次预测。"
+     ]
+    },
+    {
+     "heading": "变式二　真值全为零，模型也预测为零",
+     "paragraphs": [
+      "平方误差为 0，可以报告预测完全吻合。但零预测基准本身也零误差，R² 的比例出现 0/0。保留未定义，并报告 MSE、样本数和基准误差。擅自赋值 1 会让它在后续汇总中获得虚假的可比分数。"
+     ]
+    },
+    {
+     "heading": "变式三　漏答必须由零补齐",
+     "paragraphs": [
+      "原例的困难位置若改填 0，平方误差为 0.25，其他三格为 0。固定四格后总体 MSE 为 0.0625，R² 为 0.75。这个结果评价的是“模型加零值后备规则”的组合。模型自身覆盖率仍须记为 75%。"
+     ]
+    },
+    {
+     "heading": "变式四　连续五期只有第二、四期有特征",
+     "paragraphs": [
+      "若各期都有收益，特征状态依次为 −1、1、−2、1、−3。假如把第四期的观测删掉，第三期会从 −2 改成 −3，尽管第三期之前的全部数据根本没有变。这直接展示了末次出现时间的信息为何不能提前进入模型。"
+     ]
+    },
+    {
+     "heading": "变式五　对一条每季度更新的特征连续打三次分",
+     "paragraphs": [
+      "三个自然月的平方误差依次为 0、0、0.09，只有第三月是新报告更新月。按每月评分会得到 0.03，只评价新报告到来时的填补则为 0.09。前者衡量日常可用性，后者更接近新信息缺口的难度。要优先报告哪一项取决于实验目标。"
+     ]
+    },
+    {
+     "heading": "项目对照　程序有意做了哪些改变",
+     "paragraphs": [
+      "配套实验只保留单期公司与特征两个轴，使用严格配对、单独的应答和漏答计数、空样本保护、零分母保护及截断前越界记录。最后另给一个需要同时知道首末日的教学状态分类器。它处理整个收益序列缺失的边界，不替代原项目的多维数据管线。"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "label": "前篇 · 怎样人为制造可检验的缺失",
+     "href": "#missing-data"
+    },
+    {
+     "label": "对照 · 分母改变之后的样本外 R²",
+     "href": "#out-of-sample-r2"
+    },
+    {
+     "label": "研究论文 · 缺失数据与资产定价",
+     "href": "https://academic.oup.com/rfs/article/38/3/803/7703273"
+    }
+   ],
+   "batch": 5,
+   "code": "\"\"\"单期矩阵，行是公司，列是特征。None 表示缺失，独立实现严格配对评分。\"\"\"\nfrom math import isfinite,sqrt\nfrom statistics import mean\n\ndef ok(v):\n    return v is not None and isfinite(v)\ndef score(truth,pred,mask,clip=False):\n    assert len(truth)==len(pred)==len(mask)>0\n    width=len(truth[0])\n    assert all(len(row)==width for mat in (truth,pred,mask) for row in mat)\n    by=[[] for _ in range(width)]\n    targets=[]\n    requested=violations=0\n    for y,h,g in zip(truth,pred,mask):\n        for j,(a,b,use) in enumerate(zip(y,h,g)):\n            if not use or not ok(a):\n                continue\n            requested+=1\n            if not ok(b):\n                continue\n            violations+=abs(b)>0.5\n            if clip:\n                b=max(-0.5,min(b,0.5))\n            by[j].append((a-b)**2)\n            targets.append(a*a)\n    values=[v for column in by for v in column]\n    denom=sum(targets)\n    return dict(requested=requested,paired=len(values),violations=violations,\n                macro=mean([mean(col) for col in by if col]) if values else None,\n                micro=mean(values) if values else None,\n                r2=1-sum(values)/denom if denom else None)\n\ntruth=[[0.5,0.5],[0.5,None],[0.5,None]]\npred=[[0.5,-0.5],[0.5,None],[0.5,None]]\nmask=[[True,True],[True,False],[True,False]]\nout=score(truth,pred,mask)\nassert out['macro']==0.5 and out['micro']==0.25 and out['r2']==0\nprint('两列等权与单元格等权',out)\nprint('先平均平方误差再开根',sqrt(out['macro']),sqrt(out['micro']))\npred[0][1]=None\npartial=score(truth,pred,mask)\nassert partial['paired']==3 and partial['requested']==4 and partial['r2']==1\nprint('漏答困难位置后的覆盖率',partial['paired']/partial['requested'])\nfor clip in (False,True):\n    row=score([[0.5]],[[0.9]],[[True]],clip=clip)\n    assert row['violations']==1\n    print('启用截断',clip,'平方误差',round(row['micro'],4))\nassert score([[0]],[[0]],[[True]])['r2'] is None\nassert score([[1]],[[float('inf')]],[[True]])['paired']==0\nassert score([[1]],[[1]],[[False]])['macro'] is None\n\ndef states(feature,returns,all_features_missing):\n    \"\"\"一家公司一个特征。最后一列标明当期是否全部特征都缺失。\"\"\"\n    assert len(feature)==len(returns)==len(all_features_missing)\n    seen=[t for t,x in enumerate(feature) if ok(x)]\n    window=[t for t,x in enumerate(returns) if ok(x)]\n    tags=[]\n    for t,(x,r,all_missing) in enumerate(zip(feature,returns,all_features_missing)):\n        if ok(x):\n            tag=1\n        elif ok(r):\n            if not seen:\n                tag=-4\n            elif t<seen[0]:\n                tag=-1\n            elif t>seen[-1]:\n                tag=-3\n            else:\n                tag=-2\n        elif window and window[0]<=t<=window[-1] and all_missing:\n            tag=-5\n        else:\n            tag=0\n        tags.append(tag)\n    return tags\n\nv=[None,1,None,2,None]\ntags=states(v,[0]*5,[True,False,True,False,True])\nassert tags==[-1,1,-2,1,-3]\nassert states([None,1,None,None,None],[0]*5,[True,False,True,True,True])[2]==-3\nassert states([None]*3,[0,None,0],[True]*3)==[-4,-5,-4]\nassert states([None]*3,[None]*3,[True]*3)==[0,0,0]\nprint('仅供事后诊断的五期标记',tags)\n",
+   "result": "两列等权与单元格等权 {'requested': 4, 'paired': 4, 'violations': 0, 'macro': 0.5, 'micro': 0.25, 'r2': 0.0}\n先平均平方误差再开根 0.7071067811865476 0.5\n漏答困难位置后的覆盖率 0.75\n启用截断 False 平方误差 0.16\n启用截断 True 平方误差 0.0\n仅供事后诊断的五期标记 [-1, 1, -2, 1, -3]"
+  },
+  {
    "slug": "thresholds-and-measurable-limits",
    "title": "MIT 泛函分析第 9 讲｜把函数横着切，为什么只检查阈值就够了？",
    "category": "泛函分析",
