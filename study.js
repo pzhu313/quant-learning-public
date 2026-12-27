@@ -1143,6 +1143,33 @@ const otherReaders=[
   "subtitle": "2021 · 第十七讲",
   "meta": "最佳逼近、正交投影、里斯表示",
   "tags": "R1073 riesz-seventeen 最小化、正交补与里斯表示 MIT 18.102 · 2021 最佳逼近、正交投影、里斯表示 2021 · 第十七讲"
+ },
+ {
+  "id": "R1055",
+  "url": "./adjoint-eighteen.html",
+  "kind": "测度与积分",
+  "title": "希尔伯特空间上的伴随算子",
+  "subtitle": "2021 · 第十八讲",
+  "meta": "伴随、核、值域与投影",
+  "tags": "R1055 adjoint-eighteen 希尔伯特空间上的伴随算子 MIT 18.102 · 2021 伴随、核、值域与投影 2021 · 第十八讲"
+ },
+ {
+  "id": "R1039",
+  "url": "./finite-nineteen.html",
+  "kind": "测度与积分",
+  "title": "紧子集与有限秩算子",
+  "subtitle": "2021 · 第十九讲",
+  "meta": "尾项、紧性与有限秩逼近",
+  "tags": "R1039 finite-nineteen 紧子集与有限秩算子 MIT 18.102 · 2021 尾项、紧性与有限秩逼近 2021 · 第十九讲"
+ },
+ {
+  "id": "R1065",
+  "url": "./spectrum-twenty.html",
+  "kind": "测度与积分",
+  "title": "紧算子与有界算子的谱",
+  "subtitle": "2021 · 第二十讲",
+  "meta": "紧算子、可逆性与谱",
+  "tags": "R1065 spectrum-twenty 紧算子与有界算子的谱 MIT 18.102 · 2021 紧算子、可逆性与谱 2021 · 第二十讲"
  }
 ];
 function volumeLink(b,compact=false){
