@@ -954,6 +954,15 @@ const otherReaders=[
   "subtitle": "2006 · 作业七",
   "meta": "交错级数、余项、紧集与距离",
   "tags": "R0936 real-seven 交错级数与集合间距离 MIT 18.100B · 2006 交错级数、余项、紧集与距离 2006 · 作业七"
+ },
+ {
+  "id": "R0909",
+  "url": "./real-eight.html",
+  "kind": "数学分析",
+  "title": "中值定理、压缩映射与泰勒判别",
+  "subtitle": "2006 · 作业八",
+  "meta": "微分中值定理、不动点、极值与 Hölder 连续",
+  "tags": "R0909 real-eight 中值定理、压缩映射与泰勒判别 MIT 18.100B · 2006 微分中值定理、不动点、极值与 Hölder 连续 2006 · 作业八"
  }
 ];
 function volumeLink(b,compact=false){

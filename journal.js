@@ -700,6 +700,14 @@ function renderIndex() {
   "交错级数与集合间距离精读",
   "用部分和的单调性控制误差，辨别紧致性在集合距离证明中的作用。",
   "r0936 R0936 real-seven 交错级数与集合间距离 MIT 18.100B · 2006 交错级数、余项、紧集与距离 2006 · 作业七 交错级数、余项、紧集与距离"
+ ],
+ [
+  "./real-eight.html",
+  "数学分析",
+  "2006 · 作业八",
+  "中值定理、压缩映射与泰勒判别精读",
+  "从导数的局部界推出整体结论，辨别点点严格缩短和统一压缩的差别，再用泰勒公式求尖锐常数。",
+  "r0909 R0909 real-eight 中值定理、压缩映射与泰勒判别 MIT 18.100B · 2006 微分中值定理、不动点、极值与 Hölder 连续 2006 · 作业八 微分中值定理、不动点、极值与 Hölder 连续"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
