@@ -1242,6 +1242,42 @@ const otherReaders=[
   "subtitle": "2010 · 练习测验二解答",
   "meta": "分离集、上下极限与幂级数",
   "tags": "R0910 real-quiz-two 连通、序列与级数的测验解答 MIT 18.100B · 2010 分离集、上下极限与幂级数 2010 · 练习测验二解答"
+ },
+ {
+  "id": "R0944",
+  "url": "./real-quiz-three.html",
+  "kind": "数学分析",
+  "title": "连续函数与微分的测验解答",
+  "subtitle": "2010 · 练习测验三解答",
+  "meta": "连续函数、极限与微分",
+  "tags": "R0944 real-quiz-three 连续函数与微分的测验解答 MIT 18.100B · 2010 连续函数、极限与微分 2010 · 练习测验三解答"
+ },
+ {
+  "id": "R0935",
+  "url": "./real-quiz-one-paper.html",
+  "kind": "数学分析",
+  "title": "练习测验一专题训练",
+  "subtitle": "2010 · 练习测验一原卷",
+  "meta": "紧性、可数与集合运算",
+  "tags": "R0935 real-quiz-one-paper 练习测验一专题训练 MIT 18.100B · 2010 紧性、可数与集合运算 2010 · 练习测验一原卷"
+ },
+ {
+  "id": "R0913",
+  "url": "./real-quiz-two-paper.html",
+  "kind": "数学分析",
+  "title": "练习测验二专题训练",
+  "subtitle": "2010 · 练习测验二原卷",
+  "meta": "连通、收敛与级数",
+  "tags": "R0913 real-quiz-two-paper 练习测验二专题训练 MIT 18.100B · 2010 连通、收敛与级数 2010 · 练习测验二原卷"
+ },
+ {
+  "id": "R0901",
+  "url": "./real-quiz-three-paper.html",
+  "kind": "数学分析",
+  "title": "连续性测验手写批注与原题",
+  "subtitle": "2010 · 连续性测验手写卷",
+  "meta": "最大函数、连续像与中值定理",
+  "tags": "R0901 real-quiz-three-paper 连续性测验手写批注与原题 MIT 18.100B · 2010 最大函数、连续像与中值定理 2010 · 连续性测验手写卷"
  }
 ];
 function volumeLink(b,compact=false){
