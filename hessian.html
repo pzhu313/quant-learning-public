@@ -73,6 +73,14 @@ article h2{font:600 clamp(27px,2.25vw,42px)/1.44 var(--f);letter-spacing:.025em;
 @media(max-width:760px){#brand strong{font-size:15px}.bookPrivacy{margin-top:5px}#notebook{font-size:13px}#frame nav .book{flex:none}#topics{min-height:56px}#backSite{padding:6px}#progress{padding:10px 16px}}
 @media(max-height:540px){#frame nav .book,#progress{display:none}#topics{min-height:55px}}
 
+.needSource{margin:14px 0 3px;font:14px/1.7 var(--s);color:#303e3c}
+.needSource p{margin:.45em 0 .7em}.needSource p b{font-family:Georgia,serif;font-size:16px;color:#704814;overflow-wrap:anywhere}
+.needSource strong{font:600 16px/1.7 var(--f)}#chooseDuo{font:14px/1.7 var(--s);color:#fbefd9;background:#183436;padding:7px 16px;border-radius:2px}
+.needSource small{display:block;margin:9px 0 8px;color:#685936;font:12px/1.8 var(--s)}
+.sourceShelf{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;border-top:1px solid #d8cfbe;margin-top:10px;padding-top:8px;font:12px/1.75 var(--s);color:#655844}
+#chooseMany,#spanPages{font:13px/1.8 var(--s);color:#744d10;border-bottom:1px solid #b29255;padding:2px 0;border-radius:0}
+#spanPages{margin-right:5px}
+@media print{.sourceShelf,.needSource{display:none}}
 #parallel{scroll-margin-top:56px;margin:0 0 6px;min-width:0}
 .duoHead,#toggleDuo,.paraTitle,.paraNav,.afterPara,.pagePicks{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .duoHead{font:13px/1.7 var(--s);color:#68532e;padding:10px 0}
@@ -144,6 +152,7 @@ article h2{font:600 clamp(27px,2.25vw,42px)/1.44 var(--f);letter-spacing:.025em;
 <button id="shut" aria-label="收起侧栏">×</button></div>
 <div id="scan" class="pane">
 <div id="chooseBook" hidden><div class="key">READING COPY　/　01</div><h3>对照自己的原文</h3><p>讲解、推导和变式可直接阅读。选择 EJ2a.Hessian 的本机 PDF，就能同步翻到对应的原文页面，并框选原文存入笔记。</p><button class="dark" id="addOriginal">选择本机文件</button><p class="mini" id="fileHelp">支持本卷 PDF 或先前的单文件精读版 HTML。仅在本机读取，不上传原文。</p><div id="srcStatus" role="status"></div><button class="linkbtn" id="plainRead">直接做笔记</button></div>
+<input hidden type="file" id="libraryInput" multiple accept=".html,text/html" aria-label="批量载入私人对读文件">
 <input hidden type="file" id="originalInput" accept=".html,.pdf,text/html,application/pdf">
 <div id="pageLinks"></div>
 <div class="bar tools"><button id="pPrev" aria-label="上一页">‹</button><label><input type="number" min="1" max="1" id="pn" aria-label="跳至PDF 页"> / 1</label><button id="pNext" aria-label="下一页">›</button><div class="grow"></div><button id="zout" aria-label="缩小">−</button><button id="zin" aria-label="放大">＋</button><button id="draw"><i data-icon="box"></i>框选</button></div>
@@ -599,7 +608,7 @@ function savePosition(){
    state.parallel={u:cur.id,para:chosenPara};
    try{const addr=new URL(location.href);addr.searchParams.set('para',chosenPara+1);history.replaceState(null,'',addr.href)}catch{}
   }
- }else state.parallel={u:cur.id,pg:chosenPage,part:chosenCut};
+ }else state.parallel={u:cur.id,pg:chosenPage,part:chosenCut,continuous:continuousReading};
  config()
 }
 function attachSnips(){
@@ -611,14 +620,47 @@ function attachSnips(){
  d.pics.push(...added);flush(d);showAttachments(d);$('nt').focus();
  notify('已附上 '+added.length+' 张截图，可继续写字或保存笔记。')
 }
+const referenceName='hessian.html';
+let continuousReading=true;
+// Precisely checked boundaries for the two opening examples, including the
+// final line of the argument on the following page.
+const firstExamples={
+ R0590:[[1,.141304,.581868,.892081,.873626],[2,.215062,.103297,.965062,.133]],
+ R0589:[[1,.148292,.648352,.899068,.886264],[2,.21118,.123077,.96118,.529]]
+};
+function originalSpan(unit,answer){
+ const pages=answer?unit.ap:unit.pages;
+ if(!answer&&unit.id==='1E1'&&firstExamples[BOOK.book])return firstExamples[BOOK.book];
+ // Retain each complete layout block up to the next marker. Never remove
+ // part of a line to make a page end at an estimated point.
+ const lead=pages[0],tail=pages.at(-1);
+ const start=firstBlock(unit,lead);
+ const current=BOOK.duo.anchors?.[unit.id+(answer?'A':'')]??-1;
+ const next=U.flatMap(u=>{
+  const pp=answer?u.ap:u.pages;
+  const anchor=BOOK.duo.anchors?.[u.id+(answer?'A':'')];
+  return pp[0]===tail&&u.id!==unit.id&&Number.isFinite(anchor)&&(lead!==tail||anchor>current)?[anchor]:[]
+ });
+ const limit=Math.min(1,...next);
+ return pages.map(pg=>{
+  const all=cuts[pg],k=pg===lead?start:0;
+  const list=all.slice(k).filter((box,j)=>!j||pg!==tail||box[2]<limit-.012);
+  const left=Math.min(...list.map(b=>b[1])),right=Math.max(...list.map(b=>b[3]));
+  return [pg,left,list[0][2],right,list.at(-1)[4]]
+ })
+}
+function getSourcePanel(hasPdf){
+ const file=esc(referenceName),label=hasPdf?'补充中文译文':'载入本册原图';
+ return '<section class="needSource"><strong>'+(hasPdf?'当前显示 PDF 原图':'此浏览器还没有本册原图')+'</strong><p>在「私人原文对读」文件夹中选择 <b>'+file+'</b>。'+(hasPdf?'':'也可选本册 PDF，只显示原图。')+'</p><button id="chooseDuo">'+label+'</button><small>只在此浏览器保存，不上传。下次使用同一浏览器打开会自动显示。</small></section>'
+}
 let firstOpen=true;
 function duoMount(){
- chosenPara=paras.findIndex(p=>p.unit===cur.id);chosenPage=cur.pages[0];chosenCut=firstBlock(cur,chosenPage);studyPeek=false;
+ chosenPara=paras.findIndex(p=>p.unit===cur.id);chosenPage=cur.pages[0];chosenCut=firstBlock(cur,chosenPage);studyPeek=false;continuousReading=cur.kind!=='K';
  const addr=new URL(location.href),link=Number(addr.searchParams.get('para'))-1;
  const match=state.parallel?.u===cur.id?state.parallel:null;
  if(firstOpen&&paras[link]?.unit===cur.id){chosenPara=link}
  else if(match&&paras[match.para]?.unit===cur.id)chosenPara=match.para;
- else if(match&&cur.pages.concat(cur.ap).includes(match.pg)&&cuts[match.pg]?.[match.part]){chosenPage=match.pg;chosenCut=match.part}
+ else if(match&&cur.pages.concat(cur.ap).includes(match.pg)&&cuts[match.pg]?.[match.part]){chosenPage=match.pg;chosenCut=match.part;continuousReading=match.continuous??continuousReading}
  if(paras.length&&addr.searchParams.has('para')&&link!==chosenPara){
   try{addr.searchParams.delete('para');history.replaceState(null,'',addr.href)}catch{}
  }
@@ -653,7 +695,7 @@ function duoRender(){
    const k=chosenPara,zh=translation[k];frames=p.boxes;
    body+='<div class="paraTitle"><b>'+esc(p.label)+'</b><span>PDF 第 '+[...new Set(p.boxes.map(b=>b[0]))].join('、')+' 页</span></div>';
    if(avail)body+='<div id="snips" aria-live="polite"></div>';
-   if(!zh)body+='<div class="duoHelp">'+(avail?'已显示本机原文。':'')+'选择同名私人对读版 HTML 可看原图与中文译文。PDF 仅供对照原图。'+btn('chooseDuo','选取本机文件 ↗')+'</div>';
+   if(!zh)body+=getSourcePanel(avail);
    if(zh)body+=row(1000+k*2,'中文译文');
    body+='<div class="analysisLine">'+row(1001+k*2,'逐段精析')+'</div>';
    body+='<div class="afterPara">'+btn('afterNext',k+1<paras.length?'按原稿继续阅读　→':'原稿读完 · 回顾本章')+'</div>';
@@ -661,10 +703,13 @@ function duoRender(){
   }
  }else if(avail){
   const all=cuts[chosenPage],k=chosenCut,ans=cur.ap.includes(chosenPage)&&!cur.pages.includes(chosenPage);
-  frames=[all[k]];
+  const joined=continuousReading&&cur.kind!=='K';
+  frames=joined?originalSpan(cur,ans):[all[k]];
   body+='<div class="paraNav">'+btn('pBack','← 上一块',k===0)+'<select aria-label="按原页版面选段" id="paraSelect">'+all.map((b,n)=>'<option value="'+n+'" '+(n===k?'selected':'')+'>第 '+chosenPage+' 页　·　'+(n+1)+' / '+all.length+' 块</option>').join('')+'</select>'+btn('pFwd','下一块 →',k===all.length-1)+'</div>';
-  body+='<div class="pagePicks">'+[...new Set(cur.pages.concat(cur.ap))].map(a=>'<button data-source-page="'+a+'" class="'+(a===chosenPage?'picked':'')+'">'+(cur.pages.includes(a)?'正文':'解答')+' '+a+'</button>').join('')+btn('seeFull','完整原页 ↗')+'</div><div id="snips"></div><div class="duoHelp">'+(ans?'书后解答':'原文正文')+'按版面自动分块，可能含相邻题目。</div>'
- }else body='<div class="duoHelp">选择本册 PDF 或私人对读版 HTML，按版面逐块查看原页和书后解答。文件只在本机读取。'+btn('chooseDuo','选取本机文件 ↗')+'</div>';
+  if(joined)body='';
+  body+='<div class="pagePicks">'+(cur.kind==='K'?'':btn('spanPages',joined?'逐块看原页':'本题连读'))+[...new Set(cur.pages.concat(cur.ap))].map(a=>'<button data-source-page="'+a+'" class="'+(a===chosenPage?'picked':'')+'">'+(cur.pages.includes(a)?'正文':'解答')+' '+a+'</button>').join('')+btn('seeFull','完整原页 ↗')+'</div><div id="snips"></div><div class="duoHelp">'+(joined?((ans?'书后解答':'本题原文')+'　·　第 '+frames.map(b=>b[0]).join('、')+' 页'+(cur.id==='1E1'?'':'　·　保留完整行，边缘可能含相邻内容。')):((ans?'书后解答':'原文正文')+'按版面分块，可能含相邻题目。'))+'</div>'
+ }else body=getSourcePanel(false);
+ if(!bundled)body+='<div class="sourceShelf"><span>'+(rawRef?'本机已载入 · '+(sourcePDF?'PDF 原图':'私人图版'):'可同时选择多份私人版 HTML')+'</span>'+btn('chooseMany','批量载入图译')+'</div>';
  const show=state.study?studyPeek:open&&!state.duoCollapsed;
  if(frames.length&&avail)body=body.replace(/<div id="snips"[^>]*><\/div>/,a=>a+'<div class="attachBar"><span>点图放大</span><button class="linkbtn" id="memoSnip">＋ 截图放入笔记</button></div>');
  target.innerHTML=head+'<div class="duoBody"><button id="toggleDuo" aria-expanded="'+show+'"><b>'+label+'</b><span>'+(show?'收起　−':'展开　＋')+'</span></button><div id="duoRead" '+(show?'':'hidden')+'>'+body+'</div></div>';
@@ -673,6 +718,8 @@ function duoRender(){
   if(state.study)studyPeek=!show;else{state.duoCollapsed=show;config()}duoRefresh()
  });
  if($('chooseDuo'))listen('chooseDuo',()=>{$('originalInput').click()});
+ if($('chooseMany')){listen('chooseMany',libraryPicker);lockedSources()}
+ if($('spanPages'))listen('spanPages',()=>{continuousReading=!continuousReading;savePosition();duoRefresh()});
  if($('priorSource'))listen('priorSource',()=>gotoPara(nearest));
  if($('afterNext'))listen('afterNext',()=>chosenPara===paras.length-1?showReview():gotoPara(chosenPara+1));
  if($('seeFull'))listen('seeFull',()=>{page=chosenPage;showPane('scan')});
@@ -681,7 +728,7 @@ function duoRender(){
   $('paraSelect').onchange=e=>jump(+e.target.value);
   listen('pBack',()=>jump((isForeign?chosenPara:chosenCut)-1));listen('pFwd',()=>jump((isForeign?chosenPara:chosenCut)+1))
  }
- click(target,'[data-source-page]',el=>{chosenPage=+el.dataset.sourcePage;chosenCut=firstBlock(cur,chosenPage);savePosition();duoRefresh()});
+ click(target,'[data-source-page]',el=>{chosenPage=+el.dataset.sourcePage;continuousReading=false;chosenCut=firstBlock(cur,chosenPage);savePosition();duoRefresh()});
  click(target,'[data-whole]',markWhole);
  if($('snips'))drawSnips(ver,frames,p)
 }
@@ -700,7 +747,7 @@ async function drawSnips(ver,boxes,p){
    }
    if(ver!==renderVersion)return;
    const control=document.createElement('button'),img=new Image();
-   img.alt=(p?.label||'第 '+(chosenCut+1)+' 块')+' · 原页 '+pg+'，点击放大';img.src=url;
+   img.alt=(p?.label||(continuousReading&&cur.kind!=='K'?cur.label+' · '+(n?'续页':'原图'):'第 '+(chosenCut+1)+' 块'))+' · 原页 '+pg+'，点击放大';img.src=url;
    control.append(img);control.onclick=()=>{preview(url);$('photo').alt=img.alt};
    control.style.maxWidth=Math.min(100,(z-x)*150)+'%';area.append(control)
   }
@@ -734,15 +781,15 @@ for(const [name,path] of siblings){
 const allVolumes=document.createElement('a');allVolumes.textContent='全部精读 ↗';allVolumes.href=bundled?'./index.html':viaApp?'./app.html?view=reading':'./journal.html';$('moreBooks').appendChild(allVolumes);
 const localRef='quant-reference-'+BOOK.book;
 let handle,sourcePDF,rawRef,shift=BOOK.offset,waitPage=Promise.resolve(),sequence=0,cacheKey=0;
-function record(value){
+function record(value,id=BOOK.book,addOnly=false){
  return new Promise((yes,no)=>{
-  const req=indexedDB.open(localRef,1);
+  const req=indexedDB.open(id===BOOK.book?localRef:'quant-reference-'+id,1);
   req.onupgradeneeded=()=>req.result.createObjectStore('reference');
   req.onerror=req.onblocked=no;
   req.onsuccess=()=>{
    const db=req.result,tx=db.transaction('reference',value===undefined?'readonly':'readwrite'),s=tx.objectStore('reference');
-   const call=value===undefined?s.get('local'):value===null?s.delete('local'):s.put(value,'local');
-   tx.oncomplete=()=>{db.close();yes(call.result)};tx.onabort=tx.onerror=()=>{db.close();no()}
+   const call=value===undefined?s.get('local'):value===null?s.delete('local'):addOnly?s.add(value,'local'):s.put(value,'local');
+   tx.oncomplete=()=>{db.close();yes(call.result)};tx.onabort=tx.onerror=()=>{db.close();no(tx.error||call.error)}
   }
  })
 }
@@ -750,11 +797,12 @@ function inputState(s){
  $('scan').classList.add('empty');$('chooseBook').hidden=false;$('srcStatus').textContent=s||'';
 }
 let extras={};
-function validateEdition(data){
+function validateEdition(data,spec=BOOK){
+ const parts=spec.duo.paras;
  for(const [k,v] of Object.entries(data.extra||{})){
-  if(!/^[0-9]+$/.test(k)||+k>=paras.length||!Array.isArray(v)||typeof v[0]!=='string'||!imgOK(v[1]))throw Error('extra')
+  if(!/^[0-9]+$/.test(k)||+k>=parts.length||!Array.isArray(v)||typeof v[0]!=='string'||!imgOK(v[1]))throw Error('extra')
  }
- if(data.book!==BOOK.book||data.v!==1||data.images?.length!==BOOK.pages+1||!data.images.slice(1).every(imgOK)||!Array.isArray(data.zh)||data.zh.length!==paras.length||!paras.every((p,k)=>data.labels?.[k]===p.label))throw Error('edition');
+ if(data.book!==spec.book||data.v!==1||data.images?.length!==spec.pages+1||!data.images.slice(1).every(imgOK)||!Array.isArray(data.zh)||data.zh.length!==parts.length||!parts.every((p,k)=>data.labels?.[k]===p.label))throw Error('edition');
  for(const t of data.zh){
   if(typeof t!=='string'||t.length>30000)throw Error('translation');
   for(const [,,exp,block] of tokens(t))if(exp)tex(exp,block)
@@ -830,8 +878,13 @@ $('originalInput').onchange=async ev=>{
  ++sequence;inputState('正在本机读取…');$('addOriginal').disabled=true;
  try{
   await restoredRef;await setReference(f);
-  try{await record({file:f,offset:shift})}catch{notify('这次只在当前页面读取原文。下次需重新选择。')}
-  scan();duoRefresh();if(mobile())closePane();notify('原文已在本机载入。')
+  let saved=false;
+  try{rawRef=await portableCopy(f);await record({file:rawRef,offset:shift});saved=true}catch{}
+  revealSource();
+  if(saved){
+   try{const c=new BroadcastChannel('quant-local-source-added');c.postMessage(BOOK.book);c.close()}catch{}
+   notify('原图已保存在此浏览器，重新打开可直接对读。')
+  }else notify('本次可见，但浏览器未能保存原图。下次需要重新载入。',8000)
  }catch(e){
   notify('文件未载入，请核对卷名和格式。',4500);showPane('scan');++sequence;
   inputState(e.message==='short'?'页数不足，请选择本卷完整 PDF。':'未能读取。请检查卷次、格式，或用新版浏览器打开在线读本。')
@@ -846,6 +899,89 @@ listen('manageBook',()=>{
   ++sequence;sourcePDF?.destroy().catch(()=>{});rawRef=null;sourcePDF=null;images.length=0;$('sheet').removeAttribute('src');extras={};setTranslations();duoRefresh();inputState('已移除本机原文。')
  }))
 });
+
+// A selected file is a data source, never an executable page. Keep reader keys
+// scoped to this origin and deliberately keep notes out of this store.
+const rawTag='<script type="application/json" id="localReading">';
+function readPayload(raw,tag,end='<\/script>'){
+ const a=raw.indexOf(tag);if(a<0)throw Error('format');
+ const b=raw.indexOf(end,a+tag.length);if(b<0)throw Error('format');
+ return JSON.parse(raw.slice(a+tag.length,b))
+}
+async function portableCopy(f){
+ // A browser may persist a handle to the selected file. Store the bytes so
+ // later regeneration or moving that file cannot break the saved copy.
+ return new File([await f.arrayBuffer()],f.name,{type:f.type,lastModified:f.lastModified})
+}
+function revealSource(){
+ studyPeek=true;state.duoCollapsed=false;config();scan();duoRefresh();
+ if(mobile())closePane()
+}
+let savingLibrary=false;
+function lockedSources(){
+ for(const id of ['addOriginal','chooseMany','chooseDuo','manageBook','replace','clearRef']){
+  const n=$(id);if(n)n.disabled=savingLibrary
+ }
+ if($('chooseMany'))$('chooseMany').textContent=savingLibrary?'正在读取…':'批量载入图译'
+}
+function libraryPicker(){
+ if(!savingLibrary)$('libraryInput').click()
+}
+async function libraryEntry(f){
+ if(!/\.html$/i.test(f.name)||f.size>128*1024*1024)throw Error('format');
+ const copy=await portableCopy(f),text=await copy.text();
+ const data=readPayload(text,rawTag),header=readPayload(text,'<script>const '+'BOOK=',';<\/script>');
+ const id=data.book;
+ if(!/^R\d{4}$/.test(id)||id!==header.book||!Number.isInteger(header.pages)||!Array.isArray(header.duo?.paras))throw Error('format');
+ const spec=id===BOOK.book?BOOK:header;
+ validateEdition(data,spec);
+ if(await record(undefined,id))return {id,status:'kept'};
+ await record({file:copy,offset:0},id,true);
+ if(id===BOOK.book){await setReference(copy);revealSource()}
+ try{const c=new BroadcastChannel('quant-local-source-added');c.postMessage(id);c.close()}catch{}
+ return {id,status:'stored'}
+}
+if(!bundled){
+ $('libraryInput').onchange=async e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if(!files.length||savingLibrary)return;
+  savingLibrary=true;lockedSources();
+  const failures=[],seen=new Set();let stored=0,kept=0,n=0;
+  try{
+   await restoredRef;
+   for(const file of files){
+    notify('本机读取 '+(++n)+' / '+files.length+'　·　'+file.name,30000);
+    try{
+     const row=await libraryEntry(file);
+     if(row.status==='stored')stored++;else kept++;
+     seen.add(row.id)
+    }catch(err){
+     const why=err?.name==='QuotaExceededError'?'浏览器空间不足':err?.message==='format'||err?.message==='edition'?'非匹配的私人读本':'未能保存或校验';
+     failures.push(file.name+'（'+why+'）')
+    }
+   }
+  }finally{savingLibrary=false;lockedSources()}
+  if(!rawRef&&seen.has(BOOK.book))await checkOtherTab();
+  const result='新载入 '+stored+' 份，保留已有 '+kept+' 份，跳过 '+failures.length+' 份。';
+  notify(result,6000);
+  if(failures.length||!rawRef)dialog('<h3>本机图译</h3><p>'+result+'</p>'+
+   (!rawRef?'<p>本册尚未载入。请选择 '+esc(referenceName)+'，或用本册 PDF 查看截图。</p>':'')+
+   (failures.length?'<p>'+failures.map(esc).join('<br>')+'</p>':'')+
+   '<p>已保存的原图没有被覆盖。如需更新某一册，请在该册选择「换一本机文件」。</p>')
+ };
+ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('quant-local-source-added'):null;
+ if(updates)updates.onmessage=e=>{if(e.data===BOOK.book)checkOtherTab()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOtherTab()})
+}
+let checkingTab=false;
+async function checkOtherTab(){
+ if(bundled||rawRef||checkingTab||!cur||savingLibrary)return;
+ checkingTab=true;
+ try{
+  const existing=await record();
+  if(!rawRef&&existing?.file){await setReference(existing.file,existing.offset);scan();duoRefresh()}
+ }catch{}finally{checkingTab=false}
+}
 window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(byId(id)&&cur?.id!==id)go(id)});
 
 (async()=>{try{await openDB()}catch(e){fail()}await restoredRef;layout();go(byId(location.hash.slice(1))?.id||byId(state.last)?.id||BOOK.start||'1E1');document.body.dataset.ready='yes'})()
