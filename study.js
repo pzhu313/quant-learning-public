@@ -549,6 +549,42 @@ const otherReaders=[
   "subtitle": "2021 · 作业四",
   "meta": "原像、外测度与李特尔伍德第一原理",
   "tags": "R1037 littlewood 可测集的有限区间逼近 MIT 18.102 · 2021 原像、外测度与李特尔伍德第一原理 2021 · 作业四"
+ },
+ {
+  "id": "R1087",
+  "url": "./sequence-dual.html",
+  "kind": "测度与积分",
+  "title": "序列空间、完备性与对偶",
+  "subtitle": "2021 · 作业一",
+  "meta": "序列不等式、完备性与线性泛函",
+  "tags": "R1087 sequence-dual 序列空间、完备性与对偶 MIT 18.102 · 2021 序列不等式、完备性与线性泛函 2021 · 作业一"
+ },
+ {
+  "id": "R1044",
+  "url": "./operator-two.html",
+  "kind": "测度与积分",
+  "title": "算子求逆、商空间与闭值域",
+  "subtitle": "2021 · 作业二",
+  "meta": "几何级数、商范数与闭图反例",
+  "tags": "R1044 operator-two 算子求逆、商空间与闭值域 MIT 18.102 · 2021 几何级数、商范数与闭图反例 2021 · 作业二"
+ },
+ {
+  "id": "R1052",
+  "url": "./adjoint-three.html",
+  "kind": "测度与积分",
+  "title": "对偶算子与开集分解",
+  "subtitle": "2021 · 作业三",
+  "meta": "泛函延拓、移位与实线上的区间",
+  "tags": "R1052 adjoint-three 对偶算子与开集分解 MIT 18.102 · 2021 泛函延拓、移位与实线上的区间 2021 · 作业三"
+ },
+ {
+  "id": "R1054",
+  "url": "./lp-density.html",
+  "kind": "测度与积分",
+  "title": "函数空间的稠密性与内积",
+  "subtitle": "2021 · 作业七",
+  "meta": "可分性、乘法算子与极化恒等式",
+  "tags": "R1054 lp-density 函数空间的稠密性与内积 MIT 18.102 · 2021 可分性、乘法算子与极化恒等式 2021 · 作业七"
  }
 ];
 function volumeLink(b,compact=false){
