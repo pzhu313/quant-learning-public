@@ -436,6 +436,30 @@ function renderIndex() {
   "非美股票组合的业绩归因精读",
   "复核论文三张统计表与三市场算例，核对德国一行的印刷差错，比较基准、交互项和多期链接对结论的影响。",
   "r0310 R0310 attribution 非美股票组合的业绩归因 G. Brinson 与 N. Fachler 基准、市场配置、选股与交互项 1985 · Brinson 与 Fachler 基准、市场配置、选股与交互项"
+ ],
+ [
+  "./measurable-volume.html",
+  "测度与积分",
+  "MIT · 第七讲",
+  "勒贝格可测集与可数可加性精读",
+  "从有限范围内的内外逼近走到一般可测集，拆解紧集逼近、可数并与分块计量。",
+  "r0961 R0961 measurable-volume 勒贝格可测集与可数可加性 MIT 18.125 · 2003 内外逼近、可数可加性与局部化 MIT · 第七讲 内外逼近、可数可加性与局部化"
+ ],
+ [
+  "./regular-sets.html",
+  "测度与积分",
+  "MIT · 第八讲",
+  "测度正则性与可测性判据精读",
+  "研究开集和闭集夹逼的误差，并用任意测试集的分割关系辨别可测性。",
+  "r0971 R0971 regular-sets 测度正则性与可测性判据 MIT 18.125 · 2003 正则性、完备性与分割判据 MIT · 第八讲 正则性、完备性与分割判据"
+ ],
+ [
+  "./translation-volume.html",
+  "测度与积分",
+  "MIT · 第九讲",
+  "平移不变性与不可测集精读",
+  "从勒贝格测度的平移不变性出发，追踪不可测集构造中的可数性和选择步骤，讨论线性变换下的体积。",
+  "r0963 R0963 translation-volume 平移不变性与不可测集 MIT 18.125 · 2003 平移、代表元、线性变换与体积 MIT · 第九讲 平移、代表元、线性变换与体积"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

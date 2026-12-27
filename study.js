@@ -657,6 +657,33 @@ const otherReaders=[
   "subtitle": "1985 · Brinson 与 Fachler",
   "meta": "基准、市场配置、选股与交互项",
   "tags": "R0310 attribution 非美股票组合的业绩归因 G. Brinson 与 N. Fachler 基准、市场配置、选股与交互项 1985 · Brinson 与 Fachler"
+ },
+ {
+  "id": "R0961",
+  "url": "./measurable-volume.html",
+  "kind": "测度与积分",
+  "title": "勒贝格可测集与可数可加性",
+  "subtitle": "MIT · 第七讲",
+  "meta": "内外逼近、可数可加性与局部化",
+  "tags": "R0961 measurable-volume 勒贝格可测集与可数可加性 MIT 18.125 · 2003 内外逼近、可数可加性与局部化 MIT · 第七讲"
+ },
+ {
+  "id": "R0971",
+  "url": "./regular-sets.html",
+  "kind": "测度与积分",
+  "title": "测度正则性与可测性判据",
+  "subtitle": "MIT · 第八讲",
+  "meta": "正则性、完备性与分割判据",
+  "tags": "R0971 regular-sets 测度正则性与可测性判据 MIT 18.125 · 2003 正则性、完备性与分割判据 MIT · 第八讲"
+ },
+ {
+  "id": "R0963",
+  "url": "./translation-volume.html",
+  "kind": "测度与积分",
+  "title": "平移不变性与不可测集",
+  "subtitle": "MIT · 第九讲",
+  "meta": "平移、代表元、线性变换与体积",
+  "tags": "R0963 translation-volume 平移不变性与不可测集 MIT 18.125 · 2003 平移、代表元、线性变换与体积 MIT · 第九讲"
  }
 ];
 function volumeLink(b,compact=false){

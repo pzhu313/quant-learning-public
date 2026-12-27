@@ -604,6 +604,8 @@ matchMedia('(max-width:760px)').addEventListener('change',layout);matchMedia('(m
 // Reading order and lesson order can differ. A paragraph belongs to one anchor.
 const {paras,outline,cuts}=BOOK.duo, unitReviews=new Map(), enriched=new Map();
 let chosenPara,chosenPage,chosenCut,renderVersion=0,translation=[],studyPeek=false;
+// Extensions may borrow a related passage. Keep the canonical paragraph IDs intact.
+const relatedParas=new Map(Object.entries(BOOK.relatedParagraphs||{}).map(([id,label])=>[id,paras.findIndex(p=>p.label===label)]));
 const bundled=$('localReading'),ccArticle=BOOK.book==='R0020';
 function extraLine(id,i,s){
  if(!enriched.has(id))enriched.set(id,new Map());
@@ -622,13 +624,15 @@ for(const c of outline){
 }
 function setTranslations(list=[]){
  translation=paras.map((p,k)=>p.zh||list[k]||'');
- paras.forEach((p,k)=>{extraLine(p.unit,1000+2*k,translation[k]);extraLine(p.unit,1001+2*k,p.note)})
+ function registerPassage(unit,k){extraLine(unit,1000+2*k,translation[k]);extraLine(unit,1001+2*k,paras[k].note)}
+ paras.forEach((p,k)=>registerPassage(p.unit,k));
+ for(const [id,k] of relatedParas)if(k>=0)registerPassage(id,k)
 }
 setTranslations();
 function readLine(u,i){return u?.rows[i]?.[1]??enriched.get(u?.id)?.get(i)??''}
 function knownSpan(unit,p){
  const s=readLine(unit,p.i);
- return (s&&p.b<=s.length)||(!s&&p.i>=1000&&p.i<1000+paras.length*2&&p.i%2===0&&paras[(p.i-1000)/2].unit===unit.id&&p.b<50000)
+ return (s&&p.b<=s.length)||(!s&&p.i>=1000&&p.i<1000+paras.length*2&&p.i%2===0&&(paras[(p.i-1000)/2].unit===unit.id||relatedParas.get(unit.id)===(p.i-1000)/2)&&p.b<50000)
 }
 function sectionEnd(){
  const {s,c}=unitReviews.get(cur.id);
@@ -705,7 +709,7 @@ function getSourcePanel(hasPdf){
 }
 let firstOpen=true;
 function duoMount(){
- chosenPara=paras.findIndex(p=>p.unit===cur.id);chosenPage=cur.pages[0];chosenCut=firstBlock(cur,chosenPage);studyPeek=false;continuousReading=cur.kind!=='K';
+ chosenPara=relatedParas.get(cur.id)??paras.findIndex(p=>p.unit===cur.id);chosenPage=cur.pages[0];chosenCut=firstBlock(cur,chosenPage);studyPeek=false;continuousReading=cur.kind!=='K';
  const addr=new URL(location.href),link=Number(addr.searchParams.get('para'))-1;
  const match=state.parallel?.u===cur.id?state.parallel:null;
  if(firstOpen&&paras[link]?.unit===cur.id){chosenPara=link}
@@ -735,7 +739,10 @@ function duoRender(){
  const label=isForeign?'逐段对读':'原文对读';
  let body='',frames=[],nearest=0;
  if(isForeign){
-  if(!p){
+  if(p&&p.unit!==cur.id){
+   nearest=chosenPara;
+   body='<div class="duoHelp">延伸讲解　·　下方为相关原段，例题与推导由读本补充。 '+btn('priorSource','回到原段讲解 ↗')+'</div>'
+  }else if(!p){
    const near=paras.findLastIndex(x=>U.indexOf(byId(x.unit))<U.indexOf(cur));
    body='<p class="duoHelp">这是延伸讲解，没有单独对应的原文段落。'+btn('priorSource','查看相关原段 ↗')+'</p>';
    nearest=near<0?0:near
