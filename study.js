@@ -963,6 +963,33 @@ const otherReaders=[
   "subtitle": "2006 · 作业八",
   "meta": "微分中值定理、不动点、极值与 Hölder 连续",
   "tags": "R0909 real-eight 中值定理、压缩映射与泰勒判别 MIT 18.100B · 2006 微分中值定理、不动点、极值与 Hölder 连续 2006 · 作业八"
+ },
+ {
+  "id": "R1056",
+  "url": "./double-outer.html",
+  "kind": "测度与积分",
+  "title": "双对偶与实数集的外测度",
+  "subtitle": "2021 · 第六讲",
+  "meta": "等距嵌入、自反、外测度与覆盖",
+  "tags": "R1056 double-outer 双对偶与实数集的外测度 MIT 18.102 · 2021 等距嵌入、自反、外测度与覆盖 2021 · 第六讲"
+ },
+ {
+  "id": "R1057",
+  "url": "./sigma-cover.html",
+  "kind": "测度与积分",
+  "title": "区间覆盖与 σ 代数",
+  "subtitle": "2021 · 第七讲",
+  "meta": "区间、外测度、可数并与 σ 代数",
+  "tags": "R1057 sigma-cover 区间覆盖与 σ 代数 MIT 18.102 · 2021 区间、外测度、可数并与 σ 代数 2021 · 第七讲"
+ },
+ {
+  "id": "R0999",
+  "url": "./caratheodory-split.html",
+  "kind": "测度与积分",
+  "title": "勒贝格可测集与测度",
+  "subtitle": "2021 · 第八讲",
+  "meta": "可测集、可数可加性、零测集",
+  "tags": "R0999 caratheodory-split 勒贝格可测集与测度 MIT 18.102 · 2021 可测集、可数可加性、零测集 2021 · 第八讲"
  }
 ];
 function volumeLink(b,compact=false){

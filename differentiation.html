@@ -539,7 +539,7 @@ function lab(){
  '<label for="ldR">半径 r　<b id="ldRv"></b></label><input id="ldR" type="range" min="1" max="100" value="60">'+
  '<label for="ldV">中心值 s　<b id="ldVv"></b></label><input id="ldV" type="range" min="-10" max="10" value="0">'+
  '<div class="bar"><button id="ldJump" type="button">左右异号</button><button id="ldLine" type="button">连续直线</button><button id="ldZero" type="button">单点改值</button></div>'+
- '<svg role="img" id="ldFig" viewBox="0 0 340 215" style="display:block;width:100%;max-width:540px;margin:auto"></svg><p id="ldReport" aria-live="polite"></p><small>浅色区域为所选窗口。单点不改变积分，却会改变以该点为基准的绝对偏差。直线模式中若 s 不为零，图线在中心有单点改动。</small></div>';
+ '<svg role="img" id="ldFig" viewBox="0 0 340 215" style="height:auto;display:block;width:100%;max-width:540px;margin:auto"></svg><p id="ldReport" aria-live="polite"></p><small>浅色区域为所选窗口。单点不改变积分，却会改变以该点为基准的绝对偏差。直线模式中若 s 不为零，图线在中心有单点改动。</small></div>';
  const fig=$('ldFig'),X=x=>170+137*x,Y=y=>85-54*y;let mode=0;
  function draw(){
   const r=+$('ldR').value/100,s=+$('ldV').value/10;

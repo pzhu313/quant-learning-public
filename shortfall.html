@@ -536,7 +536,7 @@ listen('export',backup);
 function lab(){
  const mount=$('labMount');
  if(cur.id==='1E4'){
-  mount.innerHTML='<div class="lab"><h4>多承受一个时段的价格波动，值不值？</h4><label>第一段成交　<input id="execX" type="range" min="0" max="100" value="67"><output id="execQ"></output></label><p><label>第二段中价预期上涨　<select id="execMu"><option value="0">0 元</option><option value="0.60">0.60 元</option></select></label></p><svg id="execPlot" style="display:block;max-width:490px;width:100%" viewBox="0 0 320 152" role="img" aria-label="第一段数量与含风险惩罚的目标值，当前点与最低点"></svg><p id="execRes" aria-live="polite"></p><button id="pickOpt">选取最低点</button></div>';
+  mount.innerHTML='<div class="lab"><h4>多承受一个时段的价格波动，值不值？</h4><label>第一段成交　<input id="execX" type="range" min="0" max="100" value="67"><output id="execQ"></output></label><p><label>第二段中价预期上涨　<select id="execMu"><option value="0">0 元</option><option value="0.60">0.60 元</option></select></label></p><svg id="execPlot" style="height:auto;display:block;max-width:490px;width:100%" viewBox="0 0 320 152" role="img" aria-label="第一段数量与含风险惩罚的目标值，当前点与最低点"></svg><p id="execRes" aria-live="polite"></p><button id="pickOpt">选取最低点</button></div>';
   function update(opt=false){
    const mu=+$('execMu').value,grid=Array.from({length:101},(_,i)=>(i*i+2*(100-i)**2)/100+mu*(100-i)),best=grid.indexOf(Math.min(...grid));
    if(opt)$('execX').value=best;

@@ -535,7 +535,7 @@ listen('find',()=>{
 listen('export',backup);
 function lab(){
  const root=$('labMount');
- root.innerHTML='<div class="lab"><h4>步长变小，就能停了吗？</h4><p>两条轨道都从 0 开始。金线每次增加 1/(1+eˣ)。绿线每次走完到 2 的剩余距离的 1−A 倍。</p><label>已走步数 <b id="iterN"></b><input style="width:100%" id="iterK" type="range" min="0" max="160" value="24"></label><label>压缩率 A <b id="iterA"></b><input style="width:100%" id="iterRate" type="range" min="0" max="99" value="93"></label><svg viewBox="0 0 348 201" role="img" aria-label="横轴是步数，纵轴是位置，横向虚线标示绿线的目标 2" id="iterChart" style="display:block;width:100%"></svg><div id="iterStats" aria-live="polite"></div><p>将压缩率拉到 0.99，回到第一步前。绿线再走一步仅移动 0.02，真实误差却是 2。金线没有有限不动点，不能照用绿线的误差公式。</p></div>';
+ root.innerHTML='<div class="lab"><h4>步长变小，就能停了吗？</h4><p>两条轨道都从 0 开始。金线每次增加 1/(1+eˣ)。绿线每次走完到 2 的剩余距离的 1−A 倍。</p><label>已走步数 <b id="iterN"></b><input style="width:100%" id="iterK" type="range" min="0" max="160" value="24"></label><label>压缩率 A <b id="iterA"></b><input style="width:100%" id="iterRate" type="range" min="0" max="99" value="93"></label><svg viewBox="0 0 348 201" role="img" aria-label="横轴是步数，纵轴是位置，横向虚线标示绿线的目标 2" id="iterChart" style="height:auto;display:block;width:100%"></svg><div id="iterStats" aria-live="polite"></div><p>将压缩率拉到 0.99，回到第一步前。绿线再走一步仅移动 0.02，真实误差却是 2。金线没有有限不动点，不能照用绿线的误差公式。</p></div>';
  const show=()=>{
   const k=+$('iterK').value,A=+$('iterRate').value/100;
   $('iterN').textContent=k;$('iterA').textContent=A.toFixed(2);

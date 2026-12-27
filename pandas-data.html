@@ -559,7 +559,7 @@ function lab(){
   }
   $('pairToggle').onclick=()=>{fixed=!fixed;display()};display();return
  }
- box.innerHTML='<div class="lab"><h4>行位置和标签，哪一个在对应企业？</h4><label>乙的第二项数值　<output id="pdAmt"></output><input id="pdB" type="range" min="0" max="60" value="30"></label><p><label><input id="pdSwap" type="checkbox" checked> 交换第二张表的行顺序</label></p><div id="pdA"></div><svg role="img" aria-label="按位置与按标签求和的比较" viewBox="0 0 322 137" style="width:100%;max-width:550px" id="pdSvg"></svg><p id="pdComp" aria-live="polite"></p><button id="pdSame">试试两项都等于十</button></div>';
+ box.innerHTML='<div class="lab"><h4>行位置和标签，哪一个在对应企业？</h4><label>乙的第二项数值　<output id="pdAmt"></output><input id="pdB" type="range" min="0" max="60" value="30"></label><p><label><input id="pdSwap" type="checkbox" checked> 交换第二张表的行顺序</label></p><div id="pdA"></div><svg role="img" aria-label="按位置与按标签求和的比较" viewBox="0 0 322 137" style="height:auto;width:100%;max-width:550px" id="pdSvg"></svg><p id="pdComp" aria-live="polite"></p><button id="pdSame">试试两项都等于十</button></div>';
   function plot(){
    const v=+$('pdB').value,flip=$('pdSwap').checked;
    const good=[18,2+v],bad=flip?[8+v,12]:good;

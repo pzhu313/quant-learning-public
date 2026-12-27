@@ -538,7 +538,7 @@ function lab(){
  $('labMount').innerHTML='<div class="lab"><h4>每次补上剩余输出的一半</h4><p>取 T(b) = 2b，允许输入的总范数严格小于 1。调节目标 v 和修正次数，观察已用的输入长度、像点位置与仍待消除的残差。</p>'+
  '<label for="omV">目标 v　<b id="omVv"></b></label><input id="omV" type="range" min="-19" max="19" value="15">'+
  '<label for="omN">修正次数　<b id="omNv"></b></label><input id="omN" type="range" min="0" max="10" value="2">'+
- '<svg id="omFig" viewBox="0 0 340 244" role="img" style="display:block;width:100%;max-width:550px;margin:auto"></svg>'+
+ '<svg id="omFig" viewBox="0 0 340 244" role="img" style="height:auto;display:block;width:100%;max-width:550px;margin:auto"></svg>'+
  '<small>深绿点是当前输出，金圈为目标。下方绿色柱表示实际残差大小，细金线表示严格上界 2⁻ⁿ。零步对应尚未修正的目标。</small>'+
  '<p id="omReport" aria-live="polite"></p><div class="bar"><button id="omNext" type="button">再补一次</button><button id="omSwap" type="button">目标取反</button><button id="omReset" type="button">还原</button></div></div>';
  const fig=$('omFig'),vs=$('omV'),ns=$('omN'),X=v=>170+142*v;

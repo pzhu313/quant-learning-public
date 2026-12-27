@@ -553,7 +553,7 @@ function lab(){
  '<label for="roX">目标指数　<b id="roXv"></b></label><input id="roX" type="range" min="-200" max="200" value="141">'+
  '<label for="roN">分母 N　<b id="roNv"></b></label><input id="roN" type="range" min="1" max="32" value="4">'+
  '<div class="bar"><button id="roIrr" type="button">取 √2</button><button id="roNeg" type="button">取 −1.3</button><button id="roReset" type="button">还原</button></div>'+
- '<svg id="roFig" viewBox="0 0 340 210" role="img" style="display:block;width:100%;max-width:560px;margin:auto"></svg><p id="roReport" aria-live="polite"></p>'+
+ '<svg id="roFig" viewBox="0 0 340 210" role="img" style="height:auto;display:block;width:100%;max-width:560px;margin:auto"></svg><p id="roReport" aria-live="polite"></p>'+
  '<small>图中曲线用数值幂作参照。严格的误差界只依赖有理幂与二项式定理。移动目标滑块会改用百分位有理数。</small></div>';
  const xs=$('roX'),ns=$('roN'),fig=$('roFig');let irr=true;
  function draw(){
