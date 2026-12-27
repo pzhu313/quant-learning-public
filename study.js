@@ -720,6 +720,33 @@ const otherReaders=[
   "subtitle": "1988 · André F. Perold",
   "meta": "纸面组合、逆向选择、资金守恒与未成交成本",
   "tags": "R0327 shortfall 执行缺口与交易成本 André F. Perold 纸面组合、逆向选择、资金守恒与未成交成本 1988 · André F. Perold"
+ },
+ {
+  "id": "R0977",
+  "url": "./product-ten.html",
+  "kind": "测度与积分",
+  "title": "正线性泛函与黎兹表示定理",
+  "subtitle": "MIT · 第十讲",
+  "meta": "正性、紧支撑与测度的构造",
+  "tags": "R0977 product-ten 正线性泛函与黎兹表示定理 MIT 18.125 · 2003 正性、紧支撑与测度的构造 MIT · 第十讲"
+ },
+ {
+  "id": "R0974",
+  "url": "./product-eleven.html",
+  "kind": "测度与积分",
+  "title": "卢津定理与半连续逼近",
+  "subtitle": "MIT · 第十一讲",
+  "meta": "卢津定理、半连续性和逼近",
+  "tags": "R0974 product-eleven 卢津定理与半连续逼近 MIT 18.125 · 2003 卢津定理、半连续性和逼近 MIT · 第十一讲"
+ },
+ {
+  "id": "R0955",
+  "url": "./product-twelve.html",
+  "kind": "测度与积分",
+  "title": "几乎处处收敛与逐项积分",
+  "subtitle": "MIT · 第十二讲",
+  "meta": "可测函数、控制收敛与积分级数",
+  "tags": "R0955 product-twelve 几乎处处收敛与逐项积分 MIT 18.125 · 2003 可测函数、控制收敛与积分级数 MIT · 第十二讲"
  }
 ];
 function volumeLink(b,compact=false){
