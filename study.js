@@ -1296,6 +1296,15 @@ const otherReaders=[
   "subtitle": "2021 · 第二讲",
   "meta": "有界性、算子范数与连续性",
   "tags": "R1036 bounded-two 有界线性算子与对偶空间 MIT 18.102 · 2021 有界性、算子范数与连续性 2021 · 第二讲"
+ },
+ {
+  "id": "R0915",
+  "url": "./real-construction.html",
+  "kind": "数学分析",
+  "title": "实数的构造",
+  "subtitle": "2010 秋 · 实数的构造",
+  "meta": "实数构造、运算与完备性",
+  "tags": "R0915 real-construction 实数的构造 MIT 18.100B · 2010 实数构造、运算与完备性 2010 秋 · 实数的构造"
  }
 ];
 function volumeLink(b,compact=false){

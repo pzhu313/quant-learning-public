@@ -1004,6 +1004,14 @@ function renderIndex() {
   "有界线性算子与对偶空间精读",
   "从零点连续到统一范数界，比较线性算子的连续性、范数与对偶。",
   "r1036 R1036 bounded-two 有界线性算子与对偶空间 MIT 18.102 · 2021 有界性、算子范数与连续性 2021 · 第二讲 有界性、算子范数与连续性"
+ ],
+ [
+  "./real-construction.html",
+  "数学分析",
+  "2010 秋 · 实数的构造",
+  "实数的构造精读",
+  "用有理柯西列的等价类构造实数，补全域、次序与最小上界的逐步验证。",
+  "r0915 R0915 real-construction 实数的构造 MIT 18.100B · 2010 实数构造、运算与完备性 2010 秋 · 实数的构造 实数构造、运算与完备性"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
