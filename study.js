@@ -1368,6 +1368,33 @@ const otherReaders=[
   "subtitle": "2010 · 练习测验四手写卷",
   "meta": "手写解答、思路与校注",
   "tags": "R0907 real-quiz-four-ink 练习测验四手写解答校读 MIT 18.100B · 2010 手写解答、思路与校注 2010 · 练习测验四手写卷"
+ },
+ {
+  "id": "R0899",
+  "url": "./real-quiz-one-ink.html",
+  "kind": "数学分析",
+  "title": "测验一手写解答校读",
+  "subtitle": "2010 · 练习测验一手写解答",
+  "meta": "测验一、手写推导与校注",
+  "tags": "R0899 real-quiz-one-ink 测验一手写解答校读 MIT 18.100B · 2010 测验一、手写推导与校注 2010 · 练习测验一手写解答"
+ },
+ {
+  "id": "R0939",
+  "url": "./real-quiz-two-ink.html",
+  "kind": "数学分析",
+  "title": "测验二手写解答校读",
+  "subtitle": "2010 · 测验二手写解答",
+  "meta": "测验二、手写推导与反例",
+  "tags": "R0939 real-quiz-two-ink 测验二手写解答校读 MIT 18.100B · 2010 测验二、手写推导与反例 2010 · 测验二手写解答"
+ },
+ {
+  "id": "R0946",
+  "url": "./real-quiz-three-blank.html",
+  "kind": "数学分析",
+  "title": "测验二同卷再练",
+  "subtitle": "2010 秋 · 练习测验二同卷（归档名 prac3）",
+  "meta": "测验二同卷、独立推导与勘误",
+  "tags": "R0946 real-quiz-three-blank 测验二同卷再练 Katrin Wehrheim · MIT 18.100B · 2010 测验二同卷、独立推导与勘误 2010 秋 · 练习测验二同卷（归档名 prac3）"
  }
 ];
 function volumeLink(b,compact=false){
