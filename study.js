@@ -1116,6 +1116,33 @@ const otherReaders=[
   "subtitle": "2010 秋 · 作业十解答",
   "meta": "紧集、可微函数列、逐点收敛",
   "tags": "R0949 real-ten-sol 函数列与紧致性的解法复核 MIT 18.100B · 2010 紧集、可微函数列、逐点收敛 2010 秋 · 作业十解答"
+ },
+ {
+  "id": "R1060",
+  "url": "./fourier-fifteen.html",
+  "kind": "测度与积分",
+  "title": "标准正交基与傅里叶级数",
+  "subtitle": "2021 · 第十五讲",
+  "meta": "标准正交基、帕塞瓦尔等式、傅里叶级数",
+  "tags": "R1060 fourier-fifteen 标准正交基与傅里叶级数 MIT 18.102 · 2021 标准正交基、帕塞瓦尔等式、傅里叶级数 2021 · 第十五讲"
+ },
+ {
+  "id": "R1080",
+  "url": "./fejer-sixteen.html",
+  "kind": "测度与积分",
+  "title": "费耶尔平均与傅里叶收敛",
+  "subtitle": "2021 · 第十六讲",
+  "meta": "费耶尔核、平均与收敛",
+  "tags": "R1080 fejer-sixteen 费耶尔平均与傅里叶收敛 MIT 18.102 · 2021 费耶尔核、平均与收敛 2021 · 第十六讲"
+ },
+ {
+  "id": "R1073",
+  "url": "./riesz-seventeen.html",
+  "kind": "测度与积分",
+  "title": "最小化、正交补与里斯表示",
+  "subtitle": "2021 · 第十七讲",
+  "meta": "最佳逼近、正交投影、里斯表示",
+  "tags": "R1073 riesz-seventeen 最小化、正交补与里斯表示 MIT 18.102 · 2021 最佳逼近、正交投影、里斯表示 2021 · 第十七讲"
  }
 ];
 function volumeLink(b,compact=false){
