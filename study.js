@@ -1080,6 +1080,42 @@ const otherReaders=[
   "subtitle": "2021 · 第十四讲",
   "meta": "内积、正交性、完备性",
   "tags": "R1051 hilbert-fourteen 希尔伯特空间基础 MIT 18.102 · 2021 内积、正交性、完备性 2021 · 第十四讲"
+ },
+ {
+  "id": "R0918",
+  "url": "./real-nine.html",
+  "kind": "数学分析",
+  "title": "一致收敛与处处不可微函数",
+  "subtitle": "2006 · 作业九",
+  "meta": "一致收敛、导数列、逼近、无处可微",
+  "tags": "R0918 real-nine 一致收敛与处处不可微函数 MIT 18.100B · 2006 一致收敛、导数列、逼近、无处可微 2006 · 作业九"
+ },
+ {
+  "id": "R0900",
+  "url": "./real-nine-sol.html",
+  "kind": "数学分析",
+  "title": "一致收敛与多项式逼近的解法复核",
+  "subtitle": "作业九解答 · 题单 2006 · 资源页 2010",
+  "meta": "奇点、一致收敛、复合函数、递推逼近",
+  "tags": "R0900 real-nine-sol 一致收敛与多项式逼近的解法复核 Sawyer Tabony · MIT 18.100B 奇点、一致收敛、复合函数、递推逼近 作业九解答 · 题单 2006 · 资源页 2010"
+ },
+ {
+  "id": "R0947",
+  "url": "./real-ten.html",
+  "kind": "数学分析",
+  "title": "紧致性与函数列的选择",
+  "subtitle": "2006 · 作业十",
+  "meta": "反常积分、等度连续、逐点拓扑、Helly 选择",
+  "tags": "R0947 real-ten 紧致性与函数列的选择 MIT 18.100B · 2006 反常积分、等度连续、逐点拓扑、Helly 选择 2006 · 作业十"
+ },
+ {
+  "id": "R0949",
+  "url": "./real-ten-sol.html",
+  "kind": "数学分析",
+  "title": "函数列与紧致性的解法复核",
+  "subtitle": "2010 秋 · 作业十解答",
+  "meta": "紧集、可微函数列、逐点收敛",
+  "tags": "R0949 real-ten-sol 函数列与紧致性的解法复核 MIT 18.100B · 2010 紧集、可微函数列、逐点收敛 2010 秋 · 作业十解答"
  }
 ];
 function volumeLink(b,compact=false){
