@@ -891,6 +891,33 @@ const otherReaders=[
   "subtitle": "MIT · 第二十四讲",
   "meta": "闵可夫斯基不等式、混合范数与估计",
   "tags": "R0962 mixed-norms 积分不等式与混合范数 MIT 18.125 · 2003 闵可夫斯基不等式、混合范数与估计 MIT · 第二十四讲"
+ },
+ {
+  "id": "R1083",
+  "url": "./quotient-baire.html",
+  "kind": "测度与积分",
+  "title": "商空间、贝尔纲定理与一致有界",
+  "subtitle": "2021 · 第三讲",
+  "meta": "商范数、完备性、逐点有界与一致有界",
+  "tags": "R1083 quotient-baire 商空间、贝尔纲定理与一致有界 MIT 18.102 · 2021 商范数、完备性、逐点有界与一致有界 2021 · 第三讲"
+ },
+ {
+  "id": "R0982",
+  "url": "./open-mapping.html",
+  "kind": "测度与积分",
+  "title": "开映射定理与闭图像定理",
+  "subtitle": "2021 · 第四讲",
+  "meta": "满射、连续逆、图范数与完备性",
+  "tags": "R0982 open-mapping 开映射定理与闭图像定理 MIT 18.102 · 2021 满射、连续逆、图范数与完备性 2021 · 第四讲"
+ },
+ {
+  "id": "R0983",
+  "url": "./hahn-banach.html",
+  "kind": "测度与积分",
+  "title": "佐恩引理与哈恩–巴拿赫定理",
+  "subtitle": "2021 · 第五讲",
+  "meta": "保范延拓、偏序、极大元、对偶",
+  "tags": "R0983 hahn-banach 佐恩引理与哈恩–巴拿赫定理 MIT 18.102 · 2021 保范延拓、偏序、极大元、对偶 2021 · 第五讲"
  }
 ];
 function volumeLink(b,compact=false){
