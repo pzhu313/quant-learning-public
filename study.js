@@ -621,6 +621,42 @@ const otherReaders=[
   "subtitle": "2021 · 期中试题",
   "meta": "利普希茨函数、商范数、一致有界与简单函数",
   "tags": "R1053 functional-midterm 完备性、商范数与本质上确界 MIT 18.102 · 2021 利普希茨函数、商范数、一致有界与简单函数 2021 · 期中试题"
+ },
+ {
+  "id": "R0973",
+  "url": "./monotone.html",
+  "kind": "测度与积分",
+  "title": "单调收敛与法图引理",
+  "subtitle": "MIT · 第四讲",
+  "meta": "单调收敛、非负和与下极限",
+  "tags": "R0973 monotone 单调收敛与法图引理 MIT 18.125 · 2003 单调收敛、非负和与下极限 MIT · 第四讲"
+ },
+ {
+  "id": "R0957",
+  "url": "./dominated.html",
+  "kind": "测度与积分",
+  "title": "可积函数与控制收敛",
+  "subtitle": "MIT · 第五讲",
+  "meta": "绝对可积、积分线性与极限交换",
+  "tags": "R0957 dominated 可积函数与控制收敛 MIT 18.125 · 2003 绝对可积、积分线性与极限交换 MIT · 第五讲"
+ },
+ {
+  "id": "R0966",
+  "url": "./outer-volume.html",
+  "kind": "测度与积分",
+  "title": "从矩形体积到勒贝格外测度",
+  "subtitle": "MIT · 第六讲",
+  "meta": "有限并、开集、紧集与外测度",
+  "tags": "R0966 outer-volume 从矩形体积到勒贝格外测度 MIT 18.125 · 2003 有限并、开集、紧集与外测度 MIT · 第六讲"
+ },
+ {
+  "id": "R0310",
+  "url": "./attribution.html",
+  "kind": "投资组合",
+  "title": "非美股票组合的业绩归因",
+  "subtitle": "1985 · Brinson 与 Fachler",
+  "meta": "基准、市场配置、选股与交互项",
+  "tags": "R0310 attribution 非美股票组合的业绩归因 G. Brinson 与 N. Fachler 基准、市场配置、选股与交互项 1985 · Brinson 与 Fachler"
  }
 ];
 function volumeLink(b,compact=false){
