@@ -1314,6 +1314,60 @@ const otherReaders=[
   "subtitle": "2010 · 等风险贡献",
   "meta": "风险贡献、对数约束与分散化",
   "tags": "R0326 equal-risk 等风险贡献组合的性质 Sébastien Maillard、Thierry Roncalli 与 Jérôme Teïletche 风险贡献、对数约束与分散化 2010 · 等风险贡献"
+ },
+ {
+  "id": "R0905",
+  "url": "./real-five-sol.html",
+  "kind": "数学分析",
+  "title": "分析作业五的逐题解答",
+  "subtitle": "2006 · 作业五解答",
+  "meta": "分析作业五、解法与变式",
+  "tags": "R0905 real-five-sol 分析作业五的逐题解答 MIT 18.100B · 2006 分析作业五、解法与变式 2006 · 作业五解答"
+ },
+ {
+  "id": "R0925",
+  "url": "./real-quiz-four-paper.html",
+  "kind": "数学分析",
+  "title": "练习测验四专题训练",
+  "subtitle": "2010 · 练习测验四原卷",
+  "meta": "分析测验四、解题与辨析",
+  "tags": "R0925 real-quiz-four-paper 练习测验四专题训练 MIT 18.100B · 2010 分析测验四、解题与辨析 2010 · 练习测验四原卷"
+ },
+ {
+  "id": "R0938",
+  "url": "./real-quiz-four.html",
+  "kind": "数学分析",
+  "title": "练习测验四排版解答",
+  "subtitle": "2010 秋 · 练习测验四排版解答",
+  "meta": "分析测验四、逐步校注",
+  "tags": "R0938 real-quiz-four 练习测验四排版解答 MIT 18.100B · 2010 分析测验四、逐步校注 2010 秋 · 练习测验四排版解答"
+ },
+ {
+  "id": "R0904",
+  "url": "./real-final-sol.html",
+  "kind": "数学分析",
+  "title": "期末练习排版解答",
+  "subtitle": "2010 · 期末练习解答",
+  "meta": "期末练习、逐问解答",
+  "tags": "R0904 real-final-sol 期末练习排版解答 MIT 18.100B · 2010 期末练习、逐问解答 2010 · 期末练习解答"
+ },
+ {
+  "id": "R0927",
+  "url": "./real-final-paper.html",
+  "kind": "数学分析",
+  "title": "分析期末练习原卷精讲",
+  "subtitle": "2010 · 期末练习原卷",
+  "meta": "综合判断、独立训练与证明",
+  "tags": "R0927 real-final-paper 分析期末练习原卷精讲 MIT 18.100B · 2010 综合判断、独立训练与证明 2010 · 期末练习原卷"
+ },
+ {
+  "id": "R0907",
+  "url": "./real-quiz-four-ink.html",
+  "kind": "数学分析",
+  "title": "练习测验四手写解答校读",
+  "subtitle": "2010 · 练习测验四手写卷",
+  "meta": "手写解答、思路与校注",
+  "tags": "R0907 real-quiz-four-ink 练习测验四手写解答校读 MIT 18.100B · 2010 手写解答、思路与校注 2010 · 练习测验四手写卷"
  }
 ];
 function volumeLink(b,compact=false){
