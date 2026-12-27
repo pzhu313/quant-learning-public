@@ -927,6 +927,33 @@ const otherReaders=[
   "subtitle": "SciPy 2010 · Wes McKinney",
   "meta": "pandas、数据清洗、行业去均值、面板、时序对齐",
   "tags": "R0018 pandas-data 从标签对齐到面板回归 Wes McKinney pandas、数据清洗、行业去均值、面板、时序对齐 SciPy 2010 · Wes McKinney"
+ },
+ {
+  "id": "R0921",
+  "url": "./real-five.html",
+  "kind": "数学分析",
+  "title": "完备性、递推与黄金分割",
+  "subtitle": "2006 · 作业五",
+  "meta": "完备、闭集、递推、黄金分割",
+  "tags": "R0921 real-five 完备性、递推与黄金分割 MIT 18.100B · 2006 完备、闭集、递推、黄金分割 2006 · 作业五"
+ },
+ {
+  "id": "R0932",
+  "url": "./real-six.html",
+  "kind": "数学分析",
+  "title": "序列极限与级数重排",
+  "subtitle": "2006 · 作业六",
+  "meta": "收敛、无穷级数、绝对收敛与重排",
+  "tags": "R0932 real-six 序列极限与级数重排 MIT 18.100B · 2006 收敛、无穷级数、绝对收敛与重排 2006 · 作业六"
+ },
+ {
+  "id": "R0936",
+  "url": "./real-seven.html",
+  "kind": "数学分析",
+  "title": "交错级数与集合间距离",
+  "subtitle": "2006 · 作业七",
+  "meta": "交错级数、余项、紧集与距离",
+  "tags": "R0936 real-seven 交错级数与集合间距离 MIT 18.100B · 2006 交错级数、余项、紧集与距离 2006 · 作业七"
  }
 ];
 function volumeLink(b,compact=false){
