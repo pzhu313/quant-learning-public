@@ -900,6 +900,30 @@ function renderIndex() {
   "历史股票池与前视基准偏差精读",
   "逐表对照期初与期末成分，复核八个十年的收益与均值检验，重推估计误差，并在同一套合成行情上比较两套名单。",
   "r0021 R0021 benchmark-bias 历史股票池与前视基准偏差 Gilles Daniel、Didier Sornette 与 Peter Woehrmann 基准成分、时间截点与绩效归因 2009 · 前视基准偏差 基准成分、时间截点与绩效归因"
+ ],
+ [
+  "./selfadjoint-twentyone.html",
+  "测度与积分",
+  "2021 · 第二十一讲",
+  "自伴算子的谱与特征空间精读",
+  "分开讨论自伴与紧性各自的作用，追踪非零特征值、重数与聚点。",
+  "r1038 R1038 selfadjoint-twentyone 自伴算子的谱与特征空间 MIT 18.102 · 2021 自伴、实谱、特征空间 2021 · 第二十一讲 自伴、实谱、特征空间"
+ ],
+ [
+  "./spectral-twentytwo.html",
+  "测度与积分",
+  "2021 · 第二十二讲",
+  "紧自伴算子的谱定理精读",
+  "逐步选取特征向量，证明余下空间上的作用，核对零特征空间的角色。",
+  "r1045 R1045 spectral-twentytwo 紧自伴算子的谱定理 MIT 18.102 · 2021 谱定理、特征向量与正交分解 2021 · 第二十二讲 谱定理、特征向量与正交分解"
+ ],
+ [
+  "./dirichlet-twentythree.html",
+  "测度与积分",
+  "2021 · 第二十三讲",
+  "区间上的狄利克雷问题精读",
+  "将边值问题转化为积分算子，核对解的存在性、正则性和边界条件。",
+  "r1066 R1066 dirichlet-twentythree 区间上的狄利克雷问题 MIT 18.102 · 2021 边界条件、格林函数与谱展开 2021 · 第二十三讲 边界条件、格林函数与谱展开"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

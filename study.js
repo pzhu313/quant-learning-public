@@ -1179,6 +1179,33 @@ const otherReaders=[
   "subtitle": "2009 · 前视基准偏差",
   "meta": "基准成分、时间截点与绩效归因",
   "tags": "R0021 benchmark-bias 历史股票池与前视基准偏差 Gilles Daniel、Didier Sornette 与 Peter Woehrmann 基准成分、时间截点与绩效归因 2009 · 前视基准偏差"
+ },
+ {
+  "id": "R1038",
+  "url": "./selfadjoint-twentyone.html",
+  "kind": "测度与积分",
+  "title": "自伴算子的谱与特征空间",
+  "subtitle": "2021 · 第二十一讲",
+  "meta": "自伴、实谱、特征空间",
+  "tags": "R1038 selfadjoint-twentyone 自伴算子的谱与特征空间 MIT 18.102 · 2021 自伴、实谱、特征空间 2021 · 第二十一讲"
+ },
+ {
+  "id": "R1045",
+  "url": "./spectral-twentytwo.html",
+  "kind": "测度与积分",
+  "title": "紧自伴算子的谱定理",
+  "subtitle": "2021 · 第二十二讲",
+  "meta": "谱定理、特征向量与正交分解",
+  "tags": "R1045 spectral-twentytwo 紧自伴算子的谱定理 MIT 18.102 · 2021 谱定理、特征向量与正交分解 2021 · 第二十二讲"
+ },
+ {
+  "id": "R1066",
+  "url": "./dirichlet-twentythree.html",
+  "kind": "测度与积分",
+  "title": "区间上的狄利克雷问题",
+  "subtitle": "2021 · 第二十三讲",
+  "meta": "边界条件、格林函数与谱展开",
+  "tags": "R1066 dirichlet-twentythree 区间上的狄利克雷问题 MIT 18.102 · 2021 边界条件、格林函数与谱展开 2021 · 第二十三讲"
  }
 ];
 function volumeLink(b,compact=false){
