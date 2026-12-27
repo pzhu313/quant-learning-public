@@ -747,6 +747,33 @@ const otherReaders=[
   "subtitle": "MIT · 第十二讲",
   "meta": "可测函数、控制收敛与积分级数",
   "tags": "R0955 product-twelve 几乎处处收敛与逐项积分 MIT 18.125 · 2003 可测函数、控制收敛与积分级数 MIT · 第十二讲"
+ },
+ {
+  "id": "R0972",
+  "url": "./egoroff-limit.html",
+  "kind": "测度与积分",
+  "title": "叶戈罗夫定理与收敛方式",
+  "subtitle": "MIT · 第十三讲",
+  "meta": "近一致收敛、依测度收敛与子列",
+  "tags": "R0972 egoroff-limit 叶戈罗夫定理与收敛方式 MIT 18.125 · 2003 近一致收敛、依测度收敛与子列 MIT · 第十三讲"
+ },
+ {
+  "id": "R0965",
+  "url": "./convex-fourteen.html",
+  "kind": "测度与积分",
+  "title": "凸函数与积分不等式",
+  "subtitle": "MIT · 第十四讲",
+  "meta": "支撑线、詹森、赫尔德和闵可夫斯基不等式",
+  "tags": "R0965 convex-fourteen 凸函数与积分不等式 MIT 18.125 · 2003 支撑线、詹森、赫尔德和闵可夫斯基不等式 MIT · 第十四讲"
+ },
+ {
+  "id": "R0956",
+  "url": "./lp-fifteen.html",
+  "kind": "测度与积分",
+  "title": "勒贝格空间与完备性",
+  "subtitle": "MIT · 第十五讲",
+  "meta": "等价类、范数、柯西列与反例",
+  "tags": "R0956 lp-fifteen 勒贝格空间与完备性 MIT 18.125 · 2003 等价类、范数、柯西列与反例 MIT · 第十五讲"
  }
 ];
 function volumeLink(b,compact=false){
