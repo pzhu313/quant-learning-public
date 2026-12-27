@@ -684,6 +684,33 @@ const otherReaders=[
   "subtitle": "MIT · 第九讲",
   "meta": "平移、代表元、线性变换与体积",
   "tags": "R0963 translation-volume 平移不变性与不可测集 MIT 18.125 · 2003 平移、代表元、线性变换与体积 MIT · 第九讲"
+ },
+ {
+  "id": "R0985",
+  "url": "./projection-nine.html",
+  "kind": "测度与积分",
+  "title": "光滑逼近与闭凸集投影",
+  "subtitle": "2021 · 作业九",
+  "meta": "卷积、光滑逼近与最佳逼近",
+  "tags": "R0985 projection-nine 光滑逼近与闭凸集投影 MIT 18.102 · 2021 卷积、光滑逼近与最佳逼近 2021 · 作业九"
+ },
+ {
+  "id": "R0984",
+  "url": "./compact-ten.html",
+  "kind": "测度与积分",
+  "title": "紧算子、移位与谱",
+  "subtitle": "2021 · 作业十",
+  "meta": "紧性、积分算子与移位算子",
+  "tags": "R0984 compact-ten 紧算子、移位与谱 MIT 18.102 · 2021 紧性、积分算子与移位算子 2021 · 作业十"
+ },
+ {
+  "id": "R1074",
+  "url": "./functional-final.html",
+  "kind": "测度与积分",
+  "title": "傅里叶系数、积分极限与算子谱",
+  "subtitle": "2021 · 期末试题",
+  "meta": "傅里叶分析、极限与谱",
+  "tags": "R1074 functional-final 傅里叶系数、积分极限与算子谱 MIT 18.102 · 2021 傅里叶分析、极限与谱 2021 · 期末试题"
  }
 ];
 function volumeLink(b,compact=false){
