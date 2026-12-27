@@ -1206,6 +1206,42 @@ const otherReaders=[
   "subtitle": "2021 · 第二十三讲",
   "meta": "边界条件、格林函数与谱展开",
   "tags": "R1066 dirichlet-twentythree 区间上的狄利克雷问题 MIT 18.102 · 2021 边界条件、格林函数与谱展开 2021 · 第二十三讲"
+ },
+ {
+  "id": "R0912",
+  "url": "./real-weierstrass.html",
+  "kind": "数学分析",
+  "title": "魏尔斯特拉斯函数与不可微性",
+  "subtitle": "2010 · 魏尔斯特拉斯函数",
+  "meta": "一致收敛、尺度与差商",
+  "tags": "R0912 real-weierstrass 魏尔斯特拉斯函数与不可微性 MIT 18.100B · 2010 一致收敛、尺度与差商 2010 · 魏尔斯特拉斯函数"
+ },
+ {
+  "id": "R0926",
+  "url": "./real-sequence-complete.html",
+  "kind": "数学分析",
+  "title": "序列空间的完备性",
+  "subtitle": "2010 · 序列空间",
+  "meta": "逐坐标极限、有限截断、尾和与上确界",
+  "tags": "R0926 real-sequence-complete 序列空间的完备性 MIT 18.100B · 2010 逐坐标极限、有限截断、尾和与上确界 2010 · 序列空间"
+ },
+ {
+  "id": "R0942",
+  "url": "./real-quiz-one.html",
+  "kind": "数学分析",
+  "title": "紧性与度量空间的测验解答",
+  "subtitle": "2010 · 练习测验一解答",
+  "meta": "紧性、覆盖与反例",
+  "tags": "R0942 real-quiz-one 紧性与度量空间的测验解答 MIT 18.100B · 2010 紧性、覆盖与反例 2010 · 练习测验一解答"
+ },
+ {
+  "id": "R0910",
+  "url": "./real-quiz-two.html",
+  "kind": "数学分析",
+  "title": "连通、序列与级数的测验解答",
+  "subtitle": "2010 · 练习测验二解答",
+  "meta": "分离集、上下极限与幂级数",
+  "tags": "R0910 real-quiz-two 连通、序列与级数的测验解答 MIT 18.100B · 2010 分离集、上下极限与幂级数 2010 · 练习测验二解答"
  }
 ];
 function volumeLink(b,compact=false){
