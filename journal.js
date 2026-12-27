@@ -1092,6 +1092,14 @@ function renderIndex() {
   "测验二同卷再练精读",
   "归档文件名为 prac3，封面及九页内容与测验二原卷一致。用新的证明、定量估计与反例独立复练。",
   "r0946 R0946 real-quiz-three-blank 测验二同卷再练 Katrin Wehrheim · MIT 18.100B · 2010 测验二同卷、独立推导与勘误 2010 秋 · 练习测验二同卷（归档名 prac3） 测验二同卷、独立推导与勘误"
+ ],
+ [
+  "./portfolio-selection.html",
+  "投资组合",
+  "1952 · 投资组合选择",
+  "投资组合选择精读",
+  "拆解分散化的逻辑，重建七幅图背后的约束与几何，推导三项、四项资产的转折点，再用合成样本检验估计误差。",
+  "r0317 R0317 portfolio-selection 投资组合选择 Harry Markowitz 均值方差、有效前沿与资产配置 1952 · 投资组合选择 均值方差、有效前沿与资产配置"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

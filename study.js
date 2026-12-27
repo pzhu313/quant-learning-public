@@ -1395,6 +1395,15 @@ const otherReaders=[
   "subtitle": "2010 秋 · 练习测验二同卷（归档名 prac3）",
   "meta": "测验二同卷、独立推导与勘误",
   "tags": "R0946 real-quiz-three-blank 测验二同卷再练 Katrin Wehrheim · MIT 18.100B · 2010 测验二同卷、独立推导与勘误 2010 秋 · 练习测验二同卷（归档名 prac3）"
+ },
+ {
+  "id": "R0317",
+  "url": "./portfolio-selection.html",
+  "kind": "投资组合",
+  "title": "投资组合选择",
+  "subtitle": "1952 · 投资组合选择",
+  "meta": "均值方差、有效前沿与资产配置",
+  "tags": "R0317 portfolio-selection 投资组合选择 Harry Markowitz 均值方差、有效前沿与资产配置 1952 · 投资组合选择"
  }
 ];
 function volumeLink(b,compact=false){
