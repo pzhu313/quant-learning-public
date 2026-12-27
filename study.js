@@ -864,6 +864,33 @@ const otherReaders=[
   "subtitle": "MIT · 第二十一讲",
   "meta": "光滑核、逼近与支撑",
   "tags": "R0968 smooth-approx 光滑逼近与近似恒等核 MIT 18.125 · 2003 光滑核、逼近与支撑 MIT · 第二十一讲"
+ },
+ {
+  "id": "R0959",
+  "url": "./calculus-max.html",
+  "kind": "测度与积分",
+  "title": "覆盖引理与极大函数",
+  "subtitle": "MIT · 第二十二讲",
+  "meta": "微积分基本定理、维塔利覆盖、弱型估计",
+  "tags": "R0959 calculus-max 覆盖引理与极大函数 MIT 18.125 · 2003 微积分基本定理、维塔利覆盖、弱型估计 MIT · 第二十二讲"
+ },
+ {
+  "id": "R0970",
+  "url": "./differentiation.html",
+  "kind": "测度与积分",
+  "title": "勒贝格微分定理",
+  "subtitle": "MIT · 第二十三讲",
+  "meta": "局部平均、勒贝格点、微积分基本定理",
+  "tags": "R0970 differentiation 勒贝格微分定理 MIT 18.125 · 2003 局部平均、勒贝格点、微积分基本定理 MIT · 第二十三讲"
+ },
+ {
+  "id": "R0962",
+  "url": "./mixed-norms.html",
+  "kind": "测度与积分",
+  "title": "积分不等式与混合范数",
+  "subtitle": "MIT · 第二十四讲",
+  "meta": "闵可夫斯基不等式、混合范数与估计",
+  "tags": "R0962 mixed-norms 积分不等式与混合范数 MIT 18.125 · 2003 闵可夫斯基不等式、混合范数与估计 MIT · 第二十四讲"
  }
 ];
 function volumeLink(b,compact=false){
