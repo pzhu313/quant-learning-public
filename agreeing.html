@@ -791,7 +791,7 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 $('fileHelp').textContent='可选同一本机对读版 HTML 或 PDF。外文译文随对读版载入。文件仅在当前浏览器内保存。';
 if(bundled){$('brand').title=$('backSite').textContent='返回私人原文对读';$('manageBook').hidden=true}
-const siblings=[["随机序列的等待时间","patterns"]];
+const siblings=[["随机序列的等待时间","patterns"],["样本分位数的九种算法","sample-quantiles"]];
 for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }

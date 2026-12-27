@@ -588,6 +588,14 @@ function renderIndex() {
   "富比尼定理与乘积测度精读",
   "从矩形截面走向乘积空间上的积分，区分非负与绝对可积两种次序交换条件。",
   "r0975 R0975 fubini 富比尼定理与乘积测度 MIT 18.125 · 2003 乘积测度、切片、累次积分 MIT · 第十八讲 乘积测度、切片、累次积分"
+ ],
+ [
+  "./sample-quantiles.html",
+  "概率与博弈",
+  "1996 · Hyndman 与 Fan",
+  "样本分位数的九种算法精读",
+  "用同一组数逐个算出九种阈值，核对连续插值、并列秩与双尾计数。附读同页的严格排序概率短文。",
+  "r0437 R0437 sample-quantiles 样本分位数的九种算法 R. J. Hyndman 与 Y. Fan 顺序统计量、九种算法、勘误与严格排序概率 1996 · Hyndman 与 Fan 顺序统计量、九种算法、勘误与严格排序概率"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

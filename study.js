@@ -828,6 +828,15 @@ const otherReaders=[
   "subtitle": "MIT · 第十八讲",
   "meta": "乘积测度、切片、累次积分",
   "tags": "R0975 fubini 富比尼定理与乘积测度 MIT 18.125 · 2003 乘积测度、切片、累次积分 MIT · 第十八讲"
+ },
+ {
+  "id": "R0437",
+  "url": "./sample-quantiles.html",
+  "kind": "概率与博弈",
+  "title": "样本分位数的九种算法",
+  "subtitle": "1996 · Hyndman 与 Fan",
+  "meta": "顺序统计量、九种算法、勘误与严格排序概率",
+  "tags": "R0437 sample-quantiles 样本分位数的九种算法 R. J. Hyndman 与 Y. Fan 顺序统计量、九种算法、勘误与严格排序概率 1996 · Hyndman 与 Fan"
  }
 ];
 function volumeLink(b,compact=false){
