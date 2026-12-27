@@ -1053,6 +1053,33 @@ const otherReaders=[
   "subtitle": "2020 · Qlib",
   "meta": "动态股票池、因子表达式、缓存与滚动训练",
   "tags": "R0023 qlib-platform Qlib 的数据流与缓存实验 Yang 等 · 2020 动态股票池、因子表达式、缓存与滚动训练 2020 · Qlib"
+ },
+ {
+  "id": "R1077",
+  "url": "./integral-twelve.html",
+  "kind": "测度与积分",
+  "title": "可积函数与控制收敛",
+  "subtitle": "2021 · 第十二讲",
+  "meta": "勒贝格可积、正负部、控制收敛",
+  "tags": "R1077 integral-twelve 可积函数与控制收敛 MIT 18.102 · 2021 勒贝格可积、正负部、控制收敛 2021 · 第十二讲"
+ },
+ {
+  "id": "R1069",
+  "url": "./lp-thirteen.html",
+  "kind": "测度与积分",
+  "title": "Lp 空间的范数与完备性",
+  "subtitle": "2021 · 第十三讲",
+  "meta": "Lp 空间、范数、完备性",
+  "tags": "R1069 lp-thirteen Lp 空间的范数与完备性 MIT 18.102 · 2021 Lp 空间、范数、完备性 2021 · 第十三讲"
+ },
+ {
+  "id": "R1051",
+  "url": "./hilbert-fourteen.html",
+  "kind": "测度与积分",
+  "title": "希尔伯特空间基础",
+  "subtitle": "2021 · 第十四讲",
+  "meta": "内积、正交性、完备性",
+  "tags": "R1051 hilbert-fourteen 希尔伯特空间基础 MIT 18.102 · 2021 内积、正交性、完备性 2021 · 第十四讲"
  }
 ];
 function volumeLink(b,compact=false){
