@@ -596,6 +596,30 @@ function renderIndex() {
   "样本分位数的九种算法精读",
   "用同一组数逐个算出九种阈值，核对连续插值、并列秩与双尾计数。附读同页的严格排序概率短文。",
   "r0437 R0437 sample-quantiles 样本分位数的九种算法 R. J. Hyndman 与 Y. Fan 顺序统计量、九种算法、勘误与严格排序概率 1996 · Hyndman 与 Fan 顺序统计量、九种算法、勘误与严格排序概率"
+ ],
+ [
+  "./product-spaces.html",
+  "测度与积分",
+  "MIT · 第十九讲",
+  "欧氏乘积空间与切片精读",
+  "在欧氏空间中区分乘积测度与完备化，逐项核对几乎处处的切片性质。",
+  "r0976 R0976 product-spaces 欧氏乘积空间与切片 MIT 18.125 · 2003 欧氏空间、切片与零测集 MIT · 第十九讲 欧氏空间、切片与零测集"
+ ],
+ [
+  "./convolution.html",
+  "测度与积分",
+  "MIT · 第二十讲",
+  "卷积与积分估计精读",
+  "从平移下的积分开始，逐步核对卷积的存在性、估计与交换运算。",
+  "r0978 R0978 convolution 卷积与积分估计 MIT 18.125 · 2003 卷积、平移与范数 MIT · 第二十讲 卷积、平移与范数"
+ ],
+ [
+  "./smooth-approx.html",
+  "测度与积分",
+  "MIT · 第二十一讲",
+  "光滑逼近与近似恒等核精读",
+  "用光滑核构造逼近，区分核的质量、支撑和收敛的范数条件。",
+  "r0968 R0968 smooth-approx 光滑逼近与近似恒等核 MIT 18.125 · 2003 光滑核、逼近与支撑 MIT · 第二十一讲 光滑核、逼近与支撑"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

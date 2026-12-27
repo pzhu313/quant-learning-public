@@ -837,6 +837,33 @@ const otherReaders=[
   "subtitle": "1996 · Hyndman 与 Fan",
   "meta": "顺序统计量、九种算法、勘误与严格排序概率",
   "tags": "R0437 sample-quantiles 样本分位数的九种算法 R. J. Hyndman 与 Y. Fan 顺序统计量、九种算法、勘误与严格排序概率 1996 · Hyndman 与 Fan"
+ },
+ {
+  "id": "R0976",
+  "url": "./product-spaces.html",
+  "kind": "测度与积分",
+  "title": "欧氏乘积空间与切片",
+  "subtitle": "MIT · 第十九讲",
+  "meta": "欧氏空间、切片与零测集",
+  "tags": "R0976 product-spaces 欧氏乘积空间与切片 MIT 18.125 · 2003 欧氏空间、切片与零测集 MIT · 第十九讲"
+ },
+ {
+  "id": "R0978",
+  "url": "./convolution.html",
+  "kind": "测度与积分",
+  "title": "卷积与积分估计",
+  "subtitle": "MIT · 第二十讲",
+  "meta": "卷积、平移与范数",
+  "tags": "R0978 convolution 卷积与积分估计 MIT 18.125 · 2003 卷积、平移与范数 MIT · 第二十讲"
+ },
+ {
+  "id": "R0968",
+  "url": "./smooth-approx.html",
+  "kind": "测度与积分",
+  "title": "光滑逼近与近似恒等核",
+  "subtitle": "MIT · 第二十一讲",
+  "meta": "光滑核、逼近与支撑",
+  "tags": "R0968 smooth-approx 光滑逼近与近似恒等核 MIT 18.125 · 2003 光滑核、逼近与支撑 MIT · 第二十一讲"
  }
 ];
 function volumeLink(b,compact=false){
