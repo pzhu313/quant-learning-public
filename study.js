@@ -711,6 +711,15 @@ const otherReaders=[
   "subtitle": "2021 · 期末试题",
   "meta": "傅里叶分析、极限与谱",
   "tags": "R1074 functional-final 傅里叶系数、积分极限与算子谱 MIT 18.102 · 2021 傅里叶分析、极限与谱 2021 · 期末试题"
+ },
+ {
+  "id": "R0327",
+  "url": "./shortfall.html",
+  "kind": "投资组合",
+  "title": "执行缺口与交易成本",
+  "subtitle": "1988 · André F. Perold",
+  "meta": "纸面组合、逆向选择、资金守恒与未成交成本",
+  "tags": "R0327 shortfall 执行缺口与交易成本 André F. Perold 纸面组合、逆向选择、资金守恒与未成交成本 1988 · André F. Perold"
  }
 ];
 function volumeLink(b,compact=false){

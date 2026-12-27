@@ -472,6 +472,14 @@ function indexItems(items, articles) {
   "2021 · 期末试题",
   "拆解五道期末题，辨别逐点和范数极限、紧性与谱的不同检验。",
   "R1074 functional-final 傅里叶系数、积分极限与算子谱 MIT 18.102 · 2021 傅里叶分析、极限与谱 2021 · 期末试题"
+ ],
+ "R0327": [
+  "执行缺口与交易成本",
+  "./shortfall.html",
+  "纸面组合、逆向选择、资金守恒与未成交成本",
+  "1988 · André F. Perold",
+  "用两本独立的现金与持仓账复核执行缺口，检查原文附录的符号，比较速度、逆向选择、基准与容量。",
+  "R0327 shortfall 执行缺口与交易成本 André F. Perold 纸面组合、逆向选择、资金守恒与未成交成本 1988 · André F. Perold"
  ]
 })[item.id];
     const setsBook = !!reader;
