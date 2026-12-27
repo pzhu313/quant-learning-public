@@ -1017,6 +1017,33 @@ const otherReaders=[
   "subtitle": "2021 · 第十一讲",
   "meta": "非负积分、单调收敛与法图引理",
   "tags": "R1048 convergence-eleven 非负积分与收敛定理 MIT 18.102 · 2021 非负积分、单调收敛与法图引理 2021 · 第十一讲"
+ },
+ {
+  "id": "R0930",
+  "url": "./real-six-sol.html",
+  "kind": "数学分析",
+  "title": "序列与级数重排的解法复核",
+  "subtitle": "2006 · 作业六解答",
+  "meta": "极限、部分和、条件收敛",
+  "tags": "R0930 real-six-sol 序列与级数重排的解法复核 MIT 18.100B · 2006 极限、部分和、条件收敛 2006 · 作业六解答"
+ },
+ {
+  "id": "R0923",
+  "url": "./real-seven-sol.html",
+  "kind": "数学分析",
+  "title": "交错级数与集合距离的解法复核",
+  "subtitle": "2006 题单 · 2010 秋收录",
+  "meta": "交错级数、一致连续、紧集与距离",
+  "tags": "R0923 real-seven-sol 交错级数与集合距离的解法复核 Sawyer Tabony · MIT 18.100B 交错级数、一致连续、紧集与距离 2006 题单 · 2010 秋收录"
+ },
+ {
+  "id": "R0950",
+  "url": "./real-eight-sol.html",
+  "kind": "数学分析",
+  "title": "微分中值与泰勒展开的解法复核",
+  "subtitle": "2010 秋 · 作业八解答",
+  "meta": "中值定理、不动点、泰勒余项",
+  "tags": "R0950 real-eight-sol 微分中值与泰勒展开的解法复核 MIT 18.100B · 2010 中值定理、不动点、泰勒余项 2010 秋 · 作业八解答"
  }
 ];
 function volumeLink(b,compact=false){
