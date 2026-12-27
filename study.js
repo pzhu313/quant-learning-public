@@ -990,6 +990,33 @@ const otherReaders=[
   "subtitle": "2021 · 第八讲",
   "meta": "可测集、可数可加性、零测集",
   "tags": "R0999 caratheodory-split 勒贝格可测集与测度 MIT 18.102 · 2021 可测集、可数可加性、零测集 2021 · 第八讲"
+ },
+ {
+  "id": "R1082",
+  "url": "./measurable-nine.html",
+  "kind": "测度与积分",
+  "title": "勒贝格可测函数",
+  "subtitle": "2021 · 第九讲",
+  "meta": "原像、可测性、几乎处处收敛",
+  "tags": "R1082 measurable-nine 勒贝格可测函数 MIT 18.102 · 2021 原像、可测性、几乎处处收敛 2021 · 第九讲"
+ },
+ {
+  "id": "R1081",
+  "url": "./simple-ten.html",
+  "kind": "测度与积分",
+  "title": "简单函数与非负积分",
+  "subtitle": "2021 · 第十讲",
+  "meta": "示性函数、分割、简单函数逼近",
+  "tags": "R1081 simple-ten 简单函数与非负积分 MIT 18.102 · 2021 示性函数、分割、简单函数逼近 2021 · 第十讲"
+ },
+ {
+  "id": "R1048",
+  "url": "./convergence-eleven.html",
+  "kind": "测度与积分",
+  "title": "非负积分与收敛定理",
+  "subtitle": "2021 · 第十一讲",
+  "meta": "非负积分、单调收敛与法图引理",
+  "tags": "R1048 convergence-eleven 非负积分与收敛定理 MIT 18.102 · 2021 非负积分、单调收敛与法图引理 2021 · 第十一讲"
  }
 ];
 function volumeLink(b,compact=false){
