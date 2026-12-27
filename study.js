@@ -918,6 +918,15 @@ const otherReaders=[
   "subtitle": "2021 · 第五讲",
   "meta": "保范延拓、偏序、极大元、对偶",
   "tags": "R0983 hahn-banach 佐恩引理与哈恩–巴拿赫定理 MIT 18.102 · 2021 保范延拓、偏序、极大元、对偶 2021 · 第五讲"
+ },
+ {
+  "id": "R0018",
+  "url": "./pandas-data.html",
+  "kind": "数据处理与可视化",
+  "title": "从标签对齐到面板回归",
+  "subtitle": "SciPy 2010 · Wes McKinney",
+  "meta": "pandas、数据清洗、行业去均值、面板、时序对齐",
+  "tags": "R0018 pandas-data 从标签对齐到面板回归 Wes McKinney pandas、数据清洗、行业去均值、面板、时序对齐 SciPy 2010 · Wes McKinney"
  }
 ];
 function volumeLink(b,compact=false){

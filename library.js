@@ -656,6 +656,14 @@ function indexItems(items, articles) {
   "2021 · 第五讲",
   "先解一个新方向上延拓值的上下界，再从链的上界过渡到极大延拓。",
   "R0983 hahn-banach 佐恩引理与哈恩–巴拿赫定理 MIT 18.102 · 2021 保范延拓、偏序、极大元、对偶 2021 · 第五讲"
+ ],
+ "R0018": [
+  "从标签对齐到面板回归",
+  "./pandas-data.html",
+  "pandas、数据清洗、行业去均值、面板、时序对齐",
+  "SciPy 2010 · Wes McKinney",
+  "逐段研读 pandas 早期论文，重算行情表、错位相加、固定效应与滚动回归，用键值核对识别面板错位。",
+  "R0018 pandas-data 从标签对齐到面板回归 Wes McKinney pandas、数据清洗、行业去均值、面板、时序对齐 SciPy 2010 · Wes McKinney"
  ]
 })[item.id];
     const setsBook = !!reader;
