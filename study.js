@@ -585,6 +585,42 @@ const otherReaders=[
   "subtitle": "2021 · 作业七",
   "meta": "可分性、乘法算子与极化恒等式",
   "tags": "R1054 lp-density 函数空间的稠密性与内积 MIT 18.102 · 2021 可分性、乘法算子与极化恒等式 2021 · 作业七"
+ },
+ {
+  "id": "R1050",
+  "url": "./egorov.html",
+  "kind": "测度与积分",
+  "title": "可测函数与叶戈罗夫定理",
+  "subtitle": "2021 · 作业五",
+  "meta": "有限测度、可测拼接与近一致收敛",
+  "tags": "R1050 egorov 可测函数与叶戈罗夫定理 MIT 18.102 · 2021 有限测度、可测拼接与近一致收敛 2021 · 作业五"
+ },
+ {
+  "id": "R1072",
+  "url": "./integral-six.html",
+  "kind": "测度与积分",
+  "title": "积分极限与函数逼近",
+  "subtitle": "2021 · 作业六",
+  "meta": "阶梯函数、积分逼近与傅里叶系数",
+  "tags": "R1072 integral-six 积分极限与函数逼近 MIT 18.102 · 2021 阶梯函数、积分逼近与傅里叶系数 2021 · 作业六"
+ },
+ {
+  "id": "R1062",
+  "url": "./hilbert-eight.html",
+  "kind": "测度与积分",
+  "title": "正交系与索博列夫嵌入",
+  "subtitle": "2021 · 作业八",
+  "meta": "正交投影、加权傅里叶级数与嵌入",
+  "tags": "R1062 hilbert-eight 正交系与索博列夫嵌入 MIT 18.102 · 2021 正交投影、加权傅里叶级数与嵌入 2021 · 作业八"
+ },
+ {
+  "id": "R1053",
+  "url": "./functional-midterm.html",
+  "kind": "测度与积分",
+  "title": "完备性、商范数与本质上确界",
+  "subtitle": "2021 · 期中试题",
+  "meta": "利普希茨函数、商范数、一致有界与简单函数",
+  "tags": "R1053 functional-midterm 完备性、商范数与本质上确界 MIT 18.102 · 2021 利普希茨函数、商范数、一致有界与简单函数 2021 · 期中试题"
  }
 ];
 function volumeLink(b,compact=false){
