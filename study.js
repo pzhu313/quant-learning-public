@@ -513,6 +513,42 @@ const otherReaders=[
   "subtitle": "Kurov 等 · 2021",
   "meta": "事件窗口、记者会分组和不确定性",
   "tags": "R0885 fomc 美联储公告前的收益漂移 A. Kurov · M. Halova Wolfe · T. Gilbert · Finance Research Letters 40, 101781 事件窗口、记者会分组和不确定性 Kurov 等 · 2021"
+ },
+ {
+  "id": "R0960",
+  "url": "./measure-start.html",
+  "kind": "测度与积分",
+  "title": "可测集合与可测函数",
+  "subtitle": "MIT · 第一讲",
+  "meta": "集合运算、可测复合与生成族",
+  "tags": "R0960 measure-start 可测集合与可测函数 MIT 18.125 · 2003 集合运算、可测复合与生成族 MIT · 第一讲"
+ },
+ {
+  "id": "R0964",
+  "url": "./measure-two.html",
+  "kind": "测度与积分",
+  "title": "可测函数与勒贝格积分的定义",
+  "subtitle": "MIT · 第二讲",
+  "meta": "射线判别、上下极限与积分定义",
+  "tags": "R0964 measure-two 可测函数与勒贝格积分的定义 MIT 18.125 · 2003 射线判别、上下极限与积分定义 MIT · 第二讲"
+ },
+ {
+  "id": "R0958",
+  "url": "./measure-three.html",
+  "kind": "测度与积分",
+  "title": "黎曼可积性与测度的连续性",
+  "subtitle": "MIT · 第三讲",
+  "meta": "可积判据、递增递减集合与非负积分",
+  "tags": "R0958 measure-three 黎曼可积性与测度的连续性 MIT 18.125 · 2003 可积判据、递增递减集合与非负积分 MIT · 第三讲"
+ },
+ {
+  "id": "R1037",
+  "url": "./littlewood.html",
+  "kind": "测度与积分",
+  "title": "可测集的有限区间逼近",
+  "subtitle": "2021 · 作业四",
+  "meta": "原像、外测度与李特尔伍德第一原理",
+  "tags": "R1037 littlewood 可测集的有限区间逼近 MIT 18.102 · 2021 原像、外测度与李特尔伍德第一原理 2021 · 作业四"
  }
 ];
 function volumeLink(b,compact=false){
