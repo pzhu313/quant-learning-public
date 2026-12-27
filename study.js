@@ -1278,6 +1278,24 @@ const otherReaders=[
   "subtitle": "2010 · 连续性测验手写卷",
   "meta": "最大函数、连续像与中值定理",
   "tags": "R0901 real-quiz-three-paper 连续性测验手写批注与原题 MIT 18.100B · 2010 最大函数、连续像与中值定理 2010 · 连续性测验手写卷"
+ },
+ {
+  "id": "R1043",
+  "url": "./banach-one.html",
+  "kind": "测度与积分",
+  "title": "赋范空间与巴拿赫空间",
+  "subtitle": "2021 · 第一讲",
+  "meta": "范数、完备性与基本例子",
+  "tags": "R1043 banach-one 赋范空间与巴拿赫空间 MIT 18.102 · 2021 范数、完备性与基本例子 2021 · 第一讲"
+ },
+ {
+  "id": "R1036",
+  "url": "./bounded-two.html",
+  "kind": "测度与积分",
+  "title": "有界线性算子与对偶空间",
+  "subtitle": "2021 · 第二讲",
+  "meta": "有界性、算子范数与连续性",
+  "tags": "R1036 bounded-two 有界线性算子与对偶空间 MIT 18.102 · 2021 有界性、算子范数与连续性 2021 · 第二讲"
  }
 ];
 function volumeLink(b,compact=false){
