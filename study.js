@@ -774,6 +774,33 @@ const otherReaders=[
   "subtitle": "MIT · 第十五讲",
   "meta": "等价类、范数、柯西列与反例",
   "tags": "R0956 lp-fifteen 勒贝格空间与完备性 MIT 18.125 · 2003 等价类、范数、柯西列与反例 MIT · 第十五讲"
+ },
+ {
+  "id": "R0937",
+  "url": "./real-one.html",
+  "kind": "数学分析",
+  "title": "从上确界到实指数",
+  "subtitle": "2006 · 作业一",
+  "meta": "有理次幂、上确界、复数序与无理性",
+  "tags": "R0937 real-one 从上确界到实指数 MIT 18.100B · 2006 有理次幂、上确界、复数序与无理性 2006 · 作业一"
+ },
+ {
+  "id": "R0916",
+  "url": "./real-two.html",
+  "kind": "数学分析",
+  "title": "上下界、等势与聚点",
+  "subtitle": "2006 · 作业二",
+  "meta": "界、等势、聚点、复数与内部",
+  "tags": "R0916 real-two 上下界、等势与聚点 MIT 18.100B · 2006 界、等势、聚点、复数与内部 2006 · 作业二"
+ },
+ {
+  "id": "R0967",
+  "url": "./lp-inclusion.html",
+  "kind": "测度与积分",
+  "title": "勒贝格空间的包含关系",
+  "subtitle": "MIT · 第十七讲",
+  "meta": "有限测度、幂函数与包含关系",
+  "tags": "R0967 lp-inclusion 勒贝格空间的包含关系 MIT 18.125 · 2003 有限测度、幂函数与包含关系 MIT · 第十七讲"
  }
 ];
 function volumeLink(b,compact=false){
