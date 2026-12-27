@@ -1170,6 +1170,15 @@ const otherReaders=[
   "subtitle": "2021 · 第二十讲",
   "meta": "紧算子、可逆性与谱",
   "tags": "R1065 spectrum-twenty 紧算子与有界算子的谱 MIT 18.102 · 2021 紧算子、可逆性与谱 2021 · 第二十讲"
+ },
+ {
+  "id": "R0021",
+  "url": "./benchmark-bias.html",
+  "kind": "投资组合",
+  "title": "历史股票池与前视基准偏差",
+  "subtitle": "2009 · 前视基准偏差",
+  "meta": "基准成分、时间截点与绩效归因",
+  "tags": "R0021 benchmark-bias 历史股票池与前视基准偏差 Gilles Daniel、Didier Sornette 与 Peter Woehrmann 基准成分、时间截点与绩效归因 2009 · 前视基准偏差"
  }
 ];
 function volumeLink(b,compact=false){

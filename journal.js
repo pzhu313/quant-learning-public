@@ -892,6 +892,14 @@ function renderIndex() {
   "紧算子与有界算子的谱精读",
   "从紧算子对有界列的作用出发，对照无穷维算子的可逆性与谱。",
   "r1065 R1065 spectrum-twenty 紧算子与有界算子的谱 MIT 18.102 · 2021 紧算子、可逆性与谱 2021 · 第二十讲 紧算子、可逆性与谱"
+ ],
+ [
+  "./benchmark-bias.html",
+  "投资组合",
+  "2009 · 前视基准偏差",
+  "历史股票池与前视基准偏差精读",
+  "逐表对照期初与期末成分，复核八个十年的收益与均值检验，重推估计误差，并在同一套合成行情上比较两套名单。",
+  "r0021 R0021 benchmark-bias 历史股票池与前视基准偏差 Gilles Daniel、Didier Sornette 与 Peter Woehrmann 基准成分、时间截点与绩效归因 2009 · 前视基准偏差 基准成分、时间截点与绩效归因"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
