@@ -1088,6 +1088,30 @@ function indexItems(items, articles) {
   "1952 · 投资组合选择",
   "拆解分散化的逻辑，重建七幅图背后的约束与几何，推导三项、四项资产的转折点，再用合成样本检验估计误差。",
   "R0317 portfolio-selection 投资组合选择 Harry Markowitz 均值方差、有效前沿与资产配置 1952 · 投资组合选择"
+ ],
+ "R0651": [
+  "金融相关矩阵中的噪声",
+  "./noise-dressing.html",
+  "相关矩阵、特征值与噪声基准",
+  "1999 · 金融相关矩阵中的噪声",
+  "用随机矩阵刻画有限样本的相关噪声，核算标普 500 样本的谱边界，辨析市场方向与方差份额，并用合成数据检验清洗前后的样本外风险。",
+  "R0651 noise-dressing 金融相关矩阵中的噪声 Laurent Laloux、Pierre Cizeau、Jean-Philippe Bouchaud 与 Marc Potters 相关矩阵、特征值与噪声基准 1999 · 金融相关矩阵中的噪声"
+ ],
+ "R0656": [
+  "金融时间序列互相关的普适与非普适性质",
+  "./cross-correlations.html",
+  "谱间距、模态结构与局部化",
+  "1999 · 金融时间序列互相关",
+  "从千只股票的半小时收益出发，核对随机谱边界、展开间距、长程统计与逆参与比，检验小特征值和局域化的解释。",
+  "R0656 cross-correlations 金融时间序列互相关的普适与非普适性质 Vasiliki Plerou、Parameswaran Gopikrishnan、Bernd Rosenow、Luís A. Nunes Amaral 与 H. Eugene Stanley 谱间距、模态结构与局部化 1999 · 金融时间序列互相关"
+ ],
+ "R0294": [
+  "信息率的新解释",
+  "./kelly-rate.html",
+  "信息、对数增长与下注比例",
+  "1956 · 信息率与长期对数增长",
+  "从含噪二元信号推导复利增长，比较公平赔率、错价与抽成，再检验概率误差和资金底线。",
+  "R0294 kelly-rate 信息率的新解释 J. L. Kelly, Jr. 信息、对数增长与下注比例 1956 · 信息率与长期对数增长"
  ]
 })[item.id];
     const setsBook = !!reader;

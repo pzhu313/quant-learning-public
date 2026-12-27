@@ -1404,6 +1404,33 @@ const otherReaders=[
   "subtitle": "1952 · 投资组合选择",
   "meta": "均值方差、有效前沿与资产配置",
   "tags": "R0317 portfolio-selection 投资组合选择 Harry Markowitz 均值方差、有效前沿与资产配置 1952 · 投资组合选择"
+ },
+ {
+  "id": "R0651",
+  "url": "./noise-dressing.html",
+  "kind": "投资组合",
+  "title": "金融相关矩阵中的噪声",
+  "subtitle": "1999 · 金融相关矩阵中的噪声",
+  "meta": "相关矩阵、特征值与噪声基准",
+  "tags": "R0651 noise-dressing 金融相关矩阵中的噪声 Laurent Laloux、Pierre Cizeau、Jean-Philippe Bouchaud 与 Marc Potters 相关矩阵、特征值与噪声基准 1999 · 金融相关矩阵中的噪声"
+ },
+ {
+  "id": "R0656",
+  "url": "./cross-correlations.html",
+  "kind": "投资组合",
+  "title": "金融时间序列互相关的普适与非普适性质",
+  "subtitle": "1999 · 金融时间序列互相关",
+  "meta": "谱间距、模态结构与局部化",
+  "tags": "R0656 cross-correlations 金融时间序列互相关的普适与非普适性质 Vasiliki Plerou、Parameswaran Gopikrishnan、Bernd Rosenow、Luís A. Nunes Amaral 与 H. Eugene Stanley 谱间距、模态结构与局部化 1999 · 金融时间序列互相关"
+ },
+ {
+  "id": "R0294",
+  "url": "./kelly-rate.html",
+  "kind": "投资组合",
+  "title": "信息率的新解释",
+  "subtitle": "1956 · 信息率与长期对数增长",
+  "meta": "信息、对数增长与下注比例",
+  "tags": "R0294 kelly-rate 信息率的新解释 J. L. Kelly, Jr. 信息、对数增长与下注比例 1956 · 信息率与长期对数增长"
  }
 ];
 function volumeLink(b,compact=false){
