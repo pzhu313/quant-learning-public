@@ -801,6 +801,33 @@ const otherReaders=[
   "subtitle": "MIT · 第十七讲",
   "meta": "有限测度、幂函数与包含关系",
   "tags": "R0967 lp-inclusion 勒贝格空间的包含关系 MIT 18.125 · 2003 有限测度、幂函数与包含关系 MIT · 第十七讲"
+ },
+ {
+  "id": "R0917",
+  "url": "./real-one-sol.html",
+  "kind": "数学分析",
+  "title": "实指数与有序域的证明复核",
+  "subtitle": "2006 · 作业一解答",
+  "meta": "实指数构造、上确界与序公理",
+  "tags": "R0917 real-one-sol 实指数与有序域的证明复核 MIT 18.100B · 2006 实指数构造、上确界与序公理 2006 · 作业一解答"
+ },
+ {
+  "id": "R0948",
+  "url": "./real-two-sol.html",
+  "kind": "数学分析",
+  "title": "从集合到拓扑的证明复核",
+  "subtitle": "2006 · 作业二解答",
+  "meta": "等势构造、极限点与拓扑证明",
+  "tags": "R0948 real-two-sol 从集合到拓扑的证明复核 MIT 18.100B · 2006 等势构造、极限点与拓扑证明 2006 · 作业二解答"
+ },
+ {
+  "id": "R0975",
+  "url": "./fubini.html",
+  "kind": "测度与积分",
+  "title": "富比尼定理与乘积测度",
+  "subtitle": "MIT · 第十八讲",
+  "meta": "乘积测度、切片、累次积分",
+  "tags": "R0975 fubini 富比尼定理与乘积测度 MIT 18.125 · 2003 乘积测度、切片、累次积分 MIT · 第十八讲"
  }
 ];
 function volumeLink(b,compact=false){

@@ -534,6 +534,20 @@ listen('find',()=>{
 });
 listen('export',backup);
 function lab(){
+ const pairs={"1K1": ["1K1"], "1E1": ["1E1"], "1E2": ["1E2"], "1E3": ["1E3", "1E4", "1E5"], "1E4": ["1E6"], "1E5": ["1E7"], "1E6": ["1E8"], "1E7": ["1E9"], "1E8": ["1E10"], "1E9": ["1E11"], "1E10": ["1E12"], "1E11": ["1E12"], "1E12": ["1E13"]};
+ const heads={"1K1": "读解答时，怎样把一句“显然”还原成证明", "1E1": "第 1 题复核 · 补集的参照范围", "1E2": "第 2 题复核 · 三角形的第三个顶点", "1E3": "第 3（a）题复核 · 哪一步除掉了零", "1E4": "第 3（b）题复核 · 错误的输入怎样被一行代值识别", "1E5": "第 3（c）题复核 · 平方后消失的交叉项", "1E6": "第 4 题复核 · 十九列结果是否已经穷尽", "1E7": "第 5 题复核 · 两个同名整数如何区分", "1E8": "第 6 题复核 · 两个倒数之和会不会产生额外聚点", "1E9": "第 7 题复核 · 半径为何取三分之一", "1E10": "附加 1 补解 · 追踪倒数曲线怎样绕圆一周", "1E11": "附加 2 补解 · 按系数方框逐层收集复根", "1E12": "附加 3 补解 · 用集合递推代替逐点追问", "1E13": "附加 4 补解 · 只用三进制的两个数字"};
+ const bar=document.createElement('div');
+ bar.id='companionPanel';
+ bar.style.cssText='display:grid;gap:5px;margin:6px 0 14px;font-size:.93em;line-height:1.55';
+ for(const target of pairs[cur.id]||[]){
+  const a=document.createElement('a');
+  a.href='real-two-sol.html'+(new URLSearchParams(location.search).get('from')==='app'?'?from=app':'')+'#'+target;
+  a.textContent='对照解答　'+heads[target]+' ↗';
+  a.style.cssText='color:#855c1e;overflow-wrap:anywhere';
+  bar.append(a);
+ }
+ $('companionPanel')?.remove();
+ $('parallel').before(bar);
  const el=$('labMount'),style='style="display:block;width:100%;height:auto;max-width:560px;margin:6px auto"';
  if(['1K1','1E6','1E7'].includes(cur.id)){
   el.innerHTML='<div class="lab"><h4>第几簇点先挤到零附近？</h4>'+

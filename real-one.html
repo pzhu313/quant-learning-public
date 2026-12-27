@@ -534,6 +534,20 @@ listen('find',()=>{
 });
 listen('export',backup);
 function lab(){
+ const pairs={"1K1": ["1K1"], "1E1": ["1E1"], "1E2": ["1E2"], "1E3": ["1E3"], "1E4": ["1E4", "1K2"], "1E5": ["1E5"], "1E6": ["1E6", "1K3"], "1E7": ["1E7", "1K4"], "1E8": ["1E8"], "1E9": ["1E9"], "1E10": ["1E10"], "1E11": ["1E11"], "1E12": ["1E12"]};
+ const heads={"1K1": "怎样复核一份已经给出结论的证明", "1E1": "第 1 题复核 · “分母整除自身”在哪一步失去了信息", "1E2": "第 2 题复核 · 上界的两次用法与严格不等号", "1E3": "第 3 题复核 · 并集上确界中的两个不同的 a", "1K2": "第 4 题预备 · 把原稿中的“为什么”逐项展开", "1E4": "第 4 题 a 复核 · 跨页的唯一性少了哪一个条件", "1E5": "第 4 题 b 复核 · 到底用了哪一个幂的法则", "1E6": "第 4 题 c 复核 · 有理端点与任意实端点", "1K3": "脚注 1 · 为什么能把小于等于改为严格小于", "1E7": "第 4 题 d 复核 · 两个上界和一次严格反证", "1K4": "脚注 2 · 用上方有理幂的下确界完成另一证明", "1E8": "第 5 题复核 · 为什么两行不等式迫使零等于一", "1E9": "第 6 题复核 · 完整可比与存在最小上界相差什么", "1E10": "第 7 题复核 · 坐标求和与正交变换", "1E11": "附加第 1 题补解 · 把递降变换写成一个整数矩阵", "1E12": "附加第 2 题补解 · 不用素因子分解排除分数根"};
+ const bar=document.createElement('div');
+ bar.id='companionPanel';
+ bar.style.cssText='display:grid;gap:5px;margin:6px 0 14px;font-size:.93em;line-height:1.55';
+ for(const target of pairs[cur.id]||[]){
+  const a=document.createElement('a');
+  a.href='real-one-sol.html'+(new URLSearchParams(location.search).get('from')==='app'?'?from=app':'')+'#'+target;
+  a.textContent='对照解答　'+heads[target]+' ↗';
+  a.style.cssText='color:#855c1e;overflow-wrap:anywhere';
+  bar.append(a);
+ }
+ $('companionPanel')?.remove();
+ $('parallel').before(bar);
  if(!['1K1','1E2','1E4','1E5','1E6','1E7'].includes(cur.id))return;
  $('labMount').innerHTML='<div class="lab"><h4>有理网格怎样夹住实指数？</h4><p>固定底数 2，金线标出目标指数。深绿点是有理下界，空心点是下一格上界。增大分母，比较两者的幂值比。</p>'+
  '<label for="roX">目标指数　<b id="roXv"></b></label><input id="roX" type="range" min="-200" max="200" value="141">'+
