@@ -1044,6 +1044,15 @@ const otherReaders=[
   "subtitle": "2010 秋 · 作业八解答",
   "meta": "中值定理、不动点、泰勒余项",
   "tags": "R0950 real-eight-sol 微分中值与泰勒展开的解法复核 MIT 18.100B · 2010 中值定理、不动点、泰勒余项 2010 秋 · 作业八解答"
+ },
+ {
+  "id": "R0023",
+  "url": "./qlib-platform.html",
+  "kind": "数据处理与可视化",
+  "title": "Qlib 的数据流与缓存实验",
+  "subtitle": "2020 · Qlib",
+  "meta": "动态股票池、因子表达式、缓存与滚动训练",
+  "tags": "R0023 qlib-platform Qlib 的数据流与缓存实验 Yang 等 · 2020 动态股票池、因子表达式、缓存与滚动训练 2020 · Qlib"
  }
 ];
 function volumeLink(b,compact=false){

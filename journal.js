@@ -780,6 +780,14 @@ function renderIndex() {
   "微分中值与泰勒展开的解法复核精读",
   "Xiaoguang Ma 的作业八解答。核查压缩条件、去心差商和泰勒余项，并补解配套题单的三道附加题。",
   "r0950 R0950 real-eight-sol 微分中值与泰勒展开的解法复核 MIT 18.100B · 2010 中值定理、不动点、泰勒余项 2010 秋 · 作业八解答 中值定理、不动点、泰勒余项"
+ ],
+ [
+  "./qlib-platform.html",
+  "数据处理与可视化",
+  "2020 · Qlib",
+  "Qlib 的数据流与缓存实验精读",
+  "从可见时点构造数据，核对表一的耗时与存储，再用合成行情拆开表达式缓存和数据集缓存。",
+  "r0023 R0023 qlib-platform Qlib 的数据流与缓存实验 Yang 等 · 2020 动态股票池、因子表达式、缓存与滚动训练 2020 · Qlib 动态股票池、因子表达式、缓存与滚动训练"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
