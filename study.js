@@ -1305,6 +1305,15 @@ const otherReaders=[
   "subtitle": "2010 秋 · 实数的构造",
   "meta": "实数构造、运算与完备性",
   "tags": "R0915 real-construction 实数的构造 MIT 18.100B · 2010 实数构造、运算与完备性 2010 秋 · 实数的构造"
+ },
+ {
+  "id": "R0326",
+  "url": "./equal-risk.html",
+  "kind": "投资组合",
+  "title": "等风险贡献组合的性质",
+  "subtitle": "2010 · 等风险贡献",
+  "meta": "风险贡献、对数约束与分散化",
+  "tags": "R0326 equal-risk 等风险贡献组合的性质 Sébastien Maillard、Thierry Roncalli 与 Jérôme Teïletche 风险贡献、对数约束与分散化 2010 · 等风险贡献"
  }
 ];
 function volumeLink(b,compact=false){

@@ -1012,6 +1012,14 @@ function renderIndex() {
   "实数的构造精读",
   "用有理柯西列的等价类构造实数，补全域、次序与最小上界的逐步验证。",
   "r0915 R0915 real-construction 实数的构造 MIT 18.100B · 2010 实数构造、运算与完备性 2010 秋 · 实数的构造 实数构造、运算与完备性"
+ ],
+ [
+  "./equal-risk.html",
+  "投资组合",
+  "2010 · 等风险贡献",
+  "等风险贡献组合的性质精读",
+  "由风险分解推导预算解，重建四资产算例、农产品相关矩阵与两个附录。检验估计误差、持仓上限和换手的影响。",
+  "r0326 R0326 equal-risk 等风险贡献组合的性质 Sébastien Maillard、Thierry Roncalli 与 Jérôme Teïletche 风险贡献、对数约束与分散化 2010 · 等风险贡献 风险贡献、对数约束与分散化"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
