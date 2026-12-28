@@ -1494,6 +1494,15 @@ const otherReaders=[
   "subtitle": "2023 春 · 高级投资学 · 组合理论一",
   "meta": "多期配置与静态组合",
   "tags": "R0659 black-merton 布莱克与默顿的组合理论 Eric Jacquier · Boston University 多期配置与静态组合 2023 春 · 高级投资学 · 组合理论一"
+ },
+ {
+  "id": "R0720",
+  "url": "./two-pass.html",
+  "kind": "投资组合",
+  "title": "法马与麦克贝思两步回归",
+  "subtitle": "MF 840 · 法马与麦克贝思两步回归",
+  "meta": "截面定价、分组与误差变量",
+  "tags": "R0720 two-pass 法马与麦克贝思两步回归 MF 840 课程笔记，原稿未署名 截面定价、分组与误差变量 MF 840 · 法马与麦克贝思两步回归"
  }
 ];
 function volumeLink(b,compact=false){

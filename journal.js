@@ -1180,6 +1180,14 @@ function renderIndex() {
   "布莱克与默顿的组合理论精读",
   "由风险资产前沿推导代表性投资者、零贝塔组合与市场溢价，补全图解和未证结论，检验市场代理与卖空限制。",
   "r0659 R0659 black-merton 布莱克与默顿的组合理论 Eric Jacquier · Boston University 多期配置与静态组合 2023 春 · 高级投资学 · 组合理论一 多期配置与静态组合"
+ ],
+ [
+  "./two-pass.html",
+  "投资组合",
+  "MF 840 · 法马与麦克贝思两步回归",
+  "法马与麦克贝思两步回归精读",
+  "怎样从每只股票的时间序列估出风险暴露，再由每月横截面估出价格？用排序、换窗与逐月复算检查斜率偏差和不确定性。",
+  "r0720 R0720 two-pass 法马与麦克贝思两步回归 MF 840 课程笔记，原稿未署名 截面定价、分组与误差变量 MF 840 · 法马与麦克贝思两步回归 截面定价、分组与误差变量"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
