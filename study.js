@@ -1476,6 +1476,24 @@ const otherReaders=[
   "subtitle": "MF 825 · 已知参数下的跨期配置",
   "meta": "跨期配置与风险偏好",
   "tags": "R0675 merton-allocation 默顿的跨期配置 讲义未署名 · BU MF 825 课程资料 跨期配置与风险偏好 MF 825 · 已知参数下的跨期配置"
+ },
+ {
+  "id": "R0850",
+  "url": "./dynamic-correlation.html",
+  "kind": "投资组合",
+  "title": "动态条件相关模型",
+  "subtitle": "2002 · 动态条件相关",
+  "meta": "动态条件相关、波动预测与检验",
+  "tags": "R0850 dynamic-correlation 动态条件相关模型 Robert Engle 动态条件相关、波动预测与检验 2002 · 动态条件相关"
+ },
+ {
+  "id": "R0659",
+  "url": "./black-merton.html",
+  "kind": "投资组合",
+  "title": "布莱克与默顿的组合理论",
+  "subtitle": "2023 春 · 高级投资学 · 组合理论一",
+  "meta": "多期配置与静态组合",
+  "tags": "R0659 black-merton 布莱克与默顿的组合理论 Eric Jacquier · Boston University 多期配置与静态组合 2023 春 · 高级投资学 · 组合理论一"
  }
 ];
 function volumeLink(b,compact=false){

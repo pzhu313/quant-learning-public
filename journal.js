@@ -1164,6 +1164,22 @@ function renderIndex() {
   "默顿的跨期配置精读",
   "从伊藤公式推导终值效用与风险资产比例，逐条检验离散调仓、厚尾、负效用及期限无关的适用条件。",
   "r0675 R0675 merton-allocation 默顿的跨期配置 讲义未署名 · BU MF 825 课程资料 跨期配置与风险偏好 MF 825 · 已知参数下的跨期配置 跨期配置与风险偏好"
+ ],
+ [
+  "./dynamic-correlation.html",
+  "投资组合",
+  "2002 · 动态条件相关",
+  "动态条件相关模型精读",
+  "从动态套保推导两步估计，逐式核查标准化、相关递推与预测，比较模拟、实证和后续校正。",
+  "r0850 R0850 dynamic-correlation 动态条件相关模型 Robert Engle 动态条件相关、波动预测与检验 2002 · 动态条件相关 动态条件相关、波动预测与检验"
+ ],
+ [
+  "./black-merton.html",
+  "投资组合",
+  "2023 春 · 高级投资学 · 组合理论一",
+  "布莱克与默顿的组合理论精读",
+  "由风险资产前沿推导代表性投资者、零贝塔组合与市场溢价，补全图解和未证结论，检验市场代理与卖空限制。",
+  "r0659 R0659 black-merton 布莱克与默顿的组合理论 Eric Jacquier · Boston University 多期配置与静态组合 2023 春 · 高级投资学 · 组合理论一 多期配置与静态组合"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
