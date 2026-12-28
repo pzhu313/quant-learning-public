@@ -1228,6 +1228,14 @@ function renderIndex() {
   "异方差与自相关稳健协方差精读",
   "由广义矩估计推导长期协方差，复算等权截断出现负方差的例子。逐行证明巴特利特权重的半正定性，拆解一致性的四项误差与带宽增长条件，并比较不同相关结构下的区间覆盖。",
   "r0843 R0843 hac-covariance 异方差与自相关稳健协方差 Whitney K. Newey 与 Kenneth D. West 长期方差与稳健推断 1987 · 异方差与自相关稳健协方差 长期方差与稳健推断"
+ ],
+ [
+  "./sharpe-statistics.html",
+  "投资组合",
+  "2002 · 夏普比率的统计推断",
+  "夏普比率的统计推断精读",
+  "月度夏普比率何时能乘根号十二？从一期估计的误差到跨期协方差，逐式检查图一与四张表，比较二十二只基金，检验平滑与年化怎样改变排名。",
+  "r0443 R0443 sharpe-statistics 夏普比率的统计推断 Andrew W. Lo 夏普比率、时间聚合与标准误 2002 · 夏普比率的统计推断 夏普比率、时间聚合与标准误"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

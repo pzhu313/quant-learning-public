@@ -1548,6 +1548,15 @@ const otherReaders=[
   "subtitle": "1987 · 异方差与自相关稳健协方差",
   "meta": "长期方差与稳健推断",
   "tags": "R0843 hac-covariance 异方差与自相关稳健协方差 Whitney K. Newey 与 Kenneth D. West 长期方差与稳健推断 1987 · 异方差与自相关稳健协方差"
+ },
+ {
+  "id": "R0443",
+  "url": "./sharpe-statistics.html",
+  "kind": "投资组合",
+  "title": "夏普比率的统计推断",
+  "subtitle": "2002 · 夏普比率的统计推断",
+  "meta": "夏普比率、时间聚合与标准误",
+  "tags": "R0443 sharpe-statistics 夏普比率的统计推断 Andrew W. Lo 夏普比率、时间聚合与标准误 2002 · 夏普比率的统计推断"
  }
 ];
 function volumeLink(b,compact=false){
