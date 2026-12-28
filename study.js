@@ -1593,6 +1593,15 @@ const otherReaders=[
   "subtitle": "2025 · 本地行业分类与因子风险",
   "meta": "行业暴露、因子收益与组合风险",
   "tags": "R0311 china-factor 中国股票本地行业因子模型 MSCI 行业暴露、因子收益与组合风险 2025 · 本地行业分类与因子风险"
+ },
+ {
+  "id": "R0026",
+  "url": "./numpy-strides.html",
+  "kind": "计算机与数据工程",
+  "title": "数组的存储与数值计算",
+  "subtitle": "2011 · NumPy 数组与高效数值计算",
+  "meta": "数组步长、视图与数值循环",
+  "tags": "R0026 numpy-strides 数组的存储与数值计算 Stéfan van der Walt、S. Chris Colbert、Gaël Varoquaux 数组步长、视图与数值循环 2011 · NumPy 数组与高效数值计算"
  }
 ];
 function volumeLink(b,compact=false){

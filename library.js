@@ -1256,6 +1256,14 @@ function indexItems(items, articles) {
   "2025 · 本地行业分类与因子风险",
   "拆开行业归属、国有持股、风格风险与组合归因。用四只虚拟股票检验风险变化，并让两种格式的时点数据接受同一套复核。",
   "R0311 china-factor 中国股票本地行业因子模型 MSCI 行业暴露、因子收益与组合风险 2025 · 本地行业分类与因子风险"
+ ],
+ "R0026": [
+  "数组的存储与数值计算",
+  "./numpy-strides.html",
+  "数组步长、视图与数值循环",
+  "2011 · NumPy 数组与高效数值计算",
+  "把一次数组运算拆成地址、循环和分配三张账。从改一个数牵动两张表，到三维距离场少算多少次，再用逐笔记录检验切片和筛选能否写回。",
+  "R0026 numpy-strides 数组的存储与数值计算 Stéfan van der Walt、S. Chris Colbert、Gaël Varoquaux 数组步长、视图与数值循环 2011 · NumPy 数组与高效数值计算"
  ]
 })[item.id];
     const setsBook = !!reader;
