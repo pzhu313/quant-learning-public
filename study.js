@@ -1431,6 +1431,24 @@ const otherReaders=[
   "subtitle": "1956 · 信息率与长期对数增长",
   "meta": "信息、对数增长与下注比例",
   "tags": "R0294 kelly-rate 信息率的新解释 J. L. Kelly, Jr. 信息、对数增长与下注比例 1956 · 信息率与长期对数增长"
+ },
+ {
+  "id": "R0059",
+  "url": "./complete-markets.html",
+  "kind": "投资组合",
+  "title": "连续交易与完备市场",
+  "subtitle": "1983 · 连续交易与完备市场",
+  "meta": "随机积分、复制策略与完备性",
+  "tags": "R0059 complete-markets 连续交易与完备市场 J. Michael Harrison 与 Stanley R. Pliska 随机积分、复制策略与完备性 1983 · 连续交易与完备市场"
+ },
+ {
+  "id": "R0466",
+  "url": "./cvxpy-model.html",
+  "kind": "最优化",
+  "title": "用 Python 描述凸优化问题",
+  "subtitle": "2016 · CVXPY 建模语言",
+  "meta": "凸优化建模与求解",
+  "tags": "R0466 cvxpy-model 用 Python 描述凸优化问题 Steven Diamond 与 Stephen Boyd 凸优化建模与求解 2016 · CVXPY 建模语言"
  }
 ];
 function volumeLink(b,compact=false){

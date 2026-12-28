@@ -1124,6 +1124,22 @@ function renderIndex() {
   "信息率的新解释精读",
   "从含噪二元信号推导复利增长，比较公平赔率、错价与抽成，再检验概率误差和资金底线。",
   "r0294 R0294 kelly-rate 信息率的新解释 J. L. Kelly, Jr. 信息、对数增长与下注比例 1956 · 信息率与长期对数增长 信息、对数增长与下注比例"
+ ],
+ [
+  "./complete-markets.html",
+  "投资组合",
+  "1983 · 连续交易与完备市场",
+  "连续交易与完备市场精读",
+  "由自融资与鞅表示逐步证明市场完备、鞅表示和等价鞅测度唯一的等价关系，核对极点论证中的可积性，再以多期树逐节点检验复制。",
+  "r0059 R0059 complete-markets 连续交易与完备市场 J. Michael Harrison 与 Stanley R. Pliska 随机积分、复制策略与完备性 1983 · 连续交易与完备市场 随机积分、复制策略与完备性"
+ ],
+ [
+  "./cvxpy-model.html",
+  "最优化",
+  "2016 · CVXPY 建模语言",
+  "用 Python 描述凸优化问题精读",
+  "逐行读懂最小二乘、LASSO 和网络流模型，核验锥表示、带符号的凸性规则与参数重用。",
+  "r0466 R0466 cvxpy-model 用 Python 描述凸优化问题 Steven Diamond 与 Stephen Boyd 凸优化建模与求解 2016 · CVXPY 建模语言 凸优化建模与求解"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
