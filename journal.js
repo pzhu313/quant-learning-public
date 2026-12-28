@@ -1292,6 +1292,14 @@ function renderIndex() {
   "嵌套数据与列式查询精读",
   "把两条网页记录拆为六列，循着重复层级和定义层级回填树，再沿执行树复核计数与六组查询，检查慢分片和部分结果的影响。",
   "r0019 R0019 dremel-query 嵌套数据与列式查询 Sergey Melnik、Andrey Gubarev、Jing Jing Long、Geoffrey Romer、Shiva Shivakumar、Matt Tolton、Theo Vassilakis Dremel、嵌套记录与并行聚合 2011 · Dremel 与嵌套数据 Dremel、嵌套记录与并行聚合"
+ ],
+ [
+  "./garch-original.html",
+  "金融计量",
+  "1986 · 条件异方差与波动预测",
+  "广义自回归条件异方差精读",
+  "从条件方差递推、平方过程的相关与矩条件，推到联合估计和检验。逐式核对美国通胀实例与两份附录。",
+  "r0856 R0856 garch-original 广义自回归条件异方差 Tim Bollerslev 条件方差、持久性与估计 1986 · 条件异方差与波动预测 条件方差、持久性与估计"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

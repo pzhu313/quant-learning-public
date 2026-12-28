@@ -1620,6 +1620,15 @@ const otherReaders=[
   "subtitle": "2011 · Dremel 与嵌套数据",
   "meta": "Dremel、嵌套记录与并行聚合",
   "tags": "R0019 dremel-query 嵌套数据与列式查询 Sergey Melnik、Andrey Gubarev、Jing Jing Long、Geoffrey Romer、Shiva Shivakumar、Matt Tolton、Theo Vassilakis Dremel、嵌套记录与并行聚合 2011 · Dremel 与嵌套数据"
+ },
+ {
+  "id": "R0856",
+  "url": "./garch-original.html",
+  "kind": "金融计量",
+  "title": "广义自回归条件异方差",
+  "subtitle": "1986 · 条件异方差与波动预测",
+  "meta": "条件方差、持久性与估计",
+  "tags": "R0856 garch-original 广义自回归条件异方差 Tim Bollerslev 条件方差、持久性与估计 1986 · 条件异方差与波动预测"
  }
 ];
 function volumeLink(b,compact=false){
