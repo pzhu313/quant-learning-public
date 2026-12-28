@@ -1539,6 +1539,15 @@ const otherReaders=[
   "subtitle": "2014 · 实务应用 · 国际股票横截面",
   "meta": "价值因子与跨市场证据",
   "tags": "R0217 value-international 国际市场的账面市值比 Gauri Goyal · 据 Bali、Cakici 与 Fabozzi 的研究 价值因子与跨市场证据 2014 · 实务应用 · 国际股票横截面"
+ },
+ {
+  "id": "R0843",
+  "url": "./hac-covariance.html",
+  "kind": "金融计量",
+  "title": "异方差与自相关稳健协方差",
+  "subtitle": "1987 · 异方差与自相关稳健协方差",
+  "meta": "长期方差与稳健推断",
+  "tags": "R0843 hac-covariance 异方差与自相关稳健协方差 Whitney K. Newey 与 Kenneth D. West 长期方差与稳健推断 1987 · 异方差与自相关稳健协方差"
  }
 ];
 function volumeLink(b,compact=false){

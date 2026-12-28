@@ -1220,6 +1220,14 @@ function renderIndex() {
   "国际市场的账面市值比精读",
   "解读 Bali、Cakici 与 Fabozzi 的六国研究，分清账面变化、价格变化、滞后估值和按组收益差。",
   "r0217 R0217 value-international 国际市场的账面市值比 Gauri Goyal · 据 Bali、Cakici 与 Fabozzi 的研究 价值因子与跨市场证据 2014 · 实务应用 · 国际股票横截面 价值因子与跨市场证据"
+ ],
+ [
+  "./hac-covariance.html",
+  "金融计量",
+  "1987 · 异方差与自相关稳健协方差",
+  "异方差与自相关稳健协方差精读",
+  "由广义矩估计推导长期协方差，复算等权截断出现负方差的例子。逐行证明巴特利特权重的半正定性，拆解一致性的四项误差与带宽增长条件，并比较不同相关结构下的区间覆盖。",
+  "r0843 R0843 hac-covariance 异方差与自相关稳健协方差 Whitney K. Newey 与 Kenneth D. West 长期方差与稳健推断 1987 · 异方差与自相关稳健协方差 长期方差与稳健推断"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
