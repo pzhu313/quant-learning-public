@@ -1276,6 +1276,22 @@ function renderIndex() {
   "数组的存储与数值计算精读",
   "把一次数组运算拆成地址、循环和分配三张账。从改一个数牵动两张表，到三维距离场少算多少次，再用逐笔记录检验切片和筛选能否写回。",
   "r0026 R0026 numpy-strides 数组的存储与数值计算 Stéfan van der Walt、S. Chris Colbert、Gaël Varoquaux 数组步长、视图与数值循环 2011 · NumPy 数组与高效数值计算 数组步长、视图与数值循环"
+ ],
+ [
+  "./unit-root.html",
+  "金融计量",
+  "1979 · 单位根下的自回归估计",
+  "单位根下的自回归估计精读",
+  "随机游走的斜率为什么逼近一，却不能用普通回归的临界值？逐式还原三种回归的极限分布，校核 168 个模拟结果及货币流通速度、工业生产两个案例，再用独立样本比较检验。",
+  "r0848 R0848 unit-root 单位根下的自回归估计 David A. Dickey 与 Wayne A. Fuller 单位根、非标准极限与检验 1979 · 单位根下的自回归估计 单位根、非标准极限与检验"
+ ],
+ [
+  "./dremel-query.html",
+  "计算机与数据工程",
+  "2011 · Dremel 与嵌套数据",
+  "嵌套数据与列式查询精读",
+  "把两条网页记录拆为六列，循着重复层级和定义层级回填树，再沿执行树复核计数与六组查询，检查慢分片和部分结果的影响。",
+  "r0019 R0019 dremel-query 嵌套数据与列式查询 Sergey Melnik、Andrey Gubarev、Jing Jing Long、Geoffrey Romer、Shiva Shivakumar、Matt Tolton、Theo Vassilakis Dremel、嵌套记录与并行聚合 2011 · Dremel 与嵌套数据 Dremel、嵌套记录与并行聚合"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

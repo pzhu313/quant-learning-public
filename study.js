@@ -1602,6 +1602,24 @@ const otherReaders=[
   "subtitle": "2011 · NumPy 数组与高效数值计算",
   "meta": "数组步长、视图与数值循环",
   "tags": "R0026 numpy-strides 数组的存储与数值计算 Stéfan van der Walt、S. Chris Colbert、Gaël Varoquaux 数组步长、视图与数值循环 2011 · NumPy 数组与高效数值计算"
+ },
+ {
+  "id": "R0848",
+  "url": "./unit-root.html",
+  "kind": "金融计量",
+  "title": "单位根下的自回归估计",
+  "subtitle": "1979 · 单位根下的自回归估计",
+  "meta": "单位根、非标准极限与检验",
+  "tags": "R0848 unit-root 单位根下的自回归估计 David A. Dickey 与 Wayne A. Fuller 单位根、非标准极限与检验 1979 · 单位根下的自回归估计"
+ },
+ {
+  "id": "R0019",
+  "url": "./dremel-query.html",
+  "kind": "计算机与数据工程",
+  "title": "嵌套数据与列式查询",
+  "subtitle": "2011 · Dremel 与嵌套数据",
+  "meta": "Dremel、嵌套记录与并行聚合",
+  "tags": "R0019 dremel-query 嵌套数据与列式查询 Sergey Melnik、Andrey Gubarev、Jing Jing Long、Geoffrey Romer、Shiva Shivakumar、Matt Tolton、Theo Vassilakis Dremel、嵌套记录与并行聚合 2011 · Dremel 与嵌套数据"
  }
 ];
 function volumeLink(b,compact=false){
