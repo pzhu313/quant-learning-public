@@ -1140,6 +1140,14 @@ function renderIndex() {
   "用 Python 描述凸优化问题精读",
   "逐行读懂最小二乘、LASSO 和网络流模型，核验锥表示、带符号的凸性规则与参数重用。",
   "r0466 R0466 cvxpy-model 用 Python 描述凸优化问题 Steven Diamond 与 Stephen Boyd 凸优化建模与求解 2016 · CVXPY 建模语言 凸优化建模与求解"
+ ],
+ [
+  "./optimizer-risk.html",
+  "投资组合",
+  "2012 · 优化组合的风险预测",
+  "优化组合的风险预测精读",
+  "为什么单只股票风险预测得准，拿同一矩阵优化后风险却偏高？沿五幅图与两份附录重建特征组合校正，核算六种窗口，并用模拟数据检验换仓与改报的区别。",
+  "r0307 R0307 optimizer-risk 优化组合的风险预测 Jose Menchero、Jun Wang 与 D. J. Orr 优化偏差、协方差估计与风险预测 2012 · 优化组合的风险预测 优化偏差、协方差估计与风险预测"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

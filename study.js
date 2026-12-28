@@ -1449,6 +1449,15 @@ const otherReaders=[
   "subtitle": "2016 · CVXPY 建模语言",
   "meta": "凸优化建模与求解",
   "tags": "R0466 cvxpy-model 用 Python 描述凸优化问题 Steven Diamond 与 Stephen Boyd 凸优化建模与求解 2016 · CVXPY 建模语言"
+ },
+ {
+  "id": "R0307",
+  "url": "./optimizer-risk.html",
+  "kind": "投资组合",
+  "title": "优化组合的风险预测",
+  "subtitle": "2012 · 优化组合的风险预测",
+  "meta": "优化偏差、协方差估计与风险预测",
+  "tags": "R0307 optimizer-risk 优化组合的风险预测 Jose Menchero、Jun Wang 与 D. J. Orr 优化偏差、协方差估计与风险预测 2012 · 优化组合的风险预测"
  }
 ];
 function volumeLink(b,compact=false){
