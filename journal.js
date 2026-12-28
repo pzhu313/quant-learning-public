@@ -1236,6 +1236,14 @@ function renderIndex() {
   "夏普比率的统计推断精读",
   "月度夏普比率何时能乘根号十二？从一期估计的误差到跨期协方差，逐式检查图一与四张表，比较二十二只基金，检验平滑与年化怎样改变排名。",
   "r0443 R0443 sharpe-statistics 夏普比率的统计推断 Andrew W. Lo 夏普比率、时间聚合与标准误 2002 · 夏普比率的统计推断 夏普比率、时间聚合与标准误"
+ ],
+ [
+  "./delisting-bias.html",
+  "资产定价",
+  "1997 · 金融学杂志 · 第 52 卷第 1 期",
+  "退市收益与数据库偏差精读",
+  "以公告、场外报价和最终分配追查历史 CRSP 文件遗漏的退市损失，重算表内数字并考察反转、首次公开发行、规模与价值组合。",
+  "r0025 R0025 delisting-bias 退市收益与数据库偏差 Tyler Shumway 遗漏退市收益、样本与选择偏差 1997 · 金融学杂志 · 第 52 卷第 1 期 遗漏退市收益、样本与选择偏差"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

@@ -1557,6 +1557,15 @@ const otherReaders=[
   "subtitle": "2002 · 夏普比率的统计推断",
   "meta": "夏普比率、时间聚合与标准误",
   "tags": "R0443 sharpe-statistics 夏普比率的统计推断 Andrew W. Lo 夏普比率、时间聚合与标准误 2002 · 夏普比率的统计推断"
+ },
+ {
+  "id": "R0025",
+  "url": "./delisting-bias.html",
+  "kind": "资产定价",
+  "title": "退市收益与数据库偏差",
+  "subtitle": "1997 · 金融学杂志 · 第 52 卷第 1 期",
+  "meta": "遗漏退市收益、样本与选择偏差",
+  "tags": "R0025 delisting-bias 退市收益与数据库偏差 Tyler Shumway 遗漏退市收益、样本与选择偏差 1997 · 金融学杂志 · 第 52 卷第 1 期"
  }
 ];
 function volumeLink(b,compact=false){
