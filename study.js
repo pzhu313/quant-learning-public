@@ -1503,6 +1503,33 @@ const otherReaders=[
   "subtitle": "MF 840 · 法马与麦克贝思两步回归",
   "meta": "截面定价、分组与误差变量",
   "tags": "R0720 two-pass 法马与麦克贝思两步回归 MF 840 课程笔记，原稿未署名 截面定价、分组与误差变量 MF 840 · 法马与麦克贝思两步回归"
+ },
+ {
+  "id": "R0665",
+  "url": "./fund-smoothing.html",
+  "kind": "投资组合",
+  "title": "对冲基金业绩与收益平滑",
+  "subtitle": "2023 年春 · MF 825 · 对冲基金业绩评估札记",
+  "meta": "报告偏差、流动性与平滑",
+  "tags": "R0665 fund-smoothing 对冲基金业绩与收益平滑 Eric Jacquier · 波士顿大学 Questrom 商学院 报告偏差、流动性与平滑 2023 年春 · MF 825 · 对冲基金业绩评估札记"
+ },
+ {
+  "id": "R0667",
+  "url": "./bl-views.html",
+  "kind": "投资组合",
+  "title": "均衡收益与主动观点",
+  "subtitle": "MF 825 · 组合理论一 · 2023 年春季",
+  "meta": "反向优化、均衡收益与贝叶斯观点",
+  "tags": "R0667 bl-views 均衡收益与主动观点 Eric Jacquier 反向优化、均衡收益与贝叶斯观点 MF 825 · 组合理论一 · 2023 年春季"
+ },
+ {
+  "id": "R0654",
+  "url": "./low-rank.html",
+  "kind": "线性代数",
+  "title": "矩阵的最佳低秩逼近",
+  "subtitle": "1936 · 矩阵低秩逼近与因子解释",
+  "meta": "奇异值、最小二乘与因子",
+  "tags": "R0654 low-rank 矩阵的最佳低秩逼近 Carl Eckart · Gale Young 奇异值、最小二乘与因子 1936 · 矩阵低秩逼近与因子解释"
  }
 ];
 function volumeLink(b,compact=false){
