@@ -1530,6 +1530,15 @@ const otherReaders=[
   "subtitle": "1936 · 矩阵低秩逼近与因子解释",
   "meta": "奇异值、最小二乘与因子",
   "tags": "R0654 low-rank 矩阵的最佳低秩逼近 Carl Eckart · Gale Young 奇异值、最小二乘与因子 1936 · 矩阵低秩逼近与因子解释"
+ },
+ {
+  "id": "R0217",
+  "url": "./value-international.html",
+  "kind": "资产定价",
+  "title": "国际市场的账面市值比",
+  "subtitle": "2014 · 实务应用 · 国际股票横截面",
+  "meta": "价值因子与跨市场证据",
+  "tags": "R0217 value-international 国际市场的账面市值比 Gauri Goyal · 据 Bali、Cakici 与 Fabozzi 的研究 价值因子与跨市场证据 2014 · 实务应用 · 国际股票横截面"
  }
 ];
 function volumeLink(b,compact=false){

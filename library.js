@@ -1200,6 +1200,14 @@ function indexItems(items, articles) {
   "1936 · 矩阵低秩逼近与因子解释",
   "用奇异值分解求最小平方误差，补全存在性、重根与两组测验的解释条件。",
   "R0654 low-rank 矩阵的最佳低秩逼近 Carl Eckart · Gale Young 奇异值、最小二乘与因子 1936 · 矩阵低秩逼近与因子解释"
+ ],
+ "R0217": [
+  "国际市场的账面市值比",
+  "./value-international.html",
+  "价值因子与跨市场证据",
+  "2014 · 实务应用 · 国际股票横截面",
+  "解读 Bali、Cakici 与 Fabozzi 的六国研究，分清账面变化、价格变化、滞后估值和按组收益差。",
+  "R0217 value-international 国际市场的账面市值比 Gauri Goyal · 据 Bali、Cakici 与 Fabozzi 的研究 价值因子与跨市场证据 2014 · 实务应用 · 国际股票横截面"
  ]
 })[item.id];
     const setsBook = !!reader;
