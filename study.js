@@ -3,6 +3,7 @@ const storageKey = 'quant-study:practice:v1';
 let pack = { saved: false, bytes: 0 };
 let course, items, archive, progress;
 let view = 'today';
+window.addEventListener('click',()=>setTimeout(()=>window.dispatchEvent(new Event('notebook-panel')),0));
 let current;
 let feedback = null;
 let alternateInput = false;
@@ -1735,7 +1736,8 @@ function account() {
           <div><dt>离线课包</dt><dd>${pack.saved ? '已下载' : '未下载'}</dd></div>
         </dl>
         <button type="button" class="primary" data-op="export">导出学习记录</button>
-        <p class="small-print">练习记录与读本笔记分别保存。请在每份读本里点「备份」，导出高亮、图片和笔记。</p>
+        <p class="small-print">练习记录与笔记分别保存。可将所有读本已保存的文字、图片和高亮同步至自己的 GitHub 私有仓库。</p>
+        <button class="primary" type="button" data-notebook-sync>笔记同步 · GitHub</button>
         <div class="study-list account-links">
           <a class="study-row" href="./sets.html?from=app">《集合》精读与我的笔记</a>
           ${otherReaders.map(b=>`<a class="study-row" href="${b.url}?from=app">${b.title} · 我的笔记</a>`).join('')}
