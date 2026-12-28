@@ -1630,6 +1630,24 @@ const otherReaders=[
   "subtitle": "1986 · 条件异方差与波动预测",
   "meta": "条件方差、持久性与估计",
   "tags": "R0856 garch-original 广义自回归条件异方差 Tim Bollerslev 条件方差、持久性与估计 1986 · 条件异方差与波动预测"
+ },
+ {
+  "id": "R0891",
+  "url": "./ecnu-real.html",
+  "kind": "数学分析",
+  "title": "数学分析上册 · 实数集与函数",
+  "subtitle": "第五版上册 · 第一章",
+  "meta": "第五版第一章 · 4 节 · 59 道习题与总练习",
+  "tags": "R0891 ecnu-real 数学分析上册 · 实数集与函数 华东师范大学数学系 第五版第一章 · 4 节 · 59 道习题与总练习 第五版上册 · 第一章"
+ },
+ {
+  "id": "R0545",
+  "url": "./demidovich-real.html",
+  "kind": "数学分析",
+  "title": "吉米多维奇 · 实数与函数的概念",
+  "subtitle": "题解第一册 · 第一章 §1、§3",
+  "meta": "题解第一册 · 第 1–40、151–236 题 · 126 道",
+  "tags": "R0545 demidovich-real 吉米多维奇 · 实数与函数的概念 吉米多维奇 · 费定晖、周学圣编译 题解第一册 · 第 1–40、151–236 题 · 126 道 题解第一册 · 第一章 §1、§3"
  }
 ];
 function volumeLink(b,compact=false){
