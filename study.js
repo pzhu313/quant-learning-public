@@ -1575,6 +1575,15 @@ const otherReaders=[
   "subtitle": "2011 · 波动率预测比较",
   "meta": "波动率代理、稳健损失函数与预测比较",
   "tags": "R0869 proxy-loss 有误差的波动率代理与预测比较 Andrew J. Patton 波动率代理、稳健损失函数与预测比较 2011 · 波动率预测比较"
+ },
+ {
+  "id": "R0322",
+  "url": "./sharpe-testing.html",
+  "kind": "投资组合",
+  "title": "夏普比率的稳健比较",
+  "subtitle": "2008 · 夏普比率的稳健比较",
+  "meta": "配对收益、区块自助法与检验",
+  "tags": "R0322 sharpe-testing 夏普比率的稳健比较 Olivier Ledoit 与 Michael Wolf 配对收益、区块自助法与检验 2008 · 夏普比率的稳健比较"
  }
 ];
 function volumeLink(b,compact=false){
