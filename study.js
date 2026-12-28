@@ -1566,6 +1566,15 @@ const otherReaders=[
   "subtitle": "1997 · 金融学杂志 · 第 52 卷第 1 期",
   "meta": "遗漏退市收益、样本与选择偏差",
   "tags": "R0025 delisting-bias 退市收益与数据库偏差 Tyler Shumway 遗漏退市收益、样本与选择偏差 1997 · 金融学杂志 · 第 52 卷第 1 期"
+ },
+ {
+  "id": "R0869",
+  "url": "./proxy-loss.html",
+  "kind": "金融计量",
+  "title": "有误差的波动率代理与预测比较",
+  "subtitle": "2011 · 波动率预测比较",
+  "meta": "波动率代理、稳健损失函数与预测比较",
+  "tags": "R0869 proxy-loss 有误差的波动率代理与预测比较 Andrew J. Patton 波动率代理、稳健损失函数与预测比较 2011 · 波动率预测比较"
  }
 ];
 function volumeLink(b,compact=false){

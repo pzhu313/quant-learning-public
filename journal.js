@@ -1244,6 +1244,14 @@ function renderIndex() {
   "退市收益与数据库偏差精读",
   "以公告、场外报价和最终分配追查历史 CRSP 文件遗漏的退市损失，重算表内数字并考察反转、首次公开发行、规模与价值组合。",
   "r0025 R0025 delisting-bias 退市收益与数据库偏差 Tyler Shumway 遗漏退市收益、样本与选择偏差 1997 · 金融学杂志 · 第 52 卷第 1 期 遗漏退市收益、样本与选择偏差"
+ ],
+ [
+  "./proxy-loss.html",
+  "金融计量",
+  "2011 · 波动率预测比较",
+  "有误差的波动率代理与预测比较精读",
+  "比较九种损失与三类方差代理，推导稳健排序和齐次损失族，复核 IBM 实证、命题证明及尺度反例。",
+  "r0869 R0869 proxy-loss 有误差的波动率代理与预测比较 Andrew J. Patton 波动率代理、稳健损失函数与预测比较 2011 · 波动率预测比较 波动率代理、稳健损失函数与预测比较"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');
