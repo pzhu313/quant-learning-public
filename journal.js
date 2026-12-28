@@ -1260,6 +1260,14 @@ function renderIndex() {
   "夏普比率的稳健比较精读",
   "两只基金的夏普比率相差多少才有说服力？从同月配对出发，推导长期方差与学生化区间，按图选择循环块长。读全六种模拟和两组基金结果，再用合成月收益独立重做检验。",
   "r0322 R0322 sharpe-testing 夏普比率的稳健比较 Olivier Ledoit 与 Michael Wolf 配对收益、区块自助法与检验 2008 · 夏普比率的稳健比较 配对收益、区块自助法与检验"
+ ],
+ [
+  "./china-factor.html",
+  "投资组合",
+  "2025 · 本地行业分类与因子风险",
+  "中国股票本地行业因子模型精读",
+  "拆开行业归属、国有持股、风格风险与组合归因。用四只虚拟股票检验风险变化，并让两种格式的时点数据接受同一套复核。",
+  "r0311 R0311 china-factor 中国股票本地行业因子模型 MSCI 行业暴露、因子收益与组合风险 2025 · 本地行业分类与因子风险 行业暴露、因子收益与组合风险"
  ]
 ].map(([path,kind,volume,title,description,keyword])=>{
     const row=link('',path,'journal-book'),titleBox=element('div');

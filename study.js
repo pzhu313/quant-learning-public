@@ -1584,6 +1584,15 @@ const otherReaders=[
   "subtitle": "2008 · 夏普比率的稳健比较",
   "meta": "配对收益、区块自助法与检验",
   "tags": "R0322 sharpe-testing 夏普比率的稳健比较 Olivier Ledoit 与 Michael Wolf 配对收益、区块自助法与检验 2008 · 夏普比率的稳健比较"
+ },
+ {
+  "id": "R0311",
+  "url": "./china-factor.html",
+  "kind": "投资组合",
+  "title": "中国股票本地行业因子模型",
+  "subtitle": "2025 · 本地行业分类与因子风险",
+  "meta": "行业暴露、因子收益与组合风险",
+  "tags": "R0311 china-factor 中国股票本地行业因子模型 MSCI 行业暴露、因子收益与组合风险 2025 · 本地行业分类与因子风险"
  }
 ];
 function volumeLink(b,compact=false){
