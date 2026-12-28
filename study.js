@@ -1458,6 +1458,24 @@ const otherReaders=[
   "subtitle": "2012 · 优化组合的风险预测",
   "meta": "优化偏差、协方差估计与风险预测",
   "tags": "R0307 optimizer-risk 优化组合的风险预测 Jose Menchero、Jun Wang 与 D. J. Orr 优化偏差、协方差估计与风险预测 2012 · 优化组合的风险预测"
+ },
+ {
+  "id": "R0821",
+  "url": "./capm-short.html",
+  "kind": "投资组合",
+  "title": "资本资产定价与卖空限制",
+  "subtitle": "1977 · 资本资产定价与卖空限制",
+  "meta": "卖空限制与资产定价",
+  "tags": "R0821 capm-short 资本资产定价与卖空限制 Stephen A. Ross 卖空限制与资产定价 1977 · 资本资产定价与卖空限制"
+ },
+ {
+  "id": "R0675",
+  "url": "./merton-allocation.html",
+  "kind": "投资组合",
+  "title": "默顿的跨期配置",
+  "subtitle": "MF 825 · 已知参数下的跨期配置",
+  "meta": "跨期配置与风险偏好",
+  "tags": "R0675 merton-allocation 默顿的跨期配置 讲义未署名 · BU MF 825 课程资料 跨期配置与风险偏好 MF 825 · 已知参数下的跨期配置"
  }
 ];
 function volumeLink(b,compact=false){
