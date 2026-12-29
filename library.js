@@ -1320,6 +1320,22 @@ function indexItems(items, articles) {
   "题解第三册 · 第三、四章",
   "配读华东师大第八至十一章。第 1628–2180 题为不定积分，第 2181–2333 题为定积分基础，第 2334–2395 题为广义积分、绝对与条件收敛及柯西主值，第 2396–2545 题为定积分的应用与近似计算。",
   "R0547 demidovich-integral 吉米多维奇 · 积分及其应用 吉米多维奇 · 费定晖、周学圣编译 题解第三册 · 第三、四章 · 918 题 题解第三册 · 第三、四章 配读华东师大第八至十一章。第 1628–2180 题为不定积分，第 2181–2333 题为定积分基础，第 2334–2395 题为广义积分、绝对与条件收敛及柯西主值，第 2396–2545 题为定积分的应用与近似计算。"
+ ],
+ "R0892": [
+  "数学分析下册 · 第十二章",
+  "./ecnu-lower.html",
+  "数项级数 · 三节与总练习 · 91 个习题及分问",
+  "第五版下册 · 第十二章",
+  "从部分和与柯西准则出发，学习正项级数与一般级数的判别，区分绝对收敛和条件收敛，再讨论重排与级数乘法。三节习题与总练习逐题推导，联读吉米多维奇第 2546–2715 题。",
+  "R0892 ecnu-lower 数学分析下册 · 第十二章 华东师范大学数学系 数项级数 · 三节与总练习 · 91 个习题及分问 第五版下册 · 第十二章 从部分和与柯西准则出发，学习正项级数与一般级数的判别，区分绝对收敛和条件收敛，再讨论重排与级数乘法。三节习题与总练习逐题推导，联读吉米多维奇第 2546–2715 题。 华东师大 华师大 第12章 第十二章 数项级数"
+ ],
+ "R0548": [
+  "吉米多维奇 · 数项级数",
+  "./demidovich-series.html",
+  "题解第四册 · 第 2546–2715 题 · 170 题",
+  "题解第四册 · 第五章前三节",
+  "配读华东师大第十二章。第 2546–2655 题从求和到正项级数与余项估计，第 2656–2705 题研究变号级数与重排，第 2706–2715 题研究级数的加法、乘法与柯西积。",
+  "R0548 demidovich-series 吉米多维奇 · 数项级数 吉米多维奇 · 费定晖、周学圣编译 题解第四册 · 第 2546–2715 题 · 170 题 题解第四册 · 第五章前三节 配读华东师大第十二章。第 2546–2655 题从求和到正项级数与余项估计，第 2656–2705 题研究变号级数与重排，第 2706–2715 题研究级数的加法、乘法与柯西积。 华东师大 华师大 第12章 第十二章 数项级数"
  ]
 })[item.id];
     const setsBook = !!reader;
@@ -1467,6 +1483,25 @@ function renderPagination(page, total, navigate) {
   }
 }
 
+function seriesJump(value){
+ const v=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const m=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?([0-9]{4})题?$/);
+ if(m&&+m[1]>=2546&&+m[1]<=2715)return ['R0548','1Q'+(+m[1]-2545),'吉米多维奇 · 第 '+m[1]+' 题','./demidovich-series.html'];
+ const item=v.match(/^(?:(?:习题)?12\.([123])|第(?:十二|12)章总练习题?)(?:第|\.)([1-9]\d?)题?(?:\(([1-9]\d?)\)|\.([1-9]\d?))?$/);
+ if(item){
+   const ids={"1.1.1":1,"1.1.2":2,"1.1.3":3,"1.1.4":4,"1.1.5":5,"1.2":6,"1.3":7,"1.4":8,"1.5.1":9,"1.5.2":10,"1.6.1":11,"1.6.2":12,"1.6.3":13,"1.7.1":14,"1.7.2":15,"1.7.3":16,"1.7.4":17,"1.8":18,"1.9":19,"1.10":20,"2.1.1":21,"2.1.2":22,"2.1.3":23,"2.1.4":24,"2.1.5":25,"2.1.6":26,"2.1.7":27,"2.1.8":28,"2.1.9":29,"2.1.10":30,"2.2.1":31,"2.2.2":32,"2.2.3":33,"2.2.4":34,"2.2.5":35,"2.2.6":36,"2.3":37,"2.4":38,"2.5":39,"2.6":40,"2.7":41,"2.8.1":42,"2.8.2":43,"2.9.1":44,"2.9.2":45,"2.9.3":46,"2.9.4":47,"2.10.1":48,"2.10.2":49,"2.10.3":50,"2.10.4":51,"2.10.5":52,"2.10.6":53,"2.10.7":54,"2.11":55,"2.12.1":56,"2.12.2":57,"2.13":58,"2.14.1":59,"2.14.2":60,"2.15":61,"3.1.1":62,"3.1.2":63,"3.1.3":64,"3.1.4":65,"3.1.5":66,"3.1.6":67,"3.1.7":68,"3.1.8":69,"3.1.9":70,"3.1.10":71,"3.2.1":72,"3.2.2":73,"3.2.3":74,"3.3":75,"3.4":76,"3.5.1":77,"3.5.2":78,"3.6":79,"3.7":80,"3.8":81,"4.1":82,"4.2":83,"4.3":84,"4.4":85,"4.5.1":86,"4.5.2":87,"4.5.3":88,"4.6":89,"4.7":90,"4.8":91}, section=item[1]||'4', num=item[2], part=item[3]||item[4];
+   const key=section+'.'+num, code=part?ids[key+'.'+part]:ids[key]||ids[key+'.1'];
+   if(!code)return null;
+   const label=(section==='4'?'第十二章总练习':'习题 12.'+section)+' 第 '+num+' 题'+(part?'（'+part+'）':'');
+   return ['R0892','1Q'+code,label,'./ecnu-lower.html'];
+ }
+ const extra={'柯西准则':['1K3','级数的柯西准则'],'比式判别法':['1K10','达朗贝尔判别法'],'根式判别法':['1K12','柯西根式判别法'],'积分判别法':['1K14','积分判别法'],'拉贝判别法':['1K15','拉贝判别法'],'柯西积':['1K28','级数的乘积'],'阿贝尔判别法':['1K31','阿贝尔判别法'],'狄利克雷判别法':['1K32','狄利克雷判别法']}[v];
+ if(Array.isArray(extra))return ['R0892',extra[0],'第十二章 · '+extra[1],'./ecnu-lower.html'];
+ const target={'第十二章':'1K1','第12章':'1K1','数项级数':'1K1','12.1':'1K1','部分和':'1K1','12.2':'1K7','正项级数':'1K7','12.3':'1K17','一般级数':'1K17','一般项级数':'1K17','交错级数':'1K17','莱布尼茨判别法':'1K18','第十二章总练习':'1Q82','第12章总练习':'1Q82'}[v];
+ if(typeof target!=='string')return null;
+ const label={'1K1':'数项级数','1K7':'正项级数','1K17':'一般级数','1K18':'莱布尼茨判别法','1Q82':'总练习'}[target];
+ return ['R0892',target,'第十二章 · '+label,'./ecnu-lower.html'];
+}
 function openLibrary(items, articles) {
   const records = indexItems(items, articles || []);
   byId('total').textContent = records.length.toLocaleString('zh-CN');
@@ -1492,7 +1527,15 @@ function openLibrary(items, articles) {
 
   function render(requestedPage = 1) {
     const terms = normalize(query.value).split(' ').filter(Boolean);
-    const filtered = records.filter(item => matches(item, terms, topic.value, kind.value, notes.checked));
+    const direct=seriesJump(query.value);
+    const filtered = records.filter(item => matches(item, direct?.[0]===item.id?[]:terms, topic.value, kind.value, notes.checked))
+      .map(item=>{
+        if(!direct||item.id!==direct[0]||!item.reader)return item;
+        const reader=item.reader.slice();
+        reader[0]=direct[2]; reader[1]+='#'+direct[1];
+        return {...item,reader};
+      });
+    if(direct)filtered.sort((a,b)=>Number(b.id===direct[0])-Number(a.id===direct[0]));
     const total = Math.ceil(filtered.length / pageSize);
     const page = Math.max(1, Math.min(total, Math.floor(requestedPage) || 1));
     const start = (page - 1) * pageSize;
