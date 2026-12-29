@@ -1,5 +1,5 @@
 // Course downloads are opt-in. Reader files contain no local PDFs or annotations.
-const shell = 'quant-study-shell-20261229-applications-78';
+const shell = 'quant-study-shell-20261229-improper-79';
 const files = [
   './app.html', './notebook.js', './notebook-books.json', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
@@ -30,6 +30,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
+  url.hash = '';
   if (!files.includes(url.href) && !reader.includes(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(shell);

@@ -1635,10 +1635,10 @@ const otherReaders=[
   "id": "R0891",
   "url": "./ecnu-real.html",
   "kind": "数学分析",
-  "title": "数学分析上册 · 前十章",
-  "subtitle": "第五版上册 · 第一至十章",
-  "meta": "第五版上册 · 前十章 · 第十章六节、62 个原题及分问、6 道自编自测",
-  "tags": "R0891 ecnu-real 数学分析上册 · 前十章 华东师范大学数学系 第五版上册 · 前十章 · 第十章六节、62 个原题及分问、6 道自编自测 第五版上册 · 第一至十章 第一至九章涵盖实数、函数、极限、连续性、导数与微分、中值定理、完备性、不定积分和定积分。第十章讲平面面积、体积、弧长与曲率、旋转曲面、物理应用和近似计算。配读吉米多维奇第三册第 2396–2545 题。"
+  "title": "数学分析上册 · 第一至十一章",
+  "subtitle": "第五版上册 · 第一至十一章",
+  "meta": "第五版上册 · 第十一章反常积分 · 三节与总练习共 69 个原题及分问、3 道自编自测",
+  "tags": "R0891 ecnu-real 数学分析上册 · 第一至十一章 华东师范大学数学系 第五版上册 · 第十一章反常积分 · 三节与总练习共 69 个原题及分问、3 道自编自测 第五版上册 · 第一至十一章 第一至十一章涵盖实数与函数、极限、连续性、微分、中值定理、完备性、不定积分、定积分及其应用、反常积分。第十一章从独立截断到无穷积分与瑕积分的柯西准则、比较、狄利克雷与阿贝尔判别法，配读吉米多维奇第 2334–2395 题。"
  },
  {
   "id": "R0545",
@@ -1663,9 +1663,9 @@ const otherReaders=[
   "url": "./demidovich-integral.html",
   "kind": "数学分析",
   "title": "吉米多维奇 · 积分及其应用",
-  "subtitle": "题解第三册 · 第三章、第四章 §1–3 与 §5–11",
-  "meta": "题解第三册 · 第三章、第四章 §1–3 与 §5–11 · 856 题",
-  "tags": "R0547 demidovich-integral 吉米多维奇 · 积分及其应用 吉米多维奇 · 费定晖、周学圣编译 题解第三册 · 第三章、第四章 §1–3 与 §5–11 · 856 题 题解第三册 · 第三章、第四章 §1–3 与 §5–11 配读华东师大第八至十章。第 1628–2180 题为不定积分，第 2181–2333 题为定积分基础，第 2396–2545 题为定积分的应用与近似计算。第 2334–2395 题留到反常积分。"
+  "subtitle": "题解第三册 · 第三、四章",
+  "meta": "题解第三册 · 第三、四章 · 918 题",
+  "tags": "R0547 demidovich-integral 吉米多维奇 · 积分及其应用 吉米多维奇 · 费定晖、周学圣编译 题解第三册 · 第三、四章 · 918 题 题解第三册 · 第三、四章 配读华东师大第八至十一章。第 1628–2180 题为不定积分，第 2181–2333 题为定积分基础，第 2334–2395 题为广义积分、绝对与条件收敛及柯西主值，第 2396–2545 题为定积分的应用与近似计算。"
  }
 ];
 function volumeLink(b,compact=false){
@@ -1673,19 +1673,27 @@ function volumeLink(b,compact=false){
  <svg viewBox="0 0 62 42" aria-hidden="true" fill="none" stroke="currentColor"><path d="${b.id==='R0590'?'M3 25H59M28 2V40M5 8Q28 62 56 5':'M6 21L20 6L42 6L56 21L42 36L20 36ZM20 6L42 36M42 6L20 36M6 21H56'}"/></svg>
  <span>${compact?'':'<small>'+b.kind+'　/　'+b.subtitle+'</small>'}<strong>${b.title}精读</strong><span>${b.meta}</span></span><b>打开读本</b></a>`
 }
+function improperJump(filter){
+ const v=filter.trim().replace(/\s+/g,'');
+ const m=v.match(/^(?:吉米(?:多维奇)?)?第?([0-9]{4})题?$/);
+ if(m&&+m[1]>=2334&&+m[1]<=2395)return ['R0547','4Q'+(+m[1]-2333),'反常积分 · 第 '+m[1]+' 题'];
+ const target={'第十一章':'11K1','第11章':'11K1','反常积分':'11K1','无穷积分':'11K8','瑕积分':'11K21','11.1':'11K1','11.2':'11K8','11.3':'11K21','狄利克雷':'11K18','阿贝尔':'11K19','柯西主值':'11Q70','主值':'11Q70'}[v];
+ return typeof target==='string'?['R0891',target,'第十一章 · 反常积分']:null
+}
 function readingRows(){
+  const direct=improperJump(filterText);
   const terms=filterText.trim().toLowerCase().split(/\s+/);
   const bookMatches=(!selection || selection==='数学竞赛') && terms.every(t=>
     'r0589 数学竞赛 高中数学奥林匹克小丛书 小蓝本 小蓝书 刘诗雄 集合 精读 高亮 图文笔记 元素与集合 集合的运算 有限集元素的数目 集合的分划 子集族 集合的性质 分类原则 极端原理 容斥原理'.includes(t));
-  const extra=otherReaders.filter(b=>(!selection||b.kind===selection)&&terms.every(t=>[b.id,b.kind,b.title,b.subtitle,b.meta,b.tags,'精读 高亮 图文笔记'].join(' ').toLowerCase().includes(t)));
+  const extra=otherReaders.filter(b=>(!selection||b.kind===selection)&&(direct?.[0]===b.id||terms.every(t=>[b.id,b.kind,b.title,b.subtitle,b.meta,b.tags,'精读 高亮 图文笔记'].join(' ').toLowerCase().includes(t))));
   const count=extra.length+Number(bookMatches);
-  const matches=(course.readings||[]).filter(a=>{
+  const matches=(course?.readings||[]).filter(a=>{
     if(selection && a.category!==selection)return false;
     const text=[a.title,a.category,a.summary,a.scope,...(a.sourceIds||[]),...a.sections.flatMap(s=>[s.heading,...s.paragraphs])].join(' ').toLowerCase();
     return terms.every(t=>text.includes(t));
   });
   return `<p role="status" class="digest-source">${count ? count+' 份精读 · ' : ''}${matches.length} 篇笔记</p>`
-    + (bookMatches ? setsLink() : '') + extra.map(b=>volumeLink(b)).join('')
+    + (bookMatches ? setsLink() : '') + extra.map(b=>direct?.[0]===b.id?volumeLink({...b,title:direct[2]}).replace('?from=app','?from=app#'+direct[1]):volumeLink(b)).join('')
     + matches.map(a=>`<button class="digest-row" data-read="${h(a.slug)}" type="button"><small>${h(a.category)}　${h(a.sourceIds?.join(' · ') || '研习课程')}</small><strong>${h(a.title)}</strong><span>${h(a.summary)}</span></button>`).join('');
 }
 root.addEventListener('input',e=>{
@@ -1987,9 +1995,12 @@ async function startPractice() {
     render(false);
   } catch {
     root.innerHTML = header() + `<div class="study-inner load-failure">
-      <h1>暂时无法打开课程</h1>
-      <p>请联网后重试。首次下载课包后，可离线阅读和练习。</p>
-      ${setsLink(true)}${otherReaders.map(b=>volumeLink(b,true)).join('')}
+      <h1>离线读本</h1>
+      <p>可打开已缓存在本机的读本。练习课包暂时无法读取，联网后可重新加载。</p>
+      <div class="digest"><div class="digest-search">
+        <input type="search" id="digest-query" placeholder="书名、章节或吉米多维奇题号" aria-label="搜索精读">
+        <select id="digest-group" aria-label="精读栏目"><option value="">全部栏目</option>${[...new Set(otherReaders.map(b=>b.kind))].map(g=>`<option>${h(g)}</option>`).join('')}</select>
+      </div><div id="digest-list">${readingRows()}</div></div>
       <button class="primary" type="button" data-op="reload">重新加载</button>
       <a href="./#/01">返回网站</a>
     </div>`;
