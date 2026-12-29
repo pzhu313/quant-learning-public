@@ -1,5 +1,5 @@
 // Course downloads are opt-in. Reader files contain no local PDFs or annotations.
-const shell = 'quant-study-shell-20261228-derivative-73';
+const shell = 'quant-study-shell-20261229-mean-74';
 const files = [
   './app.html', './notebook.js', './notebook-books.json', './study.js', './study.css', './install.js', './install.css',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
