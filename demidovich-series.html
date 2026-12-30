@@ -293,6 +293,7 @@ function completeMenu(){
  return '<details class="hint" id="completeMenu" style="margin:10px 0 14px"><summary>第七章联读　·　六个主题，60 道配题</summary>'+top+s+'</details>'
 }
 function integralSection(){
+ if(BOOK.book==='R0549'&&cur.n===4||BOOK.book==='R0892'&&cur.n===8)return [BOOK.paramGroups,'第十九章','8K1','3784、换序、欧拉','3711 至 3900'];
  if(BOOK.book==='R0549'&&cur.n===3||BOOK.book==='R0892'&&cur.n===7)return [BOOK.implicitGroups,'第十八章','7K1','3361、交线、条件极值','3361 至 3580、3605 至 3620 或 3651 至 3710'];
  if(BOOK.book==='R0549'&&cur.n===2||BOOK.book==='R0892'&&cur.n===6)return [BOOK.diffGroups,'第十七章','6K1','3211、泰勒、极值','3211 至 3360、3581 至 3604 或 3621 至 3650'];
  if(BOOK.book==='R0549'||BOOK.book==='R0892'&&cur.n===5)return [BOOK.multiGroups,'第十六章','5K1','3182、曲面、连续','3136 至 3210'];
@@ -315,7 +316,7 @@ function bindIntegrals(){
  if(!menu)return;
  const input=$('integralQuery'),result=$('integralResult');
  const [groupsByTopic]=integralSection();
- const [exercise,exerciseBook]=(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
+ const [exercise,exerciseBook]=(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups||BOOK.paramGroups&&groupsByTopic===BOOK.paramGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
  const href=id=>'./'+exercise+'.html'+(viaApp?'?from=app':'')+'#'+id;
  const text=s=>s.toLowerCase().replace(/\s/g,'');
  function display(){
@@ -615,6 +616,54 @@ function linksPanel(){
 }
 function uniformReaderTarget(value){
  const v=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const paramQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?(3[7-9]\d{2})题?$/);
+ if(paramQ){
+   const n=+paramQ[1];
+   if(n>=3711&&n<=3900)return ['R0549','4Q'+(n-3710),'吉米多维奇 · 第 '+n+' 题','./demidovich-multi.html'];
+ }
+ {
+   const target=(id,label)=>['R0892',id,label,'./ecnu-lower.html'];
+   const sectionNo=s=>({'一':'1','二':'2','三':'3','四':'4','五':'5'}[s]||s);
+   const dem=v.match(/^(?:吉米(?:多维奇)?|题解第五册)(?:第?(?:七|7)章|7\.)(?:第([一二三四五12345])节|§?([12345]))?$/);
+   const demSec=dem?sectionNo(dem[1]||dem[2]||'1'):{'带参数的积分':'1','带参数的常义积分':'1','带参数的广义积分':'2','广义积分号下的微分法和积分法':'3','傅里叶积分':'5','傅里叶积分公式':'5'}[v];
+   if(typeof demSec==='string')return ['R0549','4K'+demSec,'吉米多维奇 · 第七章 §'+demSec,'./demidovich-multi.html'];
+   const name=v.replace(/^第?(?:十九|19)章(?:第([一二三123])节|§([123]))/,(_,a,b)=>'19.'+sectionNo(a||b)).replace(/^第?(?:十九|19)章(?=习题|定理|例)/,'');
+   const task=name.match(/^(?:(?:习题)?19\.([123])|第?(?:十九|19)章总练习题?|19\.4)(?:第|\.)([1-9]\d?)题?(?:\(([1-9]\d?)\)|\.([1-9]\d?))?(?:\((ii?)\)|\.(ii?))?$/);
+   if(task){
+     const ids={"1.1":"8Q1","1.2.1":"8Q2","1.2.2":"8Q3","1.3":"8Q4","1.4.1":"8Q5","1.4.2":"8Q6","1.5.1":"8Q7","1.5.2":"8Q8","1.6":"8Q9","1.7":"8Q10","1.8":"8Q11","1.9":"8Q12","1.10.1":"8Q13","1.10.2":"8Q14","2.1.1":"8Q15","2.1.2":"8Q16","2.1.3.i":"8Q17","2.1.3.ii":"8Q18","2.1.4":"8Q19","2.1.5":"8Q20","2.2":"8Q21","2.3":"8Q22","2.4.1":"8Q23","2.4.2":"8Q24","2.4.3":"8Q25","2.5.1":"8Q26","2.5.2":"8Q27","2.5.3":"8Q28","2.6.1":"8Q29","2.6.2":"8Q30","2.7":"8Q31","2.8":"8Q32","2.9":"8Q33","3.1.1":"8Q34","3.1.2":"8Q35","3.1.3":"8Q36","3.1.4":"8Q37","3.2.1":"8Q38","3.2.2":"8Q39","3.3.1":"8Q40","3.3.2":"8Q41","3.3.3":"8Q42","3.3.4":"8Q43","3.4":"8Q44","3.5":"8Q45","3.6.1":"8Q46","3.6.2":"8Q47","4.1":"8Q48","4.2":"8Q49","4.3":"8Q50","4.4":"8Q51","4.5":"8Q52","4.6.1":"8Q53","4.6.2":"8Q54"},section=task[1]||'4',num=task[2],part=task[3]||task[4],sub=task[5]||task[6];
+     if(sub&&!part)return null;
+     const key=section+'.'+num+(part?'.'+part:'');
+     const id=sub?ids[key+'.'+sub]:ids[key]||ids[key+(part?'.i':'.1')];
+     if(!id)return null;
+     return target(id,(section==='4'?'第十九章总练习':'习题 19.'+section)+' 第 '+num+' 题'+(part?'（'+part+'）':'')+(sub?'（'+sub+'）':''));
+   }
+   const ex=name.match(/^19\.([12])例(?:题)?(\d+)$/)||name.match(/^例(?:题)?19\.([12])\.(\d+)$/);
+   if(ex){
+     const id={"1.1":"8E1","1.2":"8E2","1.3":"8E3","1.4":"8E4","2.1":"8E5","2.2":"8E6","2.3":"8E7","2.4":"8E8","2.5":"8E9","2.6":"8E10","2.7":"8E11"}[ex[1]+'.'+ex[2]];
+     return id?target(id,'第十九章 §'+ex[1]+' 例 '+ex[2]):null;
+   }
+   const th=name.match(/^定理(19\.\d+)$/);
+   if(th){
+     const id={"19.1":"8K2","19.2":"8K3","19.3":"8K4","19.4":"8K5","19.5":"8K6","19.6":"8K7","19.7":"8K9","19.8":"8K10","19.9":"8K11","19.10":"8K15","19.11":"8K16","19.12":"8K17","19.13":"8K18"}[th[1]];
+     return id?target(id,'第十九章 · 定理 '+th[1]):null;
+   }
+   const current={
+     '第十九章':'8K1','第19章':'8K1','含参量积分':'8K1','含参数积分':'8K1','含参积分':'8K1',
+     '19.1':'8K1','19.2':'8K8','19.3':'8K20','19.4':'8Q48',
+     '习题19.1':'8Q1','习题19.2':'8Q15','习题19.3':'8Q34',
+     '第十九章总练习':'8Q48','第十九章总练习题':'8Q48','第19章总练习':'8Q48','第19章总练习题':'8Q48',
+     '含参量正常积分':'8K1','含参正常积分':'8K1','积分号下求导':'8K4','变限积分求导':'8K5','莱布尼茨积分公式':'8K5',
+     '含参量反常积分':'8K8','含参反常积分':'8K8','反常积分一致收敛':'8K8','含参量反常积分的一致收敛性':'8K8',
+     '反常积分一致柯西准则':'8K9','反常积分号下求导':'8K16','反常积分换序':'8K17','狄利克雷积分':'8E10',
+     '欧拉积分':'8K20','伽马函数':'8K20','伽玛函数':'8K20','γ函数':'8K20','gamma函数':'8K20',
+     '贝塔函数':'8K26','贝塔积分':'8K26','β函数':'8K26','b函数':'8K26','beta函数':'8K26'
+   }[name];
+   if(typeof current==='string'){
+      const labels={'8K1':'含参量正常积分','8K8':'含参量反常积分','8K20':'欧拉积分','8Q1':'习题 19.1','8Q15':'习题 19.2','8Q34':'习题 19.3','8Q48':'总练习'};
+      return target(current,'第十九章 · '+(labels[current]||name));
+   }
+ }
+
  const implicitQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?(3[3-7]\d{2})题?$/);
  if(implicitQ){
    const n=+implicitQ[1];
@@ -1494,7 +1543,7 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 $('fileHelp').textContent='可选同一本机对读版 HTML 或 PDF。外文译文随对读版载入。文件仅在当前浏览器内保存。';
 if(bundled){$('brand').title=$('backSite').textContent='返回私人原文对读';$('manageBook').hidden=true}
-const siblings=[["数学分析下册 · 第十二至十八章","ecnu-lower"]];
+const siblings=[["数学分析下册 · 第十二至十九章","ecnu-lower"]];
 for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }
@@ -1652,7 +1701,9 @@ function libraryPicker(){
  if(!savingLibrary)$('libraryInput').click()
 }
 async function libraryEntry(f){
- if(!/\.html$/i.test(f.name)||f.size>128*1024*1024)throw Error('format');
+ if(!/\.html$/i.test(f.name))throw Error('format');
+ // Volume 5 with its original pages is already about 135 MiB.
+ if(f.size>192*1024*1024)throw Error('tooLarge');
  const copy=await portableCopy(f),text=await copy.text();
  const data=readPayload(text,rawTag),header=readPayload(text,'<script>const '+'BOOK=',';<\/script>');
  const id=data.book;
@@ -1688,7 +1739,7 @@ if(!bundled){
      if(row.status==='stored')stored++;else kept++;
      seen.add(row.id)
     }catch(err){
-     const why=err?.name==='QuotaExceededError'?'浏览器空间不足':err?.message==='format'||err?.message==='edition'?'非匹配的私人读本':'未能保存或校验';
+     const why=err?.name==='QuotaExceededError'?'浏览器空间不足':err?.message==='tooLarge'?'超过批量载入的 192 MiB 单册上限，请在对应读本中单独打开':err?.message==='format'||err?.message==='edition'?'非匹配的私人读本':'未能保存或校验';
      failures.push(file.name+'（'+why+'）')
     }
    }
