@@ -293,6 +293,7 @@ function completeMenu(){
  return '<details class="hint" id="completeMenu" style="margin:10px 0 14px"><summary>第七章联读　·　六个主题，60 道配题</summary>'+top+s+'</details>'
 }
 function integralSection(){
+ if(BOOK.book==='R0549'&&cur.n===3||BOOK.book==='R0892'&&cur.n===7)return [BOOK.implicitGroups,'第十八章','7K1','3361、交线、条件极值','3361 至 3580、3605 至 3620 或 3651 至 3710'];
  if(BOOK.book==='R0549'&&cur.n===2||BOOK.book==='R0892'&&cur.n===6)return [BOOK.diffGroups,'第十七章','6K1','3211、泰勒、极值','3211 至 3360、3581 至 3604 或 3621 至 3650'];
  if(BOOK.book==='R0549'||BOOK.book==='R0892'&&cur.n===5)return [BOOK.multiGroups,'第十六章','5K1','3182、曲面、连续','3136 至 3210'];
  if((BOOK.book==='R0892'||BOOK.book==='R0548')&&cur.n===4)return [BOOK.fourierGroups,'第十五章','4K1','2938、方波、半区间','2936 至 2985 或 3018 至 3027'];
@@ -314,7 +315,7 @@ function bindIntegrals(){
  if(!menu)return;
  const input=$('integralQuery'),result=$('integralResult');
  const [groupsByTopic]=integralSection();
- const [exercise,exerciseBook]=(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
+ const [exercise,exerciseBook]=(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
  const href=id=>'./'+exercise+'.html'+(viaApp?'?from=app':'')+'#'+id;
  const text=s=>s.toLowerCase().replace(/\s/g,'');
  function display(){
@@ -614,6 +615,49 @@ function linksPanel(){
 }
 function uniformReaderTarget(value){
  const v=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const implicitQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?(3[3-7]\d{2})题?$/);
+ if(implicitQ){
+   const n=+implicitQ[1];
+   const i=n>=3361&&n<=3580?n-3360:n>=3605&&n<=3620?n-3384:n>=3651&&n<=3710?n-3414:0;
+   if(i)return ['R0549','3Q'+i,'吉米多维奇 · 第 '+n+' 题','./demidovich-multi.html'];
+ }
+ {
+   const target=(id,label)=>['R0892',id,label,'./ecnu-lower.html'];
+   const name=v.replace(/^第?(?:十八|18)章(?:第([一二三四1234])节|§([1234]))/,(_,a,b)=>'18.'+({'一':'1','二':'2','三':'3','四':'4'}[a]||a||b)).replace(/^第?(?:十八|18)章(?=习题|定理|例)/,'');
+   const task=name.match(/^(?:(?:习题)?18\.([1234])|第?(?:十八|18)章总练习题?|18\.5)(?:第|\.)([1-9]\d?)题?(?:\(([1-9]\d?)\)|\.([1-9]\d?))?$/);
+   if(task){
+     const ids={"1.1":"7Q1","1.2":"7Q2","1.3.1":"7Q3","1.3.2":"7Q4","1.3.3":"7Q5","1.3.4":"7Q6","1.3.5":"7Q7","1.3.6":"7Q8","1.4":"7Q9","1.5":"7Q10","1.6":"7Q11","1.7.1":"7Q12","1.7.2":"7Q13","1.8":"7Q14","1.9":"7Q15","2.1":"7Q16","2.2.1":"7Q17","2.2.2":"7Q18","2.2.3":"7Q19","2.3.1":"7Q20","2.3.2":"7Q21","2.4":"7Q22","2.5.1":"7Q23","2.5.2":"7Q24","2.6":"7Q25","2.7":"7Q26","2.8":"7Q27","2.9":"7Q28","2.10.1":"7Q29","2.10.2":"7Q30","3.1":"7Q31","3.2.1":"7Q32","3.2.2":"7Q33","3.3.1":"7Q34","3.3.2":"7Q35","3.4":"7Q36","3.5":"7Q37","3.6":"7Q38","3.7":"7Q39","3.8":"7Q40","3.9":"7Q41","3.10":"7Q42","3.11":"7Q43","4.1.1":"7Q44","4.1.2":"7Q45","4.1.3":"7Q46","4.2.1":"7Q47","4.2.2":"7Q48","4.3":"7Q49","4.4":"7Q50","4.5":"7Q51","4.6":"7Q52","4.7":"7Q53","5.1":"7Q54","5.2.1":"7Q55","5.2.2":"7Q56","5.3":"7Q57","5.4":"7Q58","5.5":"7Q59","5.6.1":"7Q60","5.6.2":"7Q61","5.7":"7Q62","5.8.1":"7Q63","5.8.2":"7Q64","5.9.1":"7Q65","5.9.2":"7Q66","5.10":"7Q67","5.11":"7Q68","5.12":"7Q69","5.13":"7Q70","5.14":"7Q71"},section=task[1]||'5',num=task[2],part=task[3]||task[4];
+     const key=section+'.'+num,id=part?ids[key+'.'+part]:ids[key]||ids[key+'.1'];
+     if(!id)return null;
+     return target(id,(section==='5'?'第十八章总练习':'习题 18.'+section)+' 第 '+num+' 题'+(part?'（'+part+'）':''));
+   }
+   const ex=name.match(/^18\.([1234])例(?:题)?(\d+)(?:\((\d+)\)|\.(\d+))?$/)||name.match(/^例(?:题)?18\.([1234])\.(\d+)(?:\((\d+)\)|\.(\d+))?$/);
+   if(ex){
+     const ids={"1.1":"7E1","1.2":"7E2","1.3":"7E3","1.4":"7E4","1.5":"7E5","2.1":"7E6","2.2":"7E7","2.3":"7E8","2.4":"7E9","2.5":"7E10","3.1":"7E11","3.2":"7E12","3.3":"7E13","3.4":"7E14","4.1":"7E15","4.2":"7E16","4.3":"7E17"},key=ex[1]+'.'+ex[2],part=ex[3]||ex[4],id=part?ids[key+'.'+part]:ids[key]||ids[key+'.1'];
+     return id?target(id,'第十八章 §'+ex[1]+' 例 '+ex[2]+(part?'（'+part+'）':'')):null;
+   }
+   const th=name.match(/^定理(18\.\d+)$/);
+   if(th){
+     const id={"18.1":"7K4","18.2":"7K7","18.3":"7K9","18.4":"7K12","18.5":"7K15","18.6":"7K23"}[th[1]];
+     return id?target(id,'第十八章 · 定理 '+th[1]):null;
+   }
+   const current={
+     '第十八章':'7K1','第18章':'7K1','隐函数定理及其应用':'7K1','隐函数':'7K1','隐函数定理':'7K4',
+     '18.1':'7K1','18.2':'7K10','18.3':'7K16','18.4':'7K21','18.5':'7Q54',
+     '习题18.1':'7Q1','习题18.2':'7Q16','习题18.3':'7Q31','习题18.4':'7Q44',
+     '第十八章总练习':'7Q54','第十八章总练习题':'7Q54','第18章总练习':'7Q54','第18章总练习题':'7Q54',
+     '隐式求导':'7K7','隐函数求导':'7K7','隐函数的导数':'7K7','隐函数组':'7K10','函数行列式':'7K11','雅可比':'7K11','雅可比行列式':'7K11',
+     '雅可比矩阵':'7K11','jacobian':'7K11','隐函数组定理':'7K12','反函数定理':'7K15','局部逆':'7K14','反映射':'7K14','逆映射':'7K14',
+     '球坐标':'7E9','波动方程':'7E10','几何应用':'7K16','空间切线':'7K17','法平面':'7K18','两曲面交线':'7K19',
+     '叉积':'7K19','条件极值':'7K21','约束极值':'7K21','拉格朗日乘数':'7K22','拉格朗日乘数法':'7K22','拉格朗日乘子法':'7K22',
+     '拉格朗日乘子':'7K22','拉格朗日乘数定理':'7K23','约束二阶条件':'7K24','笛卡儿叶形线':'7E2','双纽线':'7Q66'
+   }[name];
+   if(typeof current==='string'){
+      const labels={'7K1':'隐函数','7K10':'隐函数组与反函数','7K16':'几何应用','7K21':'条件极值','7Q1':'习题 18.1','7Q16':'习题 18.2','7Q31':'习题 18.3','7Q44':'习题 18.4','7Q54':'总练习'};
+      return target(current,'第十八章 · '+(labels[current]||name));
+   }
+ }
+
  const diffQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?(3[2-6]\d{2})题?$/);
  if(diffQ){
    const n=+diffQ[1];
@@ -1450,7 +1494,7 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 $('fileHelp').textContent='可选同一本机对读版 HTML 或 PDF。外文译文随对读版载入。文件仅在当前浏览器内保存。';
 if(bundled){$('brand').title=$('backSite').textContent='返回私人原文对读';$('manageBook').hidden=true}
-const siblings=[["数学分析下册 · 第十二至十七章","ecnu-lower"]];
+const siblings=[["数学分析下册 · 第十二至十八章","ecnu-lower"]];
 for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }
