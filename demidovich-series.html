@@ -293,6 +293,7 @@ function completeMenu(){
  return '<details class="hint" id="completeMenu" style="margin:10px 0 14px"><summary>第七章联读　·　六个主题，60 道配题</summary>'+top+s+'</details>'
 }
 function integralSection(){
+ if(BOOK.book==='R0892'&&cur.n===12)return [BOOK.vectorGroups,'第二十三章','12K1','3409、可微、反函数','本章配题'];
  if(BOOK.book==='R0550'&&cur.n===3||BOOK.book==='R0892'&&cur.n===11)return [BOOK.surfaceGroups,'第二十二章','11K1','4392、通量、旋度','4341 至 4462'];
  if(BOOK.book==='R0550'&&cur.n===2||BOOK.book==='R0892'&&cur.n===10)return [BOOK.massGroups,'第二十一章','10K1','3984、截面、雅可比','3984 至 4220'];
  if(BOOK.book==='R0550'||BOOK.book==='R0892'&&cur.n===9)return [BOOK.lineGroups,'第二十章','9K1','4221、弧长、环流','3901 至 3983 或 4221 至 4340'];
@@ -319,7 +320,7 @@ function bindIntegrals(){
  if(!menu)return;
  const input=$('integralQuery'),result=$('integralResult');
  const [groupsByTopic]=integralSection();
- const [exercise,exerciseBook]=(BOOK.surfaceGroups&&groupsByTopic===BOOK.surfaceGroups||BOOK.massGroups&&groupsByTopic===BOOK.massGroups||BOOK.lineGroups&&groupsByTopic===BOOK.lineGroups)?['demidovich-line','R0550']:(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups||BOOK.paramGroups&&groupsByTopic===BOOK.paramGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
+ const [exercise,exerciseBook]=(BOOK.surfaceGroups&&groupsByTopic===BOOK.surfaceGroups||BOOK.massGroups&&groupsByTopic===BOOK.massGroups||BOOK.lineGroups&&groupsByTopic===BOOK.lineGroups)?['demidovich-line','R0550']:(BOOK.vectorGroups&&groupsByTopic===BOOK.vectorGroups||BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups||BOOK.paramGroups&&groupsByTopic===BOOK.paramGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
  const href=id=>'./'+exercise+'.html'+(viaApp?'?from=app':'')+'#'+id;
  const text=s=>s.toLowerCase().replace(/\s/g,'');
  function display(){
@@ -359,7 +360,7 @@ function article(){
  <details class="hint" ${study?'':'open'}><summary>解题切入点</summary><div class="hook">${row(i('切入'))}</div></details>
  <details class="hint" ${study?'':'open'}><summary>逐步推导 · ${d.length} 步</summary>
  ${d.map((k,j)=>`<div class="step"><span class="ordinal">${String(j+1).padStart(2,'0')}</span>${row(k)}</div>`).join('')}
- ${seq.map((k,n)=>k==='联读'?'<div class="step completionExtra"><span class="ordinal">＋</span>'+row(n,n===i('联读')?'第七章联读 · 实数的完备性':'')+'</div>':'').join('')}
+ ${seq.map((k,n)=>k==='联读'?'<div class="step completionExtra"><span class="ordinal">＋</span>'+row(n,n===i('联读')?(BOOK.book==='R0549'?'第二十三章联读 · 向量函数微分学':'第七章联读 · 实数的完备性'):'')+'</div>':'').join('')}
  <div class="check">${row(i('核验'),'核验与辨析')}</div><div id="labMount"></div><div id="reviewHere"></div></details>
  <div class="test">${row(i('变式'),'举一反三')}<details><summary>查看变式解答</summary><div class="answer">${row(i('解答'))}</div></details></div>
  <div id="recaps"></div>
@@ -619,6 +620,37 @@ function linksPanel(){
 }
 function uniformReaderTarget(value){
  const v=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ {
+   const sn=s=>({'一':'1','二':'2','三':'3'}[s]||s);
+   const name=v.replace(/^第?(?:二十三|23)章(?:第([一二三1-3])节|§([1-3]))/,(_,a,b)=>'23.'+sn(a||b)).replace(/^第?(?:二十三|23)章(?=习题|定理|例)/,'');
+   const target=(id,label)=>['R0892',id,label,'./ecnu-lower.html'];
+   const match=name.match(/^(?:(?:习题)?23\.([1-3])|第?(?:二十三|23)章总练习题?|23\.4)(?:第|\.)([1-9]\d?)题?((?:\((?:[1-9]|ii?)\)|\.(?:[1-9]|ii?)){0,2})$/);
+   if(match){
+     const ids={"1.1":"12Q1","1.2.1":"12Q2","1.2.2":"12Q3","1.3.1":"12Q4","1.3.2":"12Q5","1.3.3":"12Q6","1.4.1":"12Q7","1.4.2":"12Q8","1.5":"12Q9","1.6.1":"12Q10","1.6.2":"12Q11","1.6.3":"12Q12","1.7.1":"12Q13","1.7.2":"12Q14","1.8":"12Q15","2.1":"12Q16","2.2.1":"12Q17","2.2.2":"12Q18","2.3":"12Q19","2.4.1":"12Q20","2.4.2":"12Q21","2.4.3":"12Q22","2.4.4":"12Q23","2.4.5":"12Q24","2.4.6":"12Q25","2.5":"12Q26","2.6.1":"12Q27","2.6.2":"12Q28","2.7.1":"12Q29","2.7.2":"12Q30","2.8.1":"12Q31","2.8.2":"12Q32","2.9.1":"12Q33","2.9.2.i":"12Q34","2.9.2.ii":"12Q35","2.10.1":"12Q36","2.10.2":"12Q37","2.11":"12Q38","2.12.1":"12Q39","2.12.2":"12Q40","3.1":"12Q41","3.2":"12Q42","3.3.1":"12Q43","3.3.2":"12Q44","3.3.3":"12Q45","3.4.1":"12Q46","3.4.2":"12Q47","3.5.1":"12Q48","3.5.2":"12Q49","3.6":"12Q50","3.7":"12Q51","3.8":"12Q52","3.9":"12Q53","4.1":"12Q54","4.2":"12Q55","4.3":"12Q56","4.4":"12Q57","4.5":"12Q58","4.6":"12Q59","4.7.1":"12Q60","4.7.2":"12Q61","4.8.1":"12Q62","4.8.2":"12Q63","4.9":"12Q64"},sec=match[1]||'4',q=match[2],parts=match[3].replace(/\(/g,'.').replace(/\)/g,'');
+     const base=sec+'.'+q+parts;
+     const id=ids[base]||ids[base+'.1']||ids[base+'.i'];
+     return id?target(id,(sec==='4'?'第二十三章总练习':'习题 23.'+sec)+' 第 '+q+' 题'+parts.replace(/\.([\di]+)/g,'（$1）')):null;
+   }
+   const ex=name.match(/^23\.([1-3])例(?:题)?(\d+)$/)||name.match(/^例(?:题)?23\.([1-3])\.(\d+)$/);
+   if(ex){
+     const id={"2.1":"12E1","2.2":"12E2","2.3":"12E3","2.4":"12E4","3.1":"12E5","3.2":"12E6"}[ex[1]+'.'+ex[2]];
+     return id?target(id,'第二十三章 §'+ex[1]+' 例 '+ex[2]):null;
+   }
+   const th=name.match(/^定理(23\.\d+)$/);
+   if(th){
+     const id={"23.1":"12K5","23.2":"12K10","23.3":"12K11","23.4":"12K12","23.5":"12K13","23.6":"12K14","23.7":"12K15","23.8":"12K19","23.9":"12K20","23.10":"12K21","23.11":"12K22","23.12":"12K24","23.13":"12K25","23.14":"12K27","23.15":"12K30","23.16":"12K31","23.17":"12K33","23.18":"12K39","23.19":"12K42"}[th[1]];
+     return id?target(id,'第二十三章 · 定理 '+th[1]):null;
+   }
+   const rs=name.match(/^(?:习题)?23\.([1-3])$/);
+   if(rs){
+     const i=Number(rs[1])-1;
+     return target(name.startsWith('习题')?'12Q'+[1,16,41,54][i]:'12K'+[1,16,32][i],name);
+   }
+   if(/^(?:第?(?:二十三|23)章总练习题?|23\.4)$/.test(name))return target('12Q54','第二十三章总练习');
+   const k={'第二十三章':1,'第23章':1,'向量函数微分学':1,'欧氏空间':1,'向量函数':6,'向量函数的微分':16,'向量中值定理':27,'向量中值不等式':27,'黑塞矩阵':29,'反函数定理和隐函数定理':32,'压缩映射':35}[name];
+   if(typeof k==='number')return target('12K'+k,'第二十三章 · '+(k===1?'向量函数微分学':name));
+ }
+
  {
    const exQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?([34]\d{3})题?$/);
    const n=exQ?Number(exQ[1]):0;
@@ -1658,7 +1690,7 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 $('fileHelp').textContent='可选同一本机对读版 HTML 或 PDF。外文译文随对读版载入。文件仅在当前浏览器内保存。';
 if(bundled){$('brand').title=$('backSite').textContent='返回私人原文对读';$('manageBook').hidden=true}
-const siblings=[["数学分析下册 · 第十二至二十二章","ecnu-lower"]];
+const siblings=[["数学分析下册 · 第十二至二十三章","ecnu-lower"]];
 for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }
