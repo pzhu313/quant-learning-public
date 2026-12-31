@@ -293,6 +293,7 @@ function completeMenu(){
  return '<details class="hint" id="completeMenu" style="margin:10px 0 14px"><summary>第七章联读　·　六个主题，60 道配题</summary>'+top+s+'</details>'
 }
 function integralSection(){
+ if(BOOK.book==='R0550'&&cur.n===3||BOOK.book==='R0892'&&cur.n===11)return [BOOK.surfaceGroups,'第二十二章','11K1','4392、通量、旋度','4341 至 4462'];
  if(BOOK.book==='R0550'&&cur.n===2||BOOK.book==='R0892'&&cur.n===10)return [BOOK.massGroups,'第二十一章','10K1','3984、截面、雅可比','3984 至 4220'];
  if(BOOK.book==='R0550'||BOOK.book==='R0892'&&cur.n===9)return [BOOK.lineGroups,'第二十章','9K1','4221、弧长、环流','3901 至 3983 或 4221 至 4340'];
  if(BOOK.book==='R0549'&&cur.n===4||BOOK.book==='R0892'&&cur.n===8)return [BOOK.paramGroups,'第十九章','8K1','3784、换序、欧拉','3711 至 3900'];
@@ -318,7 +319,7 @@ function bindIntegrals(){
  if(!menu)return;
  const input=$('integralQuery'),result=$('integralResult');
  const [groupsByTopic]=integralSection();
- const [exercise,exerciseBook]=(BOOK.massGroups&&groupsByTopic===BOOK.massGroups||BOOK.lineGroups&&groupsByTopic===BOOK.lineGroups)?['demidovich-line','R0550']:(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups||BOOK.paramGroups&&groupsByTopic===BOOK.paramGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
+ const [exercise,exerciseBook]=(BOOK.surfaceGroups&&groupsByTopic===BOOK.surfaceGroups||BOOK.massGroups&&groupsByTopic===BOOK.massGroups||BOOK.lineGroups&&groupsByTopic===BOOK.lineGroups)?['demidovich-line','R0550']:(BOOK.multiGroups&&groupsByTopic===BOOK.multiGroups||BOOK.diffGroups&&groupsByTopic===BOOK.diffGroups||BOOK.implicitGroups&&groupsByTopic===BOOK.implicitGroups||BOOK.paramGroups&&groupsByTopic===BOOK.paramGroups)?['demidovich-multi','R0549']:BOOK.seriesGroups?['demidovich-series','R0548']:['demidovich-integral','R0547'];
  const href=id=>'./'+exercise+'.html'+(viaApp?'?from=app':'')+'#'+id;
  const text=s=>s.toLowerCase().replace(/\s/g,'');
  function display(){
@@ -618,6 +619,44 @@ function linksPanel(){
 }
 function uniformReaderTarget(value){
  const v=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ {
+   const exQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?([34]\d{3})题?$/);
+   const n=exQ?Number(exQ[1]):0;
+   if(n>=4341&&n<=4462)return ['R0550','3Q'+(n-4340),'吉米多维奇 · 第 '+n+' 题','./demidovich-line.html'];
+   const secNo=s=>({'一':'1','二':'2','三':'3','四':'4'}[s]||s);
+   const jm=v.match(/^(?:吉米(?:多维奇)?|题解第六册)(?:第?(?:八|8)章|8\.)(?:第|§)?(1[4-7])节?$/);
+   if(jm)return ['R0550','3K'+(Number(jm[1])-13),'吉米多维奇 · 第八章 §'+jm[1],'./demidovich-line.html'];
+   const name=v.replace(/^第?(?:二十二|22)章(?:第([一二三四五六七八九1-9])节|§([1-4]))/,(_,a,b)=>'22.'+secNo(a||b)).replace(/^第?(?:二十二|22)章(?=习题|定理|例)/,'');
+   const target=(id,label)=>['R0892',id,label,'./ecnu-lower.html'];
+   const match=name.match(/^(?:(?:习题)?22\.([1-4])|第?(?:二十二|22)章总练习题?|22\.5)(?:第|\.)([1-9]\d?)题?(?:\(([1-9]\d?)\)|\.([1-9]\d?))?$/);
+   if(match){
+     const ids={"1.1.1":"11Q1","1.1.2":"11Q2","1.1.3":"11Q3","1.1.4":"11Q4","1.2":"11Q5","1.3":"11Q6","1.4":"11Q7","2.1.1":"11Q8","2.1.2":"11Q9","2.1.3":"11Q10","2.1.4":"11Q11","2.1.5":"11Q12","2.2":"11Q13","2.3":"11Q14","2.4":"11Q15","3.1.1":"11Q16","3.1.2":"11Q17","3.1.3":"11Q18","3.1.4":"11Q19","3.1.5":"11Q20","3.2":"11Q21","3.3.1":"11Q22","3.3.2":"11Q23","3.3.3":"11Q24","3.4.1":"11Q25","3.4.2":"11Q26","3.5.1":"11Q27","3.5.2":"11Q28","3.6":"11Q29","3.7":"11Q30","3.8":"11Q31","3.9":"11Q32","4.1":"11Q33","4.2":"11Q34","4.3":"11Q35","4.4.1":"11Q36","4.4.2":"11Q37","4.4.3":"11Q38","4.5":"11Q39","4.6":"11Q40","4.7":"11Q41","4.8":"11Q42","4.9.1":"11Q43","4.9.2":"11Q44","5.1.1":"11Q45","5.1.2":"11Q46","5.1.3":"11Q47","5.2.1":"11Q48","5.2.2":"11Q49","5.3.1":"11Q50","5.3.2":"11Q51","5.4":"11Q52","5.5":"11Q53","5.6":"11Q54"},sec=match[1]||'5',q=match[2],v=match[3]||match[4];
+     const base=sec+'.'+q;
+     const id=v?ids[base+'.'+v]:ids[base]||ids[base+'.1'];
+     return id?target(id,(sec==='5'?'第二十二章总练习':'习题 22.'+sec)+' 第 '+q+' 题'+(v?'（'+v+'）':'')):null;
+   }
+   const ex=name.match(/^22\.([1-4])例(?:题)?(\d+)$/)||name.match(/^例(?:题)?22\.([1-4])\.(\d+)$/);
+   if(ex){
+     const id={"1.1":"11E1","1.2":"11E2","1.3":"11E3","2.1":"11E4","2.2":"11E5","2.3":"11E6","3.1":"11E7","3.2":"11E8","3.3":"11E9","4.1":"11E10","4.2":"11E11"}[ex[1]+'.'+ex[2]];
+     return id?target(id,'第二十二章 §'+ex[1]+' 例 '+ex[2]):null;
+   }
+   const th=name.match(/^定理(22\.\d+)$/);
+   if(th){
+     const id={"22.1":"11K3","22.2":"11K9","22.3":"11K11","22.4":"11K12","22.5":"11K13","22.6":"11K17","22.7":"11K20"}[th[1]];
+     return id?target(id,'第二十二章 · 定理 '+th[1]):null;
+   }
+   const rs=name.match(/^(?:习题)?22\.([1-4])$/);
+   if(rs){
+     const i=Number(rs[1])-1;
+     const code=name.startsWith('习题')?[1,8,16,33,45][i]:null;
+     return target(code?'11Q'+code:'11K'+[1,6,13,21][i],name);
+   }
+   if(/^(?:第?(?:二十二|22)章总练习题?|22\.5)$/.test(name))return target('11Q45','第二十二章总练习');
+   const k={'第二十二章':1,'第22章':1,'曲面积分':1,'第一型曲面积分':1,'第二型曲面积分':6,'高斯公式':13,'散度定理':13,'斯托克斯公式':17,'斯托克斯定理':17,'场论初步':21,'场论':21}[name];
+   if(typeof k==='number')return target('11K'+k,'第二十二章 · '+(k===1?'曲面积分':name));
+
+ }
+
  {
    const exQ=v.match(/^(?:吉米(?:多维奇)?)?(?:第|q)?([34]\d{3})题?$/);
    const n=exQ?Number(exQ[1]):0;
@@ -1991,7 +2030,7 @@ listen('backSite',()=>{location.href=backURL});
 if(BOOK.name.length>3)document.querySelector('.book').classList.add('wide');
 $('fileHelp').textContent='可选同一本机对读版 HTML 或 PDF。外文译文随对读版载入。文件仅在当前浏览器内保存。';
 if(bundled){$('brand').title=$('backSite').textContent='返回私人原文对读';$('manageBook').hidden=true}
-const siblings=[["数学分析下册 · 第十二至二十一章","ecnu-lower"]];
+const siblings=[["数学分析下册 · 第十二至二十二章","ecnu-lower"]];
 for(const [name,path] of siblings){
  const a=document.createElement('a');a.textContent=name+' ↗';a.href='./'+path+'.html'+(viaApp?'?from=app':'');$('moreBooks').appendChild(a)
 }
